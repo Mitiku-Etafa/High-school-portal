@@ -1,0 +1,19 @@
+.admin-layout {
+  @apply flex flex-col lg:flex-row min-h-screen bg-slate-50;
+}
+
+.admin-sidebar {
+  @apply w-full lg:w-64 bg-slate-900 text-slate-300 transition-all duration-300;
+}
+
+.admin-main {
+  @apply flex-1 p-8 overflow-y-auto;
+}
+
+.admin-stat-card {
+  @apply p-6 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4;
+}
+
+.admin-icon-container {
+  @apply w-12 h-12 rounded-xl flex items-center justify-center;
+}

@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #0f172a;
+  --primary-foreground: #f8fafc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 font-sans;
+}
+
+.premium-card {
+  @apply bg-white rounded-xl shadow-sm border border-slate-100 transition-all duration-300 hover:shadow-md;
+}
+
+.premium-button {
+  @apply px-4 py-2 bg-slate-900 text-white rounded-lg font-medium transition-colors hover:bg-slate-800 disabled:opacity-50;
+}

@@ -1,0 +1,185 @@
+import React, { useState } from "react";
+import { motion } from "motion/react";
+import { Parentheses, Mail, Lock, IdCard, Eye, EyeOff, CheckCircle2, User, Phone } from "lucide-react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+export default function AdminRegisterParent() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [emergencyContact, setEmergencyContact] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password || !studentId || !displayName) {
+      setError("Please fill all required fields");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess(false);
+
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        "http://localhost:5000/auth/admin/register-parent",
+        {
+          email,
+          password,
+          studentId,
+          displayName,
+          emergencyContact,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setSuccess(true);
+      setTimeout(() => {
+        navigate("/users");
+      }, 2000);
+    } catch (err: any) {
+      setError(err.response?.data?.error || "Failed to register parent");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-100 p-8 flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-xl w-full bg-white p-10 rounded-[36px] border border-slate-100 shadow-2xl shadow-rose-200/40"
+      >
+        <div className="flex items-center gap-4 mb-8">
+          <div className="w-14 h-14 bg-pink-600 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-200/50">
+            <Parentheses size={28} className="text-white" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Register New Parent</h1>
+            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Create Parent Account</p>
+          </div>
+        </div>
+
+        {success && (
+          <div className="mb-8 bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
+            <div className="flex items-center gap-3 mb-2">
+              <CheckCircle2 size={24} className="text-emerald-600" />
+              <h3 className="text-xl font-black text-emerald-700">Parent Registered!</h3>
+            </div>
+            <p className="text-emerald-600 text-sm">Redirecting to User Management...</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-3">
+            <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Parent's Full Name *</label>
+            <div className="relative group">
+              <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-600 transition-colors" size={18} />
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-sm font-semibold focus:bg-white focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all outline-none"
+                placeholder="Enter parent's full name"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Parent's Email Address *</label>
+            <div className="relative group">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-600 transition-colors" size={18} />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-sm font-semibold focus:bg-white focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all outline-none"
+                placeholder="parent@example.com"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Student ID *</label>
+            <div className="relative group">
+              <IdCard className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-600 transition-colors" size={18} />
+              <input
+                type="text"
+                value={studentId}
+                onChange={(e) => setStudentId(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-sm font-semibold focus:bg-white focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all outline-none"
+                placeholder="e.g. STU-2025-001"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Emergency Contact</label>
+            <div className="relative group">
+              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-600 transition-colors" size={18} />
+              <input
+                type="tel"
+                value={emergencyContact}
+                onChange={(e) => setEmergencyContact(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-sm font-semibold focus:bg-white focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all outline-none"
+                placeholder="Parent's emergency contact phone number"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Temporary Password *</label>
+            <div className="relative group">
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-600 transition-colors" size={18} />
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-12 py-4 text-sm font-semibold focus:bg-white focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all outline-none"
+                placeholder="Enter temporary password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="bg-red-50 border border-red-200 p-4 rounded-2xl">
+              <p className="text-red-700 text-sm font-bold">{error}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-pink-700 via-pink-600 to-rose-600 text-white rounded-2xl py-5 font-black text-lg shadow-xl shadow-pink-300 hover:shadow-2xl hover:shadow-pink-400 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-70"
+          >
+            {loading ? (
+              <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+              <>
+                <Parentheses size={20} />
+                Register Parent
+              </>
+            )}
+          </button>
+        </form>
+      </motion.div>
+    </div>
+  );
+}

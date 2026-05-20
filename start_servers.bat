@@ -1,0 +1,3 @@
+@echo off
+echo Starting University Management System...
+npm run dev
