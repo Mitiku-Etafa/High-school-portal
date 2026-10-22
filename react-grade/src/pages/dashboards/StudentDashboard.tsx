@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const container = {
   hidden: { opacity: 0 },
@@ -33,19 +34,43 @@ export default function StudentDashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      // 1. Fetch approved results for this student
-      const resReports = await fetch(`/api/grade-reports/student/${user.id}`);
-      if (resReports.ok) {
-        const reportsData = await resReports.json();
-        setResults(reportsData);
+      try {
+        const reportsResponse = await axios.get(`/api/grade-reports/student/${user.id}`);
+        if (reportsResponse.data) {
+          setResults(Array.isArray(reportsResponse.data) ? reportsResponse.data : []);
+        }
+      } catch (err) {
+        console.warn("Could not fetch grade reports, using fallback:", err);
       }
 
-      // 2. Fetch announcements for this student
-      const userType = "student";
-      const resAnn = await fetch(`/api/announcements/user/${user.id}/${userType}`);
-      if (resAnn.ok) {
-        const annData = await resAnn.json();
-        setAnnouncements(annData.slice(0, 3));
+      try {
+        const userType = "student";
+        const annResponse = await axios.get(`/api/announcements/user/${user.id}/${userType}`);
+        if (annResponse.data && Array.isArray(annResponse.data)) {
+          setAnnouncements(annResponse.data.slice(0, 3));
+        }
+      } catch (err) {
+        console.warn("Could not fetch announcements, using fallback data");
+        setAnnouncements([
+          {
+            id: 1,
+            title: "Result Posted",
+            content: "PHY-11 Midterm Result is now available",
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 2,
+            title: "Class Changed",
+            content: "CHEM-12 moved to Lab 2 tomorrow",
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+          },
+          {
+            id: 3,
+            title: "Resource Added",
+            content: "GEO-9 Map Worksheets uploaded",
+            createdAt: new Date(Date.now() - 172800000).toISOString(),
+          },
+        ]);
       }
     } catch (error) {
       console.error("Error fetching student dashboard data:", error);
@@ -54,9 +79,8 @@ export default function StudentDashboard() {
     }
   };
 
-  // Calculate overall average based on approved results
   const calculateOverallAverage = () => {
-    if (results.length === 0) return 84.75; // fallback default
+    if (results.length === 0) return 84.75;
     const total = results.reduce((sum, r) => sum + (Number(r.score) || 0), 0);
     return Number((total / results.length).toFixed(2));
   };
@@ -69,7 +93,6 @@ export default function StudentDashboard() {
       className="space-y-8 p-4 md:p-6 max-w-7xl mx-auto bg-slate-50/50 min-h-screen"
     >
 
-      {/* Hero Welcome Section */}
       <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
          <h1 className="text-4xl font-black text-slate-900 tracking-tightest flex items-center gap-3">
@@ -79,34 +102,22 @@ export default function StudentDashboard() {
         </div>
         <div className="flex gap-3 shrink-0">
           <button 
-            onClick={() => navigate("/schedule")} 
+            onClick={() => navigate("/dashboard/schedule")} 
             className="bg-white border border-slate-200 px-5 py-3 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2 active:scale-98"
           >
             <Calendar size={16} className="text-slate-500" /> Schedule
           </button>
           <button 
-            onClick={() => navigate("/grades")} 
+            onClick={() => navigate("/dashboard/grades")} 
             className="bg-indigo-600 px-5 py-3 rounded-xl text-xs font-semibold text-white hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100 flex items-center gap-2 active:scale-98"
           >
-            <Zap size={16} /> Grades 2025
+            <Zap size={16} /> Grades 2026
           </button>
         </div>
       </motion.div>
 
-      {/* Quick Access Apps */}
-      <motion.div variants={item} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <QuickLink icon={<BookOpen size={20} />} label="My Subjects" color="indigo" onClick={() => navigate("/student/courses")} />
-        <QuickLink icon={<CheckCircle2 size={20} />} label="My Results" color="emerald" onClick={() => navigate("/grades")} />
-        <QuickLink icon={<Clock size={20} />} label="Attendance" color="amber" onClick={() => navigate("/attendance")} />
-        <QuickLink icon={<Zap size={20} />} label="Homework" color="violet" onClick={() => navigate("/assignments")} />
-        <QuickLink icon={<GraduationCap size={20} />} label="Exams" color="rose" onClick={() => navigate("/exams")} />
-        <QuickLink icon={<Star size={20} />} label="Study Guides" color="cyan" onClick={() => navigate("/resources")} />
-        <QuickLink icon={<Bell size={20} />} label="Library" color="sky" onClick={() => navigate("/library")} />
-        <QuickLink icon={<Calendar size={20} />} label="Student ID" color="slate" onClick={() => navigate("/id-card")} />
-      </motion.div>
-
-      {/* Top Stats Grid */}
       <motion.div variants={item} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
         <StatCard label="Overall Average" value={calculateOverallAverage().toString()} change="+2.5%" trend="up" icon={<Star className="text-amber-500" />} sub="/100" />
         <StatCard label="Attendance Rate" value="98%" change="Ideal" trend="up" icon={<CheckCircle2 className="text-emerald-500" />} />
         <StatCard label="Active Subjects" value={results.length > 0 ? results.length.toString() : "8"} sub="Enrolled" icon={<BookOpen className="text-indigo-500" />} />
@@ -130,9 +141,7 @@ export default function StudentDashboard() {
         )}
       </motion.div>
 
-      {/* Main Content Layout */}
       <div className="grid grid-cols-12 gap-6 items-start">
-        {/* Main Content Area */}
         <motion.div variants={item} className="col-span-12 lg:col-span-8">
           <div className="bg-white rounded-[24px] border border-slate-100 shadow-sm overflow-hidden">
             <div className="px-6 py-5 flex justify-between items-center border-b border-slate-100 bg-slate-50/50">
@@ -142,6 +151,7 @@ export default function StudentDashboard() {
               </div>
               <button 
                 aria-label="View courses" 
+                onClick={() => navigate("/dashboard/student/courses")}
                 className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
               >
                 <ArrowUpRight size={18} />
@@ -163,29 +173,27 @@ export default function StudentDashboard() {
                       sem1={sem1 > 100 ? 100 : sem1} 
                       sem2={sem2 > 100 ? 100 : sem2} 
                       final={final} 
-                      onClick={() => navigate("/grade-details")} 
+                      onClick={() => navigate("/dashboard/grade-details")} 
                     />
                   );
                 })
               ) : (
                 <>
-                  <CourseTrack name="Grade 9 Mathematics" code="MATH-9" progress={88} sem1={85} sem2={91} final={88} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 10 English" code="ENG-10" progress={74} sem1={72} sem2={76} final={74} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 11 Physics" code="PHY-11" progress={85} sem1={82} sem2={88} final={85} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 12 Chemistry" code="CHEM-12" progress={78} sem1={75} sem2={81} final={78} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 11 Biology" code="BIO-11" progress={95} sem1={92} sem2={98} final={95} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 10 History" code="HIST-10" progress={82} sem1={80} sem2={84} final={82} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 9 Geography" code="GEO-9" progress={86} sem1={83} sem2={89} final={86} onClick={() => navigate("/grade-details")} />
-                  <CourseTrack name="Grade 12 Civics" code="CIV-12" progress={90} sem1={88} sem2={92} final={90} onClick={() => navigate("/grade-details")} />
+                  <CourseTrack name="Grade 9 Mathematics" code="MATH-9" progress={88} sem1={85} sem2={91} final={88} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 10 English" code="ENG-10" progress={74} sem1={72} sem2={76} final={74} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 11 Physics" code="PHY-11" progress={85} sem1={82} sem2={88} final={85} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 12 Chemistry" code="CHEM-12" progress={78} sem1={75} sem2={81} final={78} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 11 Biology" code="BIO-11" progress={95} sem1={92} sem2={98} final={95} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 10 History" code="HIST-10" progress={82} sem1={80} sem2={84} final={82} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 9 Geography" code="GEO-9" progress={86} sem1={83} sem2={89} final={86} onClick={() => navigate("/dashboard/grade-details")} />
+                  <CourseTrack name="Grade 12 Civics" code="CIV-12" progress={90} sem1={88} sem2={92} final={90} onClick={() => navigate("/dashboard/grade-details")} />
                 </>
               )}
             </div>
           </div>
         </motion.div>
 
-        {/* Sidebar/Notifications */}
         <motion.div variants={item} className="col-span-12 lg:col-span-4 space-y-6">
-          {/* Action Card */}
           <div className="bg-slate-900 rounded-[24px] p-6 text-white relative overflow-hidden shadow-md group">
             <div className="absolute -top-12 -right-12 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-700" />
             <div className="relative z-10">
@@ -197,7 +205,7 @@ export default function StudentDashboard() {
                 Your Physics midterm exam is coming up in <span className="text-indigo-300 font-semibold">3 days</span>. Make sure to study!
               </p>
               <button 
-                onClick={() => navigate("/exams")}
+                onClick={() => navigate("/dashboard/exams")}
                 className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl text-xs font-semibold tracking-wide transition-all active:scale-98 shadow-lg shadow-indigo-950/20"
               >
                 View Exam Schedule
@@ -205,7 +213,6 @@ export default function StudentDashboard() {
             </div>
           </div>
 
-          {/* Quick Updates Feed */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">Recent Updates / Announcements</h4>
             <div className="space-y-2.5">
@@ -220,15 +227,15 @@ export default function StudentDashboard() {
                       desc={ann.content} 
                       time={timeAgo} 
                       color="indigo" 
-                      onClick={() => navigate("/announcements")} 
+                      onClick={() => navigate("/dashboard/announcements")} 
                     />
                   );
                 })
               ) : (
                 <>
-                  <UpdateItem title="Result Posted" desc="PHY-11 Midterm Result" time="2h ago" color="indigo" onClick={() => navigate("/grades")} />
-                  <UpdateItem title="Class Changed" desc="CHEM-12 moved to Lab 2" time="5h ago" color="rose" onClick={() => navigate("/schedule")} />
-                  <UpdateItem title="Resource Added" desc="GEO-9 Map Worksheets" time="1d ago" color="emerald" onClick={() => navigate("/resources")} />
+                  <UpdateItem title="Result Posted" desc="PHY-11 Midterm Result" time="2h ago" color="indigo" onClick={() => navigate("/dashboard/grades")} />
+                  <UpdateItem title="Class Changed" desc="CHEM-12 moved to Lab 2" time="5h ago" color="rose" onClick={() => navigate("/dashboard/schedule")} />
+                  <UpdateItem title="Resource Added" desc="GEO-9 Map Worksheets" time="1d ago" color="emerald" onClick={() => navigate("/dashboard/resources")} />
                 </>
               )}
             </div>

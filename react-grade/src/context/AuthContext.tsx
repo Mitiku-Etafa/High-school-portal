@@ -7,7 +7,7 @@ interface AuthContextType {
   profile: any | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, role: string, displayName?: string, studentId?: string, emergencyContact?: string) => Promise<void>;
+  register: (email: string, password: string, role: string, displayName?: string, studentId?: string, emergencyContact?: string, verificationCode?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -63,8 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(user);
   };
 
-  const register = async (email: string, password: string, role: string, displayName?: string, studentId?: string, emergencyContact?: string) => {
-    const res = await axios.post(`${API_BASE}/auth/register`, { email, password, role, displayName, studentId, emergencyContact });
+  const register = async (email: string, password: string, role: string, displayName?: string, studentId?: string, emergencyContact?: string, verificationCode?: string) => {
+    const res = await axios.post(`${API_BASE}/auth/register`, { email, password, role, displayName, studentId, emergencyContact, verificationCode });
     const { user, token } = res.data;
     localStorage.setItem("token", token);
     axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;

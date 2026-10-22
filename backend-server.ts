@@ -27,6 +27,7 @@ import assignmentsRouter from "./backend/routes/assignments";
 import feesRouter from "./backend/routes/fees";
 import scheduleRouter from "./backend/routes/schedule";
 import authRouter from "./backend/routes/auth";
+import announcementsRouter from "./backend/routes/announcements";
 
 async function startBackend() {
   const app = express();
@@ -70,6 +71,7 @@ async function startBackend() {
   app.use("/api/fees", feesRouter);
   app.use("/api/schedule", scheduleRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/announcements", announcementsRouter);
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Backend server running on http://localhost:${PORT}`);

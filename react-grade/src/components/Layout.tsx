@@ -45,12 +45,65 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
 
+const colorClasses: Record<string, { bg: string; bgHover: string; text: string; bg50: string; ring: string }> = {
+  indigo: {
+    bg: "bg-indigo-500",
+    bgHover: "hover:bg-indigo-600",
+    text: "text-indigo-500",
+    bg50: "bg-indigo-50",
+    ring: "ring-indigo-200",
+  },
+  emerald: {
+    bg: "bg-emerald-500",
+    bgHover: "hover:bg-emerald-600",
+    text: "text-emerald-500",
+    bg50: "bg-emerald-50",
+    ring: "ring-emerald-200",
+  },
+  amber: {
+    bg: "bg-amber-500",
+    bgHover: "hover:bg-amber-600",
+    text: "text-amber-500",
+    bg50: "bg-amber-50",
+    ring: "ring-amber-200",
+  },
+  rose: {
+    bg: "bg-rose-500",
+    bgHover: "hover:bg-rose-600",
+    text: "text-rose-500",
+    bg50: "bg-rose-50",
+    ring: "ring-rose-200",
+  },
+  blue: {
+    bg: "bg-blue-500",
+    bgHover: "hover:bg-blue-600",
+    text: "text-blue-500",
+    bg50: "bg-blue-50",
+    ring: "ring-blue-200",
+  },
+  violet: {
+    bg: "bg-violet-500",
+    bgHover: "hover:bg-violet-600",
+    text: "text-violet-500",
+    bg50: "bg-violet-50",
+    ring: "ring-violet-200",
+  },
+};
+
+const getColorClasses = (color: string) => {
+  return colorClasses[color] || colorClasses.indigo;
+};
+
 export default function Layout() {
   const { user, role, profile, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [academicsOpen, setAcademicsOpen] = useState(false);
+  const [studentsOpen, setStudentsOpen] = useState(false);
+  const [operationsOpen, setOperationsOpen] = useState(false);
+  const [systemOpen, setSystemOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -59,74 +112,102 @@ export default function Layout() {
 
   const getNavItems = () => {
     const common = [
-      { name: "Dashboard", path: "/", icon: LayoutDashboard, color: "text-indigo-600" },
+      { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, color: "indigo" },
     ];
 
     const roleItems: any = {
       student: [
-        { name: "Announcements", path: "/announcements", icon: Megaphone, color: "text-indigo-600" },
-        { name: "My Results", path: "/grades", icon: Award, color: "text-emerald-600" },
-        { name: "Attendance", path: "/attendance", icon: CheckSquare, color: "text-blue-600" },
-        { name: "My Classes", path: "/student/courses", icon: BookOpen, color: "text-purple-600" },
-        { name: "Class Schedule", path: "/schedule", icon: Calendar, color: "text-orange-600" },
-        { name: "Exams", path: "/exams", icon: FileText, color: "text-rose-600" },
-        { name: "Study Resources", path: "/library", icon: LibraryIcon, color: "text-cyan-600" },
-        { name: "Student ID", path: "/id-card", icon: CreditCard, color: "text-amber-600" },
-        { name: "School Fees", path: "/fees", icon: CreditCard, color: "text-green-600" },
+        { name: "Announcements", path: "/dashboard/announcements", icon: Megaphone, color: "indigo" },
+        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
+        { name: "My Classes", path: "/dashboard/student/courses", icon: BookOpen, color: "indigo" },
+        { name: "Class Schedule", path: "/dashboard/schedule", icon: Calendar, color: "indigo" },
+        { name: "Study Resources", path: "/dashboard/library", icon: LibraryIcon, color: "indigo" },
+        { name: "Student ID", path: "/dashboard/id-card", icon: CreditCard, color: "indigo" },
+        { name: "School Fees", path: "/dashboard/fees", icon: CreditCard, color: "indigo" },
       ],
       teacher: [
-        { name: "Announcements", path: "/teacher/announcements", icon: Megaphone, color: "text-emerald-600" },
-        { name: "Result Entry & Reports", path: "/teacher/grade-reports", icon: FileText, color: "text-emerald-600" },
-        { name: "Attendance", path: "/attendance-management", icon: CheckSquare, color: "text-blue-600" },
-        { name: "Assignments", path: "/assignments", icon: FileEdit, color: "text-violet-600" },
-        { name: "My Subjects", path: "/teacher/courses", icon: BookOpen, color: "text-indigo-600" },
-        { name: "Resources", path: "/resources", icon: BookOpen, color: "text-teal-600" },
+        { name: "Announcements", path: "/dashboard/teacher/announcements", icon: Megaphone, color: "emerald" },
+        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
+        { name: "Attendance", path: "/dashboard/attendance-management", icon: CheckSquare, color: "blue" },
+        { name: "Assignments", path: "/dashboard/assignments", icon: FileEdit, color: "amber" },
+        { name: "My Subjects", path: "/dashboard/teacher/courses", icon: BookOpen, color: "indigo" },
+        { name: "Resources", path: "/dashboard/resources", icon: BookOpen, color: "violet" },
       ],
       admin: [
-        { name: "Announcements", path: "/admin/announcements", icon: Megaphone, color: "text-cyan-600" },
-        { name: "Result Approval", path: "/admin/grade-approval", icon: CheckCircle, color: "text-cyan-600" },
+        { name: "Announcements", path: "/dashboard/admin/announcements", icon: Megaphone, color: "rose" },
+        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
         { 
           name: "Registration", 
           isSection: true,
           icon: UserPlus,
-          color: "text-blue-600",
+          color: "indigo",
           items: [
-            { name: "Register Student", path: "/admin/register-student", icon: UserRound, color: "text-blue-600" },
-            { name: "Register Parent", path: "/admin/register-parent", icon: Parentheses, color: "text-pink-600" },
-            { name: "Create Teacher", path: "/admin/create-teacher", icon: UserPlus, color: "text-purple-600" },
+            { name: "Register Student", path: "/dashboard/admin/register-student", icon: UserRound, color: "indigo" },
+            { name: "Register Parent", path: "/dashboard/admin/register-parent", icon: Parentheses, color: "emerald" },
+            { name: "Create Teacher", path: "/dashboard/admin/create-teacher", icon: UserPlus, color: "amber" },
           ]
         },
-        { name: "Class & Sections", path: "/admin/class-sections", icon: School, color: "text-indigo-600" },
-        { name: "Stream Selection", path: "/admin/stream-selection", icon: Layers, color: "text-violet-600" },
-        { name: "Subjects", path: "/admin/subjects", icon: BookOpen, color: "text-emerald-600" },
-        { name: "Teacher Assignment", path: "/admin/teacher-assignment", icon: UserPlus, color: "text-indigo-600" },
-        { name: "Timetable", path: "/admin/timetable", icon: Calendar, color: "text-violet-600" },
-        { name: "Report Cards", path: "/admin/report-cards", icon: FileText, color: "text-blue-600" },
-        { name: "Graduation", path: "/admin/graduation", icon: GraduationCap, color: "text-emerald-600" },
-        { name: "Conduct", path: "/admin/conduct", icon: AlertTriangle, color: "text-amber-600" },
-        { name: "Activities", path: "/admin/activities", icon: Users, color: "text-indigo-600" },
-        { name: "Library", path: "/admin/library", icon: BookOpen, color: "text-amber-600" },
-        { name: "Health Records", path: "/admin/health", icon: Heart, color: "text-rose-600" },
-        { name: "Transportation", path: "/admin/transportation", icon: Bus, color: "text-indigo-600" },
-        { name: "System Analytics", path: "/analytics", icon: BarChart2, color: "text-emerald-600" },
-        { name: "Exam Approval", path: "/admin/exam-approval", icon: ClipboardCheck, color: "text-purple-600" },
-        { name: "Access & IDs", path: "/users", icon: UserCheck, color: "text-orange-600" },
-        { name: "Audit Logs", path: "/admin/audit", icon: History, color: "text-rose-600" },
-        { name: "Provisioning", path: "/admin/add", icon: UserPlus, color: "text-amber-600" },
-        { name: "Relational Links", path: "/admin/links", icon: MessageSquare, color: "text-green-600" },
-        { name: "Management", path: "/management", icon: Settings, color: "text-slate-600" },
-        { name: "Mass Ingest", path: "/admin/upload", icon: ShieldAlert, color: "text-red-600" },
-        { name: "Reports Hub", path: "/reports-hub", icon: FileSearch, color: "text-indigo-600" },
-        { name: "Calendar", path: "/calendar", icon: Calendar, color: "text-violet-600" },
+        {
+          name: "Academics",
+          isSection: true,
+          icon: BookOpen,
+          color: "blue",
+          items: [
+            { name: "Class & Sections", path: "/dashboard/admin/class-sections", icon: School, color: "indigo" },
+            { name: "Stream Selection", path: "/dashboard/admin/stream-selection", icon: Layers, color: "violet" },
+            { name: "Subjects", path: "/dashboard/admin/subjects", icon: BookOpen, color: "emerald" },
+            { name: "Teacher Assignment", path: "/dashboard/admin/teacher-assignment", icon: UserPlus, color: "amber" },
+            { name: "Timetable", path: "/dashboard/admin/timetable", icon: Calendar, color: "blue" },
+            { name: "Exam Approval", path: "/dashboard/admin/exam-approval", icon: ClipboardCheck, color: "rose" },
+            { name: "Result Approval", path: "/dashboard/admin/grade-approval", icon: CheckCircle, color: "emerald" },
+            { name: "Graduation", path: "/dashboard/admin/graduation", icon: GraduationCap, color: "indigo" },
+          ],
+        },
+        {
+          name: "Students",
+          isSection: true,
+          icon: UserRound,
+          color: "emerald",
+          items: [
+            { name: "Conduct", path: "/dashboard/admin/conduct", icon: AlertTriangle, color: "amber" },
+            { name: "Activities", path: "/dashboard/admin/activities", icon: Users, color: "rose" },
+            { name: "Health Records", path: "/dashboard/admin/health", icon: Heart, color: "rose" },
+          ],
+        },
+        {
+          name: "Operations",
+          isSection: true,
+          icon: School,
+          color: "amber",
+          items: [
+            { name: "Library", path: "/dashboard/admin/library", icon: BookOpen, color: "indigo" },
+            { name: "Transportation", path: "/dashboard/admin/transportation", icon: Bus, color: "blue" },
+            { name: "School Fees", path: "/dashboard/fees", icon: CreditCard, color: "emerald" },
+          ],
+        },
+        {
+          name: "System",
+          isSection: true,
+          icon: Settings,
+          color: "violet",
+          items: [
+            { name: "Analytics", path: "/dashboard/analytics", icon: BarChart2, color: "indigo" },
+            { name: "Access & IDs", path: "/dashboard/users", icon: UserCheck, color: "emerald" },
+            { name: "Audit Logs", path: "/dashboard/admin/audit", icon: History, color: "amber" },
+            { name: "Management", path: "/dashboard/management", icon: Settings, color: "blue" },
+            { name: "Mass Ingest", path: "/dashboard/admin/upload", icon: ShieldAlert, color: "rose" },
+            { name: "Relational Links", path: "/dashboard/admin/links", icon: MessageSquare, color: "violet" },
+            { name: "Provisioning", path: "/dashboard/admin/add", icon: UserPlus, color: "emerald" },
+          ],
+        },
+        { name: "Calendar", path: "/dashboard/calendar", icon: Calendar, color: "blue" },
       ],
       parent: [
-        { name: "Announcements", path: "/announcements", icon: Megaphone, color: "text-indigo-600" },
-        { name: "Child's Grades", path: "/parent/grades", icon: Award, color: "text-emerald-600" },
-        { name: "Attendance", path: "/attendance", icon: CheckSquare, color: "text-blue-600" },
-        { name: "Notifications", path: "/parent/notifications", icon: Bell, color: "text-purple-600" },
-        { name: "School Fees", path: "/fees", icon: CreditCard, color: "text-orange-600" },
-        { name: "Link Student", path: "/management", icon: UserPlus, color: "text-rose-600" },
-        { name: "Child's Profile", path: "/profile", icon: UserIcon, color: "text-cyan-600" },
+        { name: "Announcements", path: "/dashboard/announcements", icon: Megaphone, color: "indigo" },
+        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
+        { name: "Notifications", path: "/dashboard/parent/notifications", icon: Bell, color: "amber" },
+        { name: "Link Student", path: "/dashboard/management", icon: UserPlus, color: "emerald" },
+        { name: "Child's Profile", path: "/dashboard/profile", icon: UserIcon, color: "rose" },
       ],
     };
 
@@ -135,12 +216,31 @@ export default function Layout() {
 
   const navItems = getNavItems();
 
+  const isItemActive = (item: any) => {
+    if (item.isSection) {
+      return item.items.some((subItem: any) => location.pathname === subItem.path);
+    }
+    return location.pathname === item.path;
+  };
+
+  const getActiveNavItem = () => {
+    for (const item of navItems) {
+      if (item.isSection) {
+        const activeSubItem = item.items.find((subItem: any) => location.pathname === subItem.path);
+        if (activeSubItem) return activeSubItem;
+      }
+      if (location.pathname === item.path) return item;
+    }
+    return navItems[0];
+  };
+
+  const activeItem = getActiveNavItem();
+  const activeColor = getColorClasses(activeItem?.color || "indigo");
+
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] flex font-sans text-slate-900">
-      {/* Aside Sidebar */}
+    <div className="min-h-screen w-full bg-[#F8FAFC] flex font-sans text-slate-900 overflow-x-hidden">
       <aside className="w-64 bg-white border-r border-slate-200 flex flex-col py-8 px-6 flex-shrink-0">
-        {/* Top Section (Logo + Nav) */}
-        <div className="flex items-center gap-2 mb-8 group cursor-pointer flex-shrink-0" onClick={() => navigate("/")}>
+        <div className="flex items-center gap-2 mb-8 group cursor-pointer flex-shrink-0" onClick={() => navigate("/dashboard")}>
           <div className="w-8 h-8 bg-indigo-600 rounded flex flex-col items-center justify-center gap-0.5 shadow-sm">
             <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-5"></div>
             <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-3"></div>
@@ -148,27 +248,44 @@ export default function Layout() {
           <span className="font-bold tracking-tight text-xl">EDUPORTAL</span>
         </div>
 
-        <nav className="space-y-1 pr-2">
+        <nav className="space-y-1 pr-2 overflow-y-auto flex-1">
               {navItems.map((item, index) => {
                 if (item.isSection) {
+                  const isOpen = 
+                    item.name === "Registration" ? registrationOpen :
+                    item.name === "Academics" ? academicsOpen :
+                    item.name === "Students" ? studentsOpen :
+                    item.name === "Operations" ? operationsOpen :
+                    item.name === "System" ? systemOpen : false;
+
+                  const toggleOpen = () => {
+                    if (item.name === "Registration") setRegistrationOpen(!registrationOpen);
+                    else if (item.name === "Academics") setAcademicsOpen(!academicsOpen);
+                    else if (item.name === "Students") setStudentsOpen(!studentsOpen);
+                    else if (item.name === "Operations") setOperationsOpen(!operationsOpen);
+                    else if (item.name === "System") setSystemOpen(!systemOpen);
+                  };
+
+                  const itemColor = getColorClasses(item.color);
+
                   return (
                     <div key={index} className="space-y-1">
                       <button
-                        onClick={() => setRegistrationOpen(!registrationOpen)}
+                        onClick={toggleOpen}
                         className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 font-medium text-sm text-slate-700 hover:bg-slate-50"
                       >
                         <div className="flex items-center gap-3">
-                          <item.icon size={18} className={item.color} />
-                          <span className={item.color}>{item.name}</span>
+                          <item.icon size={18} className={itemColor.text} />
+                          <span className="text-slate-700">{item.name}</span>
                         </div>
-                        {registrationOpen ? (
+                        {isOpen ? (
                           <ChevronDown size={16} className="text-slate-400" />
                         ) : (
                           <ChevronRight size={16} className="text-slate-400" />
                         )}
                       </button>
                       <AnimatePresence>
-                        {registrationOpen && (
+                        {isOpen && (
                           <motion.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
@@ -176,25 +293,29 @@ export default function Layout() {
                             className="overflow-hidden"
                           >
                             <div className="pl-4 space-y-1">
-                              {item.items.map((subItem: any, subIndex: number) => (
-                                <NavLink
-                                  key={subIndex}
-                                  to={subItem.path}
-                                  className={({ isActive }) => cn(
-                                    "flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-200 font-medium text-sm",
-                                    isActive 
-                                      ? `bg-slate-100 ${subItem.color}` 
-                                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                                  )}
-                                >
-                                  <subItem.icon 
-                                    size={16} 
-                                    strokeWidth={location.pathname === subItem.path ? 2.5 : 2}
-                                    className={subItem.color}
-                                  />
-                                  {subItem.name}
-                                </NavLink>
-                              ))}
+                              {item.items.map((subItem: any, subIndex: number) => {
+                                const subColor = getColorClasses(subItem.color);
+                                return (
+                                  <NavLink
+                                    key={subIndex}
+                                    to={subItem.path}
+                                    end
+                                    className={({ isActive }) => cn(
+                                      "flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-200 font-medium text-sm",
+                                      isActive 
+                                        ? `${subColor.bg} text-white shadow-md` 
+                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                    )}
+                                  >
+                                    <subItem.icon 
+                                      size={16} 
+                                      strokeWidth={location.pathname === subItem.path ? 2.5 : 2}
+                                      className={location.pathname === subItem.path ? "text-white" : subColor.text}
+                                    />
+                                    {subItem.name}
+                                  </NavLink>
+                                );
+                              })}
                             </div>
                           </motion.div>
                         )}
@@ -202,21 +323,23 @@ export default function Layout() {
                     </div>
                   );
                 }
+                const itemColor = getColorClasses(item.color);
                 return (
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    end
                     className={({ isActive }) => cn(
                       "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 font-medium text-sm",
                       isActive 
-                        ? `bg-slate-100 ${item.color}` 
-                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                        ? `${itemColor.bg} text-white shadow-md` 
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     )}
                   >
                     <item.icon 
                       size={18} 
                       strokeWidth={location.pathname === item.path ? 2.5 : 2}
-                      className={item.color}
+                      className={location.pathname === item.path ? "text-white" : itemColor.text}
                     />
                     {item.name}
                   </NavLink>
@@ -224,7 +347,6 @@ export default function Layout() {
               })}
         </nav>
 
-        {/* Bottom Section (Profile + Account Menu) */}
         <div className="flex flex-col gap-2 pt-6 mt-auto border-t border-slate-100 flex-shrink-0">
           <button
             onClick={() => setAccountOpen(!accountOpen)}
@@ -256,6 +378,20 @@ export default function Layout() {
               >
                 <div className="space-y-1 px-2">
                   <button
+                    onClick={() => navigate("/dashboard/profile")}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
+                  >
+                    <UserIcon size={16} />
+                    My Profile
+                  </button>
+                  <button
+                    onClick={() => navigate("/dashboard/management")}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
+                  >
+                    <Settings size={16} />
+                    Settings
+                  </button>
+                  <button
                     onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
                   >
@@ -269,32 +405,28 @@ export default function Layout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col bg-slate-50/50">
-        <header className="h-24 bg-white border-b border-slate-200 px-10 flex items-center justify-between sticky top-0 z-50">
+      <main className="flex-1 flex flex-col bg-slate-50/50 overflow-x-hidden">
+        <header className="h-24 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-10 flex items-center justify-between sticky top-0 z-50 shadow-sm">
           <div className="flex items-center gap-4">
             <div className={cn(
-              "p-2.5 rounded-2xl bg-gradient-to-br shadow-lg transition-transform hover:scale-110",
-              navItems.find(i => i.path === location.pathname)?.color.replace('text', 'from').replace('-600', '-500/20') || "from-indigo-500/20",
-              "to-white border border-white/50"
+              "p-2.5 rounded-2xl shadow-lg transition-transform hover:scale-110",
+              activeColor.bg, "text-white"
             )}>
-              {React.createElement(navItems.find(i => i.path === location.pathname)?.icon || LayoutDashboard, {
+              {React.createElement(activeItem?.icon || LayoutDashboard, {
                 size: 24,
-                className: navItems.find(i => i.path === location.pathname)?.color || "text-indigo-600"
               })}
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 flex items-center gap-3 italic">
-                {navItems.find(i => i.path === location.pathname)?.name || "Dashboard"}
+                {activeItem?.name || "Dashboard"}
               </h1>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-0.5">
-                Academic Term <span className="text-indigo-500">2026/27</span> • Session Live
+                Academic Term <span className={activeColor.text}>2026/27</span> • Session Live
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-6">
-            {/* Search with colorful focus ring */}
             <div className="relative group hidden lg:block">
               <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
               <input 
@@ -305,10 +437,9 @@ export default function Layout() {
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Colorful Notification Button */}
               <button 
-              title="notification"
-                onClick={() => navigate("/notifications")}
+              title="Notifications"
+                onClick={() => navigate("/dashboard/notifications")}
                 className="relative p-3 text-slate-500 hover:text-indigo-600 bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl transition-all shadow-sm hover:shadow-indigo-100"
               >
                 <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white animate-pulse"></span>

@@ -115,22 +115,13 @@ export default function ParentDashboard() {
           ) : (
             <button className="px-6 py-2 bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">John S. Jr</button>
           )}
-          <button onClick={() => navigate("/register-parent")} className="px-6 py-2 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:text-black">Add Dependent</button>
+          <button onClick={() => navigate("/dashboard/management")} className="px-6 py-2 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:text-black">Add Dependent</button>
         </div>
       </div>
 
-      {/* Quick Access Apps */}
-      <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        <QuickLink icon={<CheckCircle2 size={18} />} label="Results" onClick={() => navigate("/parent/grades")} />
-        <QuickLink icon={<Clock size={18} />} label="Attendance" onClick={() => navigate("/attendance")} />
-        <QuickLink icon={<Bell size={18} />} label="Alerts" onClick={() => navigate("/parent/notifications")} />
-        <QuickLink icon={<CreditCard size={18} />} label="Fees" onClick={() => navigate("/fees")} />
-        <QuickLink icon={<FileText size={18} />} label="Reports" onClick={() => navigate("/reports-hub")} />
-        <QuickLink icon={<User size={18} />} label="Profile" onClick={() => navigate("/profile")} />
-      </motion.div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {/* Linked Student Card */}
+
         <motion.div variants={item} className="lg:col-span-2 bg-white p-10 rounded-[48px] border border-slate-100 shadow-2xl shadow-slate-200/30 flex flex-col md:flex-row items-center gap-10 group hover:border-slate-200 transition-all">
           <div className="w-32 h-32 rounded-[40px] bg-slate-900 ring-8 ring-slate-50 flex items-center justify-center text-white text-4xl font-black italic relative overflow-hidden shrink-0">
             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-transparent" />
@@ -190,7 +181,7 @@ export default function ParentDashboard() {
                     sem2={sem2 > 100 ? 100 : sem2} 
                     final={final} 
                     date={date} 
-                    onClick={() => navigate("/parent/grades")} 
+                    onClick={() => navigate("/dashboard/reports")} 
                   />
                 );
               })
@@ -223,7 +214,7 @@ export default function ParentDashboard() {
             </div>
 
             <button
-              onClick={() => navigate("/fees")}
+              onClick={() => navigate("/dashboard/fees")}
               className="w-full bg-white text-black py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:tracking-[0.3em] active:scale-95"
             >
               Download Statement

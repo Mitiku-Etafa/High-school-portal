@@ -217,21 +217,21 @@ export default function TeacherGradeReport() {
 
       {activeSection === "grade-entry" && (
         <div className="space-y-8">
-          <div className="bg-white rounded-[32px] border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+          <div className="bg-white rounded-2xl border border-slate-400 shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-slate-300 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center bg-slate-50">
               <div className="flex-1 relative group">
                 <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-600 transition-colors" />
                 <input
                   type="text"
                   placeholder="Search students by name or ID..."
-                  className="w-full bg-slate-50 border-none rounded-xl pl-12 pr-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all outline-none"
+                  className="w-full bg-white border border-slate-300 rounded-xl pl-12 pr-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:border-emerald-400 transition-all outline-none"
                 />
               </div>
               <div className="flex gap-3">
                 <select
                   aria-label="Select subject for result entry"
                   title="Select subject for result entry"
-                  className="bg-slate-50 border-none rounded-xl px-6 py-3.5 text-xs font-bold text-slate-600 focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="bg-white border border-slate-300 rounded-xl px-6 py-3.5 text-xs font-bold text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-400 outline-none transition-all"
                 >
                   <option>MATH-9: Grade 9 Mathematics</option>
                   <option>ENG-10: Grade 10 English</option>
@@ -242,36 +242,60 @@ export default function TeacherGradeReport() {
                   <option>GEO-9: Grade 9 Geography</option>
                   <option>CIV-12: Grade 12 Civics</option>
                 </select>
-                <button className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-slate-200 active:scale-95 transition-all">
+                <button className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-slate-200 active:scale-95 transition-all hover:bg-slate-800">
                   <Upload size={18} />
                   Bulk Upload (CSV)
                 </button>
               </div>
             </div>
 
-            <table className="w-full text-left">
-              <thead className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="overflow-auto max-h-[560px] [scrollbar-width:thin] [scrollbar-color:#64748b_e2e8f0] hover:[scrollbar-color:#475569_cbd5e1] scroll-smooth">
+              <div className="inline-block min-w-full align-middle">
+            <table className="min-w-[850px] w-full text-left border-collapse">
+              <thead className="bg-slate-100 sticky top-0 z-20">
                 <tr>
-                  <th className="px-8 py-5">Student Identity</th>
-                  <th className="px-6 py-5">Score (out of 100)</th>
-                  <th className="px-6 py-5">Result %</th>
-                  <th className="px-8 py-5 text-right">Action</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wide border-y border-r border-slate-300 whitespace-nowrap">Student Identity</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wide border-y border-r border-slate-300 whitespace-nowrap">Score (out of 100)</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wide border-y border-r border-slate-300 whitespace-nowrap">Result %</th>
+                  <th className="px-6 py-4 text-right text-xs font-bold text-slate-700 uppercase tracking-wide border-y border-slate-300 whitespace-nowrap">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 italic text-sm">
-                {resultEntries.map((entry) => (
+              <tbody>
+                {[...resultEntries,
+                  { studentId: "5", name: "Emily Rodriguez", id: "2023-9945", score: "71", outOf: "100" },
+                  { studentId: "6", name: "James Wilson", id: "2023-9946", score: "68", outOf: "100" },
+                  { studentId: "7", name: "Amanda Davis", id: "2023-9947", score: "95", outOf: "100" },
+                  { studentId: "8", name: "Christopher Lee", id: "2023-9948", score: "42", outOf: "100" },
+                  { studentId: "9", name: "Jessica Taylor", id: "2023-9949", score: "88", outOf: "100" },
+                  { studentId: "10", name: "Daniel Martinez", id: "2023-9950", score: "79", outOf: "100" },
+                  { studentId: "11", name: "Sophie Anderson", id: "2023-9951", score: "93", outOf: "100" },
+                  { studentId: "12", name: "Matthew Thomas", id: "2023-9952", score: "55", outOf: "100" },
+                ].map((entry, idx) => (
                   <EntryRow
-                    key={entry.studentId}
+                    key={entry.studentId + "-" + idx}
                     name={entry.name}
                     id={entry.id}
                     score={entry.score}
                     outOf={entry.outOf}
+                    rowIndex={idx}
                   />
                 ))}
               </tbody>
             </table>
+            </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-slate-500 px-4 py-2.5 bg-slate-50 border-t border-slate-300 select-none">
+              <div className="flex items-center gap-2">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16l-4-4m0 0l4-4m-4 4h18" /></svg>
+                <span className="font-semibold">Scroll horizontally / vertically for all rows</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">4 columns • 12 rows</span>
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+              </div>
+            </div>
 
-            <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <div className="p-6 bg-white border-t border-slate-300 flex justify-end">
               <button className="bg-emerald-600 text-white px-10 py-4 rounded-2xl font-black text-sm tracking-tight shadow-xl shadow-emerald-100 hover:bg-emerald-700 active:scale-95 transition-all">
                 SUBMIT FOR APPROVAL
               </button>
@@ -578,29 +602,30 @@ export default function TeacherGradeReport() {
   );
 }
 
-function EntryRow({ name, id, score, outOf }: any) {
+function EntryRow({ name, id, score, outOf, rowIndex }: any) {
   const pct = Math.round((parseFloat(score) / parseFloat(outOf)) * 100);
+  const isEven = (rowIndex || 0) % 2 === 1;
   return (
-    <tr className="group hover:bg-slate-50/50 transition-all">
-      <td className="px-8 py-5">
+    <tr className={`group hover:bg-blue-50/40 transition-colors border-b border-slate-200 ${isEven ? "bg-slate-50/60" : "bg-white"}`}>
+      <td className="px-6 py-4 border-r border-slate-200 whitespace-nowrap">
         <p className="font-bold text-slate-800">{name}</p>
-        <p className="text-[10px] font-bold text-slate-400">ID: {id}</p>
+        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">ID: {id}</p>
       </td>
-      <td className="px-6 py-5">
+      <td className="px-6 py-4 border-r border-slate-200 whitespace-nowrap">
         <input
           type="number"
           defaultValue={score}
           aria-label={`Score for ${name}`}
           title={`Score for ${name}`}
           placeholder="0-100"
-          className="w-20 bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-emerald-600 focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
+          className="w-24 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-400 outline-none transition-all"
         />
       </td>
-      <td className="px-6 py-5">
-        <span className="font-black text-slate-900 text-lg">{pct}%</span>
+      <td className="px-6 py-4 border-r border-slate-200 whitespace-nowrap">
+        <span className={`font-black text-xl ${pct >= 85 ? "text-emerald-700" : pct >= 65 ? "text-indigo-700" : pct >= 50 ? "text-amber-700" : "text-rose-700"}`}>{pct}%</span>
       </td>
-      <td className="px-8 py-5 text-right">
-        <button className="text-[10px] font-black text-slate-400 hover:text-emerald-600 uppercase tracking-widest transition-colors flex items-center gap-1 ml-auto">
+      <td className="px-6 py-4 text-right whitespace-nowrap">
+        <button className="text-[10px] font-black text-slate-500 hover:text-emerald-700 uppercase tracking-widest transition-colors flex items-center gap-1 ml-auto">
           EDIT FILE <ChevronRight size={14} />
         </button>
       </td>

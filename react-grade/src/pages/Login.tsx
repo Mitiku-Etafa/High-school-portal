@@ -18,7 +18,7 @@ export default function Login() {
     setError("");
     try {
       await login(email, password);
-      navigate("/");
+      navigate("/dashboard");
     } catch (err: any) {
       setError(err.response?.data?.error || "Invalid credentials. Please try again.");
     } finally {
@@ -30,10 +30,12 @@ export default function Login() {
     <div className="min-h-screen w-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center p-6 font-sans">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl shadow-slate-300/50 p-8 border border-slate-100">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-3xl mb-6 shadow-lg shadow-purple-300/50">
-            <GraduationCap className="text-white" size={40} />
-          </div>
-          <h1 className="text-4xl font-bold text-slate-800 mb-2">High School Grade Portal</h1>
+          <Link to="/" className="inline-block group">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-3xl mb-6 shadow-lg shadow-purple-300/50 group-hover:scale-105 transition-transform">
+              <GraduationCap className="text-white" size={40} />
+            </div>
+            <h1 className="text-4xl font-bold text-slate-800 mb-2 group-hover:text-indigo-600 transition-colors">High School Grade Portal</h1>
+          </Link>
           <p className="text-slate-500 font-medium">Seamless Access to Academic Records</p>
         </div>
 

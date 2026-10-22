@@ -2,9 +2,13 @@ import { Router } from "express";
 import { Admin, Teacher, Student, Parent } from "../models";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { sendVerificationEmail } from "../services/mailer";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+
+// Verification code store: email -> { code, expiresAt, verified, displayName }
+const verificationCodes = new Map<string, { code: string; expiresAt: number; verified: boolean; displayName?: string }>();
 
 // Verify admin middleware
 const verifyAdmin = async (req: any, res: any, next: any) => {
@@ -250,19 +254,123 @@ router.post("/admin/register-parent", verifyAdmin, async (req, res) => {
   }
 });
 
+// Send email verification code
+router.post("/send-verification-code", async (req, res) => {
+  try {
+    const { email, displayName } = req.body;
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Please provide a valid email address" });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Check if user already exists in DB
+    const existingAdmin = await Admin.findOne({ where: { email: cleanEmail } });
+    const existingTeacher = await Teacher.findOne({ where: { email: cleanEmail } });
+    const existingStudent = await Student.findOne({ where: { email: cleanEmail } });
+    const existingParent = await Parent.findOne({ where: { email: cleanEmail } });
+
+    if (existingAdmin || existingTeacher || existingStudent || existingParent) {
+      return res.status(400).json({ error: "User with this email already exists" });
+    }
+
+    // Generate 6-digit code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+    verificationCodes.set(cleanEmail, {
+      code,
+      expiresAt,
+      verified: false,
+      displayName,
+    });
+
+    const mailResult = await sendVerificationEmail({
+      to: cleanEmail,
+      code,
+      name: displayName,
+    });
+
+    res.json({
+      message: `Confirmation code sent to ${cleanEmail}`,
+      email: cleanEmail,
+      devCode: mailResult.devCode,
+    });
+  } catch (error) {
+    console.error("Send verification code error:", error);
+    res.status(500).json({ error: "Failed to send verification code" });
+  }
+});
+
+// Verify email confirmation code
+router.post("/verify-code", async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    if (!email || !code) {
+      return res.status(400).json({ error: "Email and confirmation code are required" });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const record = verificationCodes.get(cleanEmail);
+
+    if (!record) {
+      return res.status(400).json({ error: "No confirmation code requested for this email. Please click Resend Code." });
+    }
+
+    if (Date.now() > record.expiresAt) {
+      verificationCodes.delete(cleanEmail);
+      return res.status(400).json({ error: "Confirmation code has expired. Please request a new code." });
+    }
+
+    if (record.code !== code.trim()) {
+      return res.status(400).json({ error: "Invalid confirmation code. Please check your email and try again." });
+    }
+
+    record.verified = true;
+    verificationCodes.set(cleanEmail, record);
+
+    res.json({
+      verified: true,
+      message: "Email address successfully verified!",
+    });
+  } catch (error) {
+    console.error("Verify code error:", error);
+    res.status(500).json({ error: "Failed to verify confirmation code" });
+  }
+});
+
 // Register endpoint
 router.post("/register", async (req, res) => {
   try {
-    const { email, password, role, displayName, studentId, emergencyContact } = req.body;
+    const { email, password, role, displayName, studentId, emergencyContact, verificationCode } = req.body;
     
+    if (!email || !password || !role) {
+      return res.status(400).json({ error: "Missing required fields (email, password, role)" });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
     // Check if user already exists
-    const existingAdmin = await Admin.findOne({ where: { email } });
-    const existingTeacher = await Teacher.findOne({ where: { email } });
-    const existingStudent = await Student.findOne({ where: { email } });
-    const existingParent = await Parent.findOne({ where: { email } });
+    const existingAdmin = await Admin.findOne({ where: { email: cleanEmail } });
+    const existingTeacher = await Teacher.findOne({ where: { email: cleanEmail } });
+    const existingStudent = await Student.findOne({ where: { email: cleanEmail } });
+    const existingParent = await Parent.findOne({ where: { email: cleanEmail } });
     
     if (existingAdmin || existingTeacher || existingStudent || existingParent) {
       return res.status(400).json({ error: "User with this email already exists" });
+    }
+
+    // Verify confirmation code if required
+    const record = verificationCodes.get(cleanEmail);
+    if (verificationCode) {
+      if (!record || record.code !== verificationCode.trim()) {
+        return res.status(400).json({ error: "Invalid email confirmation code. Please verify the code sent to your email." });
+      }
+      if (Date.now() > record.expiresAt) {
+        return res.status(400).json({ error: "Email confirmation code has expired. Please request a new code." });
+      }
+    } else if (!record || !record.verified) {
+      return res.status(400).json({ error: "Email verification required. Please request and enter the 6-digit confirmation code sent to your email." });
     }
 
     // Hash password
@@ -274,7 +382,7 @@ router.post("/register", async (req, res) => {
       case "admin":
         user = await Admin.create({
           id: userId,
-          email,
+          email: cleanEmail,
           password: hashedPassword,
           displayName: displayName || "Admin",
         });
@@ -282,7 +390,7 @@ router.post("/register", async (req, res) => {
       case "teacher":
         user = await Teacher.create({
           userId,
-          email,
+          email: cleanEmail,
           password: hashedPassword,
           displayName: displayName || "Teacher",
           isApproved: true,
@@ -291,7 +399,7 @@ router.post("/register", async (req, res) => {
       case "student":
         user = await Student.create({
           userId,
-          email,
+          email: cleanEmail,
           password: hashedPassword,
           displayName: displayName || "Student",
           studentId: studentId || `STU-${Date.now()}`,
@@ -301,7 +409,7 @@ router.post("/register", async (req, res) => {
       case "parent":
         user = await Parent.create({
           userId,
-          email,
+          email: cleanEmail,
           password: hashedPassword,
           displayName: displayName || "Parent",
           linkedStudentIds: studentId ? [studentId] : [],
@@ -311,13 +419,16 @@ router.post("/register", async (req, res) => {
         return res.status(400).json({ error: "Invalid role" });
     }
 
+    // Clear verification code after successful registration
+    verificationCodes.delete(cleanEmail);
+
     // Generate JWT
-    const token = jwt.sign({ userId, role, email }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: cleanEmail }, JWT_SECRET, { expiresIn: "7d" });
 
     res.json({ 
       user: { 
         id: userId, 
-        email, 
+        email: cleanEmail, 
         role, 
         displayName: user.displayName 
       }, 

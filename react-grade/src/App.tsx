@@ -7,6 +7,7 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Grades from "./pages/Grades";
 import Attendance from "./pages/Attendance";
@@ -19,7 +20,7 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
 
   if (loading) return <div className="h-screen w-screen flex items-center justify-center font-mono text-sm uppercase tracking-widest text-zinc-500">Loading Portal...</div>;
   if (!user) return <Navigate to="/login" />;
-  if (allowedRoles && role && !allowedRoles.includes(role)) return <Navigate to="/" />;
+  if (allowedRoles && role && !allowedRoles.includes(role)) return <Navigate to="/dashboard" />;
 
   return <>{children}</>;
 }
@@ -82,14 +83,21 @@ import EnhancedLibraryManagement from "./page/EnhancedLibraryManagement";
 import HealthRecords from "./page/HealthRecords";
 import SchoolTransportation from "./page/SchoolTransportation";
 
+import HomePage from "./page/HomePage";
+import ReportsDashboard from "./page/ReportsDashboard";
+
+
 export default function App() {
   return (
     <AuthProvider>
       <Router>
         <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+          <Route path="/dashboard" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route index element={<Dashboard />} />
             <Route path="grades" element={<Grades />} />
             <Route path="grade-details" element={<GradeDetails />} />
@@ -107,6 +115,7 @@ export default function App() {
             <Route path="users" element={<ProtectedRoute allowedRoles={["admin"]}><AdminIdManagement /></ProtectedRoute>} />
             <Route path="notifications" element={<AlertsPage />} />
             <Route path="announcements" element={<AnnouncementsView />} />
+            <Route path="reports" element={<ReportsDashboard />} />
             
             {/* Admin Specific */}
             <Route path="admin/add" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAddAdmin /></ProtectedRoute>} />

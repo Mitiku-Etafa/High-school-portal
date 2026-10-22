@@ -113,7 +113,7 @@ export default function AdminDashboard() {
             />
           </div>
           <button 
-            onClick={() => navigate("/admin/add")}
+            onClick={() => navigate("/dashboard/admin/add")}
             className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-3.5 rounded-2xl shadow-lg shadow-purple-300/50 hover:shadow-xl hover:shadow-purple-400/70 hover:-translate-y-0.5 transition-all active:scale-[0.98]"
           >
             <UserPlus size={20} className="text-white" />
@@ -122,20 +122,9 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      {/* Quick Access Apps - Optimized for visual hierarchy */}
-      <motion.div variants={item} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-4">
-        <QuickLink icon={<Users />} label="Users" color="indigo" onClick={() => navigate("/users")} />
-        <QuickLink icon={<CheckCircle2 />} label="Result Approval" color="emerald" onClick={() => navigate("/admin/grade-approval")} />
-        <QuickLink icon={<UserCheck />} label="Advisors" color="lime" onClick={() => navigate("/admin/advisor-assignment")} />
-        <QuickLink icon={<UserRound />} label="Register Student" color="blue" onClick={() => navigate("/admin/register-student")} />
-        <QuickLink icon={<Parentheses />} label="Register Parent" color="pink" onClick={() => navigate("/admin/register-parent")} />
-        <QuickLink icon={<Shield />} label="Security" color="rose" onClick={() => navigate("/admin/settings")} />
-        <QuickLink icon={<Activity />} label="Audit" color="amber" onClick={() => navigate("/admin/audit")} />
-        <QuickLink icon={<Database />} label="Storage" color="blue" onClick={() => navigate("/admin/upload")} />
-      </motion.div>
-
       {/* Primary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
         <AdminStat icon={<Users />} label="Total Students" value={stats.totalStudents.toString()} detail="Grades 9-12" color="indigo" />
         <AdminStat icon={<UserCheck />} label="Active Teachers" value={stats.totalTeachers.toString()} detail="All Subjects" color="emerald" />
         <AdminStat icon={<Parentheses />} label="Registered Parents" value={stats.registeredParents.toString()} detail="Active" color="amber" />
@@ -229,7 +218,7 @@ export default function AdminDashboard() {
             </div>
 
             <button 
-              onClick={() => navigate("/admin/audit")}
+              onClick={() => navigate("/dashboard/admin/audit")}
               className="w-full mt-10 py-4 rounded-2xl bg-white/5 border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white text-slate-950 transition-all active:scale-95 relative z-10"
             >
 View All Logs

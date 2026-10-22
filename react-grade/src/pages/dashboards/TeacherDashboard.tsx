@@ -25,7 +25,6 @@ export default function TeacherDashboard() {
       className="space-y-12 p-2"
     >
       
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
           <h1 className="text-5xl font-black text-slate-950 tracking-tighter italic leading-none">
@@ -34,7 +33,7 @@ export default function TeacherDashboard() {
         </div>
         <div className="flex items-center gap-4">
         <button 
-  onClick={() => navigate("/teacher/announcements")} 
+  onClick={() => navigate("/dashboard/teacher/announcements")} 
   className="bg-indigo-600 text-white px-10 py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:-translate-y-1 active:scale-95 transition-all"
 >
   New Announcement
@@ -42,48 +41,37 @@ export default function TeacherDashboard() {
         </div>
       </div>
 
-      {/* Quick Access Grid */}
-      <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
-        <QuickLink icon={<CheckCircle />} label="Result Entry & Reports" color="indigo" onClick={() => navigate("/teacher/grade-reports")} />
-        <QuickLink icon={<BookOpen />} label="My Subjects" color="violet" onClick={() => navigate("/teacher/courses")} />
-        <QuickLink icon={<Clock />} label="Attendance" color="emerald" onClick={() => navigate("/attendance-management")} />
-        <QuickLink icon={<PlusCircle />} label="Create Exam" color="amber" onClick={() => navigate("/teacher/create-exam")} />
-        <QuickLink icon={<Zap />} label="Reports Hub" color="rose" onClick={() => navigate("/reports-hub")} />
-        <QuickLink icon={<Calendar />} label="Academic Calendar" color="slate" onClick={() => navigate("/calendar")} />
-      </motion.div>
-
-      {/* High-Level Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
         <TeacherStat label="Active Classes" value="08" sub="Grades 9-12" icon={<BookOpen />} color="indigo" />
         <TeacherStat label="Pending Results" value="24" sub="To Review" icon={<ListTodo />} color="amber" />
         <TeacherStat label="Class Average" value="88%" sub="Overall" icon={<GraduationCap />} color="emerald" />
       </div>
 
       <div className="grid grid-cols-12 gap-10">
-        {/* Subject Registry Card */}
         <motion.div variants={item} className="col-span-12 lg:col-span-8 bg-white rounded-[40px] border border-slate-100 shadow-2xl shadow-slate-200/20 overflow-hidden">
           <div className="px-10 py-10 flex justify-between items-center">
             <div>
               <h3 className="text-2xl font-black text-slate-900 tracking-tight">My Subjects (Grades 9-12)</h3>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Real-time subject progress tracking</p>
             </div>
-            <button className="px-6 py-2.5 bg-slate-50 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-950 hover:text-white transition-all">
+            <button 
+              onClick={() => navigate("/dashboard/teacher/courses")}
+              className="px-6 py-2.5 bg-slate-50 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-950 hover:text-white transition-all">
               View All
             </button>
           </div>
           <div className="px-4 pb-8 space-y-3">
-            <CourseRow name="Grade 9 Mathematics" code="MATH-9" students={45} status="Active" progress={65} onClick={() => navigate("/teacher/courses")} />
-            <CourseRow name="Grade 10 English" code="ENG-10" students={42} status="Active" progress={80} onClick={() => navigate("/teacher/courses")} />
-            <CourseRow name="Grade 11 Physics" code="PHY-11" students={38} status="Active" progress={90} onClick={() => navigate("/teacher/courses")} />
-            <CourseRow name="Grade 12 Chemistry" code="CHEM-12" students={40} status="Active" progress={70} onClick={() => navigate("/teacher/courses")} />
+            <CourseRow name="Grade 9 Mathematics" code="MATH-9" students={45} status="Active" progress={65} onClick={() => navigate("/dashboard/teacher/courses")} />
+            <CourseRow name="Grade 10 English" code="ENG-10" students={42} status="Active" progress={80} onClick={() => navigate("/dashboard/teacher/courses")} />
+            <CourseRow name="Grade 11 Physics" code="PHY-11" students={38} status="Active" progress={90} onClick={() => navigate("/dashboard/teacher/courses")} />
+            <CourseRow name="Grade 12 Chemistry" code="CHEM-12" students={40} status="Active" progress={70} onClick={() => navigate("/dashboard/teacher/courses")} />
           </div>
         </motion.div>
 
-        {/* Action Sidebar */}
         <motion.div variants={item} className="col-span-12 lg:col-span-4 space-y-10">
-          {/* Promotion Card */}
           <div 
-            onClick={() => navigate("/teacher/grade-reports")}
+            onClick={() => navigate("/dashboard/teacher/grade-reports")}
             className="bg-slate-950 rounded-[40px] p-10 text-white group cursor-pointer relative overflow-hidden shadow-2xl shadow-indigo-200"
           >
             <div className="absolute -right-4 -top-4 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-all duration-700" />
@@ -99,7 +87,6 @@ export default function TeacherDashboard() {
             </button>
           </div>
 
-          {/* Agenda List */}
           <div className="space-y-6 px-2">
             <div className="flex items-center justify-between">
                 <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Important Deadlines</h4>
