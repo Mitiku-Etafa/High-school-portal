@@ -271,7 +271,7 @@ const HomePage = () => {
 
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
+    <div className="min-h-screen bg-slate-950 font-sans text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
       {/* Header */}
       <header className={`sticky top-0 z-50 border-b transition-all duration-300 ${
         isScrolled
@@ -747,16 +747,17 @@ const HomePage = () => {
       </section>
 
       {/* School News & Upcoming Events Section */}
-      <section id="news" className="py-20 sm:py-24 bg-white scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="news" className="py-20 sm:py-24 bg-slate-900/80 text-white scroll-mt-24 relative overflow-hidden border-t border-slate-800/80">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-teal-950/20 via-transparent to-transparent pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-14">
-            <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest bg-emerald-50 px-4 py-1.5 rounded-full">
+            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-800/50 px-4 py-1.5 rounded-full">
               School Life & Updates
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-4 tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mt-4 tracking-tight">
               Events & Announcements
             </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
               Stay connected with the academic calendar, campus events, and portal updates.
             </p>
           </div>
@@ -765,47 +766,47 @@ const HomePage = () => {
             {/* Upcoming Events Widget */}
             <Link
               to={user ? "/dashboard/calendar" : "/login"}
-              className="group bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 hover:border-emerald-300 transition-all hover:shadow-lg block"
+              className="group bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 hover:border-emerald-500/40 transition-all hover:shadow-2xl hover:shadow-emerald-950/20 block"
             >
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-emerald-900/30">
                     <Calendar size={20} />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Upcoming Events</h3>
+                  <h3 className="text-lg font-bold text-white">Upcoming Events</h3>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">2018 E.C.</span>
-                  <ChevronRight size={18} className="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+                  <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">2018 E.C.</span>
+                  <ChevronRight size={18} className="text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
 
               <div className="space-y-3">
                 {newsEvents.events.map((evt) => (
-                  <div key={evt.title} className="bg-white border border-slate-200 p-4 rounded-xl flex items-center gap-4 hover:border-emerald-200 transition-colors">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex flex-col items-center justify-center flex-shrink-0">
+                  <div key={evt.title} className="bg-slate-950/80 border border-slate-800/90 p-4 rounded-xl flex items-center gap-4 hover:border-emerald-500/30 transition-colors">
+                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex flex-col items-center justify-center flex-shrink-0 shadow-md">
                       <span className="text-[10px] font-bold leading-none">{evt.date.split(" ")[0]}</span>
                       <span className="text-base font-bold leading-none mt-0.5">{evt.date.split(" ")[1]}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded border border-emerald-200">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-950/70 text-emerald-300 rounded border border-emerald-800/60">
                           {evt.category}
                         </span>
                         <span className="text-xs text-slate-400 flex items-center gap-1 font-mono">
                           <Clock size={12} /> {evt.time}
                         </span>
                       </div>
-                      <h4 className="font-bold text-slate-900 text-sm truncate">{evt.title}</h4>
-                      <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
-                        <MapPin size={12} className="text-slate-400" /> {evt.location}
+                      <h4 className="font-bold text-white text-sm truncate">{evt.title}</h4>
+                      <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                        <MapPin size={12} className="text-slate-500" /> {evt.location}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-5 pt-4 border-t border-slate-200 text-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 inline-flex items-center gap-1.5">
+              <div className="mt-5 pt-4 border-t border-slate-800 text-center">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 group-hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors">
                   <Calendar size={14} /> View Full Academic Calendar
                 </span>
               </div>
@@ -814,37 +815,37 @@ const HomePage = () => {
             {/* Latest Announcements Widget */}
             <Link
               to={user ? "/dashboard/announcements" : "/login"}
-              className="group bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 hover:border-teal-300 transition-all hover:shadow-lg block"
+              className="group bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 hover:border-teal-500/40 transition-all hover:shadow-2xl hover:shadow-teal-950/20 block"
             >
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-teal-900/30">
                     <Megaphone size={20} />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Latest News</h3>
+                  <h3 className="text-lg font-bold text-white">Latest News</h3>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-teal-700 bg-teal-100 px-3 py-1 rounded-full">Announcements</span>
-                  <ChevronRight size={18} className="text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
+                  <span className="text-xs font-semibold text-teal-300 bg-teal-950/80 border border-teal-800/60 px-3 py-1 rounded-full">Announcements</span>
+                  <ChevronRight size={18} className="text-slate-500 group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
 
               <div className="space-y-3">
                 {newsEvents.news.map((item) => (
-                  <div key={item.title} className="bg-white border border-slate-200 p-5 rounded-xl hover:border-teal-200 transition-colors">
+                  <div key={item.title} className="bg-slate-950/80 border border-slate-800/90 p-5 rounded-xl hover:border-teal-500/30 transition-colors">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 bg-teal-50 text-teal-700 rounded border border-teal-200">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 bg-teal-950/70 text-teal-300 rounded border border-teal-800/60">
                         {item.tag}
                       </span>
                       <span className="text-xs text-slate-400">{item.date}</span>
                     </div>
-                    <h4 className="font-bold text-slate-900 text-base mb-2">{item.title}</h4>
-                    <p className="text-xs text-slate-600 leading-relaxed">{item.summary}</p>
+                    <h4 className="font-bold text-white text-base mb-2">{item.title}</h4>
+                    <p className="text-xs text-slate-400 leading-relaxed">{item.summary}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-5 pt-4 border-t border-slate-200 text-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-700 inline-flex items-center gap-1.5">
+              <div className="mt-5 pt-4 border-t border-slate-800 text-center">
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-400 group-hover:text-teal-300 inline-flex items-center gap-1.5 transition-colors">
                   <Megaphone size={14} /> View All Announcements in Portal
                 </span>
               </div>
@@ -854,16 +855,17 @@ const HomePage = () => {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-20 sm:py-24 bg-slate-50 scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="features" className="py-20 sm:py-24 bg-slate-950 text-white scroll-mt-24 relative overflow-hidden border-t border-slate-800/80">
+        <div className="absolute top-0 right-1/4 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-14">
-            <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest bg-emerald-100/80 px-4 py-1.5 rounded-full">
+            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-800/50 px-4 py-1.5 rounded-full">
               Complete Feature Suite
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mt-4 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mt-4 tracking-tight">
               Built for Ethiopian High Schools
             </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+            <p className="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
               Every tool your school needs to run efficiently, transparently, and in line with national standards.
             </p>
           </div>
@@ -875,24 +877,24 @@ const HomePage = () => {
                 <Link
                   key={f.title}
                   to={f.dashboardLink}
-                  className="group rounded-2xl bg-white p-7 shadow-sm hover:shadow-lg border border-slate-200/80 transition-all duration-300 hover:-translate-y-1 flex flex-col cursor-pointer"
+                  className="group rounded-2xl bg-slate-900/90 p-7 shadow-lg shadow-black/20 hover:shadow-2xl hover:shadow-emerald-950/20 border border-slate-800 hover:border-emerald-500/40 transition-all duration-300 hover:-translate-y-1 flex flex-col cursor-pointer"
                 >
                   <div className="flex items-start justify-between mb-5">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br ${f.gradient} text-white shadow-sm group-hover:scale-110 transition-transform`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br ${f.gradient} text-white shadow-md group-hover:scale-110 transition-transform`}>
                       <Icon size={22} strokeWidth={2} />
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center group-hover:bg-emerald-100 group-hover:text-emerald-700 transition-all">
+                    <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-all">
                       <ArrowRight size={16} />
                     </div>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
+                  <h3 className="text-lg font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors flex items-center gap-2">
                     {f.title}
-                    <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-emerald-600" />
+                    <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-emerald-400" />
                   </h3>
-                  <p className="text-slate-600 leading-relaxed text-sm mb-4">
+                  <p className="text-slate-400 leading-relaxed text-sm mb-4">
                     {f.desc}
                   </p>
-                  <div className="mt-auto pt-3 text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="mt-auto pt-3 text-xs font-bold text-emerald-400 group-hover:text-emerald-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
                     <span>Open in Portal</span>
                     <ChevronRight size={14} />
                   </div>
@@ -904,16 +906,16 @@ const HomePage = () => {
       </section>
 
       {/* Accordion FAQ Section */}
-      <section id="faq" className="py-20 sm:py-24 bg-white scroll-mt-24">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="faq" className="py-20 sm:py-24 bg-slate-950 text-white scroll-mt-24 relative overflow-hidden border-t border-slate-800/80">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-12">
-            <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest bg-emerald-50 px-4 py-1.5 rounded-full">
+            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-800/50 px-4 py-1.5 rounded-full">
               Got Questions?
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-4 tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mt-4 tracking-tight">
               Frequently Asked Questions
             </h2>
-            <p className="mt-4 text-base text-slate-600 max-w-xl mx-auto">
+            <p className="mt-4 text-base text-slate-400 max-w-xl mx-auto">
               Common questions from school directors, registrars, and teachers.
             </p>
           </div>
@@ -922,25 +924,25 @@ const HomePage = () => {
             {faqs.map((faq, index) => (
               <div
                 key={faq.q}
-                className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden transition-all duration-200"
+                className="bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-xl overflow-hidden transition-all duration-200"
               >
                 <button
                   onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-slate-900 hover:text-emerald-700 transition-colors"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-white hover:text-emerald-400 transition-colors"
                 >
                   <span className="flex items-center gap-3">
-                    <HelpCircle size={18} className="text-emerald-600 flex-shrink-0" />
+                    <HelpCircle size={18} className="text-emerald-400 flex-shrink-0" />
                     <span className="text-base">{faq.q}</span>
                   </span>
                   <ChevronDown
                     size={18}
-                    className={`text-slate-400 transition-transform duration-300 flex-shrink-0 ${
-                      openFaqIndex === index ? "rotate-180 text-emerald-600" : ""
+                    className={`text-slate-500 transition-transform duration-300 flex-shrink-0 ${
+                      openFaqIndex === index ? "rotate-180 text-emerald-400" : ""
                     }`}
                   />
                 </button>
                 {openFaqIndex === index && (
-                  <div className="px-5 pb-5 pt-1 text-slate-600 leading-relaxed text-sm border-t border-slate-200/60 animate-fadeIn ml-9">
+                  <div className="px-5 pb-5 pt-1 text-slate-300 leading-relaxed text-sm border-t border-slate-800/80 animate-fadeIn ml-9">
                     {faq.a}
                   </div>
                 )}
