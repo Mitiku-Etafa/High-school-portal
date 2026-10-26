@@ -33,6 +33,11 @@ import AcademicCalendar from "./page/AcademicCalendar";
 import AdminAddAdmin from "./page/AdminAddAdmin";
 import AdminCreateTeacher from "./page/AdminCreateTeacher";
 import AdminAdvisorAssignment from "./pages/AdminAdvisorAssignment";
+import AdminRegistrationHub from "./page/AdminRegistrationHub";
+import AdminAcademicsHub from "./page/AdminAcademicsHub";
+import AdminStudentsHub from "./page/AdminStudentsHub";
+import AdminOperationsHub from "./page/AdminOperationsHub";
+import AdminSystemHub from "./page/AdminSystemHub";
 import AdminRegisterStudent from "./pages/AdminRegisterStudent";
 import AdminRegisterParent from "./pages/AdminRegisterParent";
 import AdminAnalytics from "./page/AdminAnalytics";
@@ -118,6 +123,11 @@ export default function App() {
             <Route path="reports" element={<ReportsDashboard />} />
             
             {/* Admin Specific */}
+            <Route path="admin/registration" element={<ProtectedRoute allowedRoles={["admin"]}><AdminRegistrationHub /></ProtectedRoute>} />
+            <Route path="admin/academics" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAcademicsHub /></ProtectedRoute>} />
+            <Route path="admin/students" element={<ProtectedRoute allowedRoles={["admin"]}><AdminStudentsHub /></ProtectedRoute>} />
+            <Route path="admin/operations" element={<ProtectedRoute allowedRoles={["admin"]}><AdminOperationsHub /></ProtectedRoute>} />
+            <Route path="admin/system" element={<ProtectedRoute allowedRoles={["admin"]}><AdminSystemHub /></ProtectedRoute>} />
             <Route path="admin/add" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAddAdmin /></ProtectedRoute>} />
             <Route path="admin/create-teacher" element={<ProtectedRoute allowedRoles={["admin"]}><AdminCreateTeacher /></ProtectedRoute>} />
             <Route path="admin/advisor-assignment" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAdvisorAssignment /></ProtectedRoute>} />

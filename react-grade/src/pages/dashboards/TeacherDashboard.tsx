@@ -18,13 +18,13 @@ export default function TeacherDashboard() {
   const navigate = useNavigate();
 
   return (
-    <motion.div 
+    <motion.div
       variants={container}
       initial="hidden"
       animate="show"
       className="space-y-12 p-2"
     >
-      
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
           <h1 className="text-5xl font-black text-slate-950 tracking-tighter italic leading-none">
@@ -32,12 +32,12 @@ export default function TeacherDashboard() {
           </h1>
         </div>
         <div className="flex items-center gap-4">
-        <button 
-  onClick={() => navigate("/dashboard/teacher/announcements")} 
-  className="bg-indigo-600 text-white px-10 py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:-translate-y-1 active:scale-95 transition-all"
->
-  New Announcement
-</button>
+          <button
+            onClick={() => navigate("/dashboard/teacher/announcements")}
+            className="bg-indigo-600 text-white px-10 py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:-translate-y-1 active:scale-95 transition-all"
+          >
+            New Announcement
+          </button>
         </div>
       </div>
 
@@ -55,7 +55,7 @@ export default function TeacherDashboard() {
               <h3 className="text-2xl font-black text-slate-900 tracking-tight">My Subjects (Grades 9-12)</h3>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Real-time subject progress tracking</p>
             </div>
-            <button 
+            <button
               onClick={() => navigate("/dashboard/teacher/courses")}
               className="px-6 py-2.5 bg-slate-50 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-950 hover:text-white transition-all">
               View All
@@ -70,7 +70,7 @@ export default function TeacherDashboard() {
         </motion.div>
 
         <motion.div variants={item} className="col-span-12 lg:col-span-4 space-y-10">
-          <div 
+          <div
             onClick={() => navigate("/dashboard/teacher/grade-reports")}
             className="bg-slate-950 rounded-[40px] p-10 text-white group cursor-pointer relative overflow-hidden shadow-2xl shadow-indigo-200"
           >
@@ -89,8 +89,8 @@ export default function TeacherDashboard() {
 
           <div className="space-y-6 px-2">
             <div className="flex items-center justify-between">
-                <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Important Deadlines</h4>
-                <div className="h-[1px] flex-1 bg-slate-100 ml-4" />
+              <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Important Deadlines</h4>
+              <div className="h-[1px] flex-1 bg-slate-100 ml-4" />
             </div>
             <div className="space-y-4">
               <DeadlineItem title="Midterm Results Due" desc="All Grades 9-12" date="OCT 28" color="indigo" />
@@ -115,7 +115,7 @@ function QuickLink({ icon, label, onClick, color }: any) {
   };
 
   return (
-    <button 
+    <button
       onClick={onClick}
       className="flex flex-col items-center justify-center gap-4 p-7 bg-white border border-slate-100 rounded-[35px] hover:shadow-2xl hover:shadow-slate-200 transition-all hover:-translate-y-1 group"
     >
@@ -156,7 +156,7 @@ function CourseRow({ name, code, students, status, progress, onClick }: any) {
   };
 
   return (
-    <div 
+    <div
       onClick={onClick}
       className="p-5 rounded-3xl hover:bg-slate-50 group flex items-center justify-between cursor-pointer border border-transparent hover:border-slate-100 transition-all"
     >
@@ -171,15 +171,15 @@ function CourseRow({ name, code, students, status, progress, onClick }: any) {
           </p>
         </div>
       </div>
-      
+
       <div className="flex items-center gap-10">
         <div className="hidden xl:flex flex-col items-end w-40">
-           <div className="flex justify-between w-full mb-2">
-                <span className="text-[9px] font-black text-slate-400 uppercase">Syllabus Progress</span>
-                <span className="text-[9px] font-black text-slate-900">{progress}%</span>
-           </div>
+          <div className="flex justify-between w-full mb-2">
+            <span className="text-[9px] font-black text-slate-400 uppercase">Syllabus Progress</span>
+            <span className="text-[9px] font-black text-slate-900">{progress}%</span>
+          </div>
           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <motion.div 
+            <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               className="h-full bg-slate-950 rounded-full"

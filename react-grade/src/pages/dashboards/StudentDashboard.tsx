@@ -86,7 +86,7 @@ export default function StudentDashboard() {
   };
 
   return (
-    <motion.div 
+    <motion.div
       variants={container}
       initial="hidden"
       animate="show"
@@ -95,20 +95,20 @@ export default function StudentDashboard() {
 
       <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-         <h1 className="text-4xl font-black text-slate-900 tracking-tightest flex items-center gap-3">
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Student Dashboard</span>
+          <h1 className="text-4xl font-black text-slate-900 tracking-tightest flex items-center gap-3">
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Student Dashboard</span>
           </h1>
           <p className="text-slate-500 font-medium text-sm">Grades 9-12 Performance Overview</p>
         </div>
         <div className="flex gap-3 shrink-0">
-          <button 
-            onClick={() => navigate("/dashboard/schedule")} 
+          <button
+            onClick={() => navigate("/dashboard/schedule")}
             className="bg-white border border-slate-200 px-5 py-3 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2 active:scale-98"
           >
             <Calendar size={16} className="text-slate-500" /> Schedule
           </button>
-          <button 
-            onClick={() => navigate("/dashboard/grades")} 
+          <button
+            onClick={() => navigate("/dashboard/grades")}
             className="bg-indigo-600 px-5 py-3 rounded-xl text-xs font-semibold text-white hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100 flex items-center gap-2 active:scale-98"
           >
             <Zap size={16} /> Grades 2026
@@ -121,7 +121,7 @@ export default function StudentDashboard() {
         <StatCard label="Overall Average" value={calculateOverallAverage().toString()} change="+2.5%" trend="up" icon={<Star className="text-amber-500" />} sub="/100" />
         <StatCard label="Attendance Rate" value="98%" change="Ideal" trend="up" icon={<CheckCircle2 className="text-emerald-500" />} />
         <StatCard label="Active Subjects" value={results.length > 0 ? results.length.toString() : "8"} sub="Enrolled" icon={<BookOpen className="text-indigo-500" />} />
-        
+
         {role === "student" && profile?.emergencyContact ? (
           <div className="bg-gradient-to-br from-rose-500 via-pink-600 to-purple-600 p-6 rounded-[24px] shadow-sm relative overflow-hidden group">
             <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -149,15 +149,15 @@ export default function StudentDashboard() {
                 <h2 className="text-lg font-bold text-slate-900">My Subjects</h2>
                 <p className="text-xs text-slate-500 mt-0.5">Current Term Progression</p>
               </div>
-              <button 
-                aria-label="View courses" 
+              <button
+                aria-label="View courses"
                 onClick={() => navigate("/dashboard/student/courses")}
                 className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
               >
                 <ArrowUpRight size={18} />
               </button>
             </div>
-            
+
             <div className="p-3 divide-y divide-slate-50">
               {results.length > 0 ? (
                 results.map((r: any, idx: number) => {
@@ -165,15 +165,15 @@ export default function StudentDashboard() {
                   const sem2 = Math.round(Number(r.score) * 1.02);
                   const final = Number(r.score);
                   return (
-                    <CourseTrack 
+                    <CourseTrack
                       key={r.id || idx}
-                      name={r.courseName || "Subject"} 
-                      code={r.courseCode || "SUBJ"} 
-                      progress={final} 
-                      sem1={sem1 > 100 ? 100 : sem1} 
-                      sem2={sem2 > 100 ? 100 : sem2} 
-                      final={final} 
-                      onClick={() => navigate("/dashboard/grade-details")} 
+                      name={r.courseName || "Subject"}
+                      code={r.courseCode || "SUBJ"}
+                      progress={final}
+                      sem1={sem1 > 100 ? 100 : sem1}
+                      sem2={sem2 > 100 ? 100 : sem2}
+                      final={final}
+                      onClick={() => navigate("/dashboard/grade-details")}
                     />
                   );
                 })
@@ -204,7 +204,7 @@ export default function StudentDashboard() {
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
                 Your Physics midterm exam is coming up in <span className="text-indigo-300 font-semibold">3 days</span>. Make sure to study!
               </p>
-              <button 
+              <button
                 onClick={() => navigate("/dashboard/exams")}
                 className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl text-xs font-semibold tracking-wide transition-all active:scale-98 shadow-lg shadow-indigo-950/20"
               >
@@ -221,13 +221,13 @@ export default function StudentDashboard() {
                   const date = new Date(ann.createdAt || Date.now());
                   const timeAgo = date.toLocaleDateString();
                   return (
-                    <UpdateItem 
+                    <UpdateItem
                       key={ann.id || idx}
-                      title={ann.title} 
-                      desc={ann.content} 
-                      time={timeAgo} 
-                      color="indigo" 
-                      onClick={() => navigate("/dashboard/announcements")} 
+                      title={ann.title}
+                      desc={ann.content}
+                      time={timeAgo}
+                      color="indigo"
+                      onClick={() => navigate("/dashboard/announcements")}
                     />
                   );
                 })
@@ -259,7 +259,7 @@ function QuickLink({ icon, label, onClick, color = "indigo" }: any) {
   };
 
   return (
-    <button 
+    <button
       onClick={onClick}
       className="flex flex-col items-center justify-center gap-2.5 p-4 hover:bg-slate-50 rounded-2xl transition-all group active:scale-95"
     >
@@ -282,7 +282,7 @@ function StatCard({ label, value, change, sub, trend, icon }: any) {
         </div>
         {change && (
           <span className={cn(
-            "text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide", 
+            "text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide",
             trend === "up" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
           )}>
             {change}
@@ -300,7 +300,7 @@ function StatCard({ label, value, change, sub, trend, icon }: any) {
 
 function CourseTrack({ name, code, progress, sem1, sem2, final, onClick }: any) {
   return (
-    <div 
+    <div
       onClick={onClick}
       className="p-4 rounded-xl hover:bg-slate-50 transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
     >
@@ -315,7 +315,7 @@ function CourseTrack({ name, code, progress, sem1, sem2, final, onClick }: any) 
           </p>
         </div>
       </div>
-      
+
       <div className="flex items-center justify-between sm:justify-end gap-6 border-t sm:border-0 pt-3 sm:pt-0 border-slate-50">
         <div className="flex items-center gap-6">
           <div className="flex gap-4 text-center">
@@ -332,9 +332,9 @@ function CourseTrack({ name, code, progress, sem1, sem2, final, onClick }: any) 
               <span className="text-xs font-bold text-indigo-600">{final}%</span>
             </div>
           </div>
-          
+
           <div className="hidden md:block w-28 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <motion.div 
+            <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 1, ease: [0.25, 1, 0.5, 1] }}
@@ -356,9 +356,9 @@ function UpdateItem({ title, desc, time, onClick, color = "indigo" }: any) {
     rose: "bg-rose-500",
     emerald: "bg-emerald-500"
   };
-  
+
   return (
-    <div 
+    <div
       onClick={onClick}
       className="bg-white p-4 rounded-xl border border-slate-100 flex items-center gap-3.5 hover:border-slate-200 transition-all hover:shadow-sm cursor-pointer"
     >
