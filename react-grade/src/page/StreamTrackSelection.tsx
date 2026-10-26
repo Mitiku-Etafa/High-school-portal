@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
   GraduationCap,
@@ -11,7 +12,8 @@ import {
   ArrowRight,
   Save,
   Clock,
-  School
+  School,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -96,15 +98,23 @@ export default function StreamTrackSelection() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Back to Hub Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard/admin/academics" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+          <ArrowLeft size={14} />
+          <span>Back to Academics Hub</span>
+        </Link>
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <Layers className="text-indigo-600" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Stream & Track Selection</span>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <Layers className="text-blue-600" />
+            <span>Stream & Track Selection</span>
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-2">Manage stream selections for Grade 11 & 12 students</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Manage stream selections for Grade 11 & 12 students</p>
         </div>
       </div>
 

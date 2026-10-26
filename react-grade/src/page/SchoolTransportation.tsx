@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Bus,
   MapPin,
@@ -12,7 +13,8 @@ import {
   Eye,
   X,
   DollarSign,
-  CheckCircle2
+  CheckCircle2,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -144,18 +146,26 @@ export default function SchoolTransportation() {
   const totalPendingFees = assignments.filter(a => !a.feePaid).length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Back to Hub Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard/admin/operations" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+          <ArrowLeft size={14} />
+          <span>Back to Operations Hub</span>
+        </Link>
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <Bus className="text-indigo-600" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">School Transportation</span>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <Bus className="text-blue-600" />
+            <span>School Transportation</span>
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-2">Manage bus routes, student assignments, and transportation fees</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Manage bus routes, student assignments, and transportation fees</p>
         </div>
         <button 
-          className="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 hover:bg-indigo-700 transition-all"
+          className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 shadow-md shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all"
         >
           <Plus size={18} />
           Add Route
@@ -219,7 +229,7 @@ export default function SchoolTransportation() {
           onClick={() => setViewMode("routes")}
           className={`px-6 py-3 rounded-2xl text-sm font-bold flex items-center gap-2 transition-all ${
             viewMode === "routes" 
-              ? "bg-indigo-600 text-white shadow-md" 
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/20" 
               : "text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -230,7 +240,7 @@ export default function SchoolTransportation() {
           onClick={() => setViewMode("assignments")}
           className={`px-6 py-3 rounded-2xl text-sm font-bold flex items-center gap-2 transition-all ${
             viewMode === "assignments" 
-              ? "bg-indigo-600 text-white shadow-md" 
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/20" 
               : "text-slate-600 hover:bg-slate-50"
           }`}
         >

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
   Search,
@@ -14,7 +15,8 @@ import {
   AlertCircle,
   DollarSign,
   Eye,
-  X
+  X,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -137,18 +139,26 @@ export default function EnhancedLibraryManagement() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Back to Hub Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard/admin/operations" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+          <ArrowLeft size={14} />
+          <span>Back to Operations Hub</span>
+        </Link>
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <BookOpen className="text-indigo-600" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Library Management</span>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <BookOpen className="text-blue-600" />
+            <span>Library Management</span>
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-2">Manage books, checkouts, returns, and fines</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Manage books, checkouts, returns, and fines</p>
         </div>
         <button 
-          className="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 hover:bg-indigo-700 transition-all"
+          className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 shadow-md shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all"
         >
           <Plus size={18} />
           Add Book

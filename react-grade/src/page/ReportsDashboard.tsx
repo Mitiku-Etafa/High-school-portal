@@ -145,7 +145,7 @@ const reportColumns: Record<ReportType, ColumnDef[]> = {
     { key: "section", label: "Section", sortable: true, render: (v) => <span className="px-4 py-2 rounded-xl text-xs font-black border-2 whitespace-nowrap bg-slate-50 text-slate-700 border-slate-300">Section {v}</span> },
     { key: "term", label: "Academic Semester", sortable: true, render: (v) => <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-700 border border-slate-300 whitespace-nowrap">{v}</span> },
     { key: "category", label: "Fee Category", sortable: true, render: (v) => <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-700 border border-slate-300 whitespace-nowrap">{v}</span> },
-    { key: "amount", label: "Total Amount", sortable: true, render: (v) => <span className="flex items-center gap-1 text-slate-700 font-black text-lg whitespace-nowrap"><DollarSign size={16} className="text-slate-500" />{v.replace('$', '')}.00 USD</span> },
+    { key: "amount", label: "Total Amount", sortable: true, render: (v) => <span className="flex items-center gap-1.5 text-slate-900 font-black text-base whitespace-nowrap">ETB {v.replace('$', '')}.00</span> },
     { key: "method", label: "Payment Method", render: (v) => v && v !== '-' ? <span className="text-xs font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-300 whitespace-nowrap">{v}</span> : <span className="text-slate-400">Not available</span> },
     { key: "date", label: "Payment Completed Date", render: (v) => v !== '-' ? <span className="flex items-center gap-2 text-slate-700 whitespace-nowrap"><Calendar size={14} />{v}</span> : <span className="text-slate-400">Pending payment</span> },
     { key: "status", label: "Payment Status", render: (v) => <StatusBadge status={v} type="fee" /> },
@@ -497,8 +497,8 @@ function ReportView({
       const total = data.reduce((sum, d) => sum + parseInt(d.amount.replace(/[^0-9]/g, "")) || 0, 0);
       const paid = data.filter(d => d.status === "Paid").reduce((sum, d) => sum + parseInt(d.amount.replace(/[^0-9]/g, "")) || 0, 0);
       return [
-        { label: "Total Amount", value: `$${total.toLocaleString()}`, color: "text-indigo-600", bg: "bg-indigo-50" },
-        { label: "Paid", value: `$${paid.toLocaleString()}`, color: "text-emerald-600", bg: "bg-emerald-50" },
+        { label: "Total Amount", value: `ETB ${total.toLocaleString()}`, color: "text-blue-600", bg: "bg-blue-50" },
+        { label: "Paid", value: `ETB ${paid.toLocaleString()}`, color: "text-emerald-600", bg: "bg-emerald-50" },
         { label: "Pending", value: data.filter(d => d.status === "Pending").length, color: "text-amber-600", bg: "bg-amber-50" },
         { label: "Overdue", value: data.filter(d => d.status === "Overdue").length, color: "text-rose-600", bg: "bg-rose-50" },
       ];
@@ -550,7 +550,7 @@ function ReportView({
                 Clear all ({activeFilterCount})
               </button>
             )}
-            <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all">
+            <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-md shadow-blue-500/20 transition-all">
               <Download size={18} />
               Export
             </button>

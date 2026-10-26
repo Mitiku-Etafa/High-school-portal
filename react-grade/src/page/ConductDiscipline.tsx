@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   User,
   AlertTriangle,
@@ -13,7 +14,8 @@ import {
   ThumbsDown,
   Eye,
   X,
-  FileText
+  FileText,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -130,19 +132,27 @@ export default function ConductDiscipline() {
   const pendingCounseling = records.filter(r => r.type === "counseling" && r.status === "pending").length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* Back to Hub Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard/admin/students" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+          <ArrowLeft size={14} />
+          <span>Back to Students Hub</span>
+        </Link>
+      </div>
+
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <AlertTriangle className="text-indigo-600" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Conduct & Discipline</span>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <AlertTriangle className="text-blue-600" />
+            <span>Conduct & Discipline</span>
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-2">Track student behavior, merits, demerits, and counseling</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Track student behavior, merits, demerits, and counseling</p>
         </div>
         <button 
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 hover:bg-indigo-700 transition-all"
+          className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 shadow-md shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all"
         >
           <Plus size={18} />
           Add Record

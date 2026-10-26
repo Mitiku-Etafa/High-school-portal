@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { UserRound, Mail, Lock, IdCard, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { UserRound, Mail, Lock, IdCard, Eye, EyeOff, CheckCircle2, ArrowLeft } from "lucide-react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function AdminRegisterStudent() {
   const [email, setEmail] = useState("");
@@ -48,7 +48,7 @@ export default function AdminRegisterStudent() {
       );
       setSuccess(true);
       setTimeout(() => {
-        navigate("/users");
+        navigate("/dashboard/users");
       }, 2000);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to register student");
@@ -58,19 +58,27 @@ export default function AdminRegisterStudent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 flex items-center justify-center">
+    <div className="max-w-2xl mx-auto py-2 space-y-6">
+      {/* Back to Hub Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard/admin/registration" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+          <ArrowLeft size={14} />
+          <span>Back to Registration Hub</span>
+        </Link>
+      </div>
+
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-xl w-full bg-white p-10 rounded-[36px] border border-slate-100 shadow-2xl shadow-blue-200/40"
+        className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm"
       >
         <div className="flex items-center gap-4 mb-8">
-          <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200/50">
-            <UserRound size={28} className="text-white" />
+          <div className="w-12 h-12 bg-blue-50 text-blue-600 border border-blue-100 rounded-xl flex items-center justify-center">
+            <UserRound size={24} />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Register New Student</h1>
-            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Create Student Account</p>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Register New Student</h1>
+            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Enrolling for Academic Year 2026/27</p>
           </div>
         </div>
 
@@ -188,7 +196,7 @@ export default function AdminRegisterStudent() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white rounded-2xl py-5 font-black text-lg shadow-xl shadow-blue-300 hover:shadow-2xl hover:shadow-blue-400 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-70"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3.5 font-bold text-base shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 disabled:opacity-70 cursor-pointer"
           >
             {loading ? (
               <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />

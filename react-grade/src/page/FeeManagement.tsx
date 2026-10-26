@@ -6,30 +6,30 @@ export default function FeeManagement() {
     <div className="space-y-8">
       <div className="flex justify-between items-end border-b border-slate-200 pb-8">
         <div>
-          <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
-            School Fees
+          <h1 className="text-4xl font-black text-slate-900 tracking-tightest">
+            School Fees & Bursary
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-1">My School Fees</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Student Tuition & Payment Clearance</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-         <FeeMetric label="Total Due" value="$1,200" sub="Semester 1 2026" />
-         <FeeMetric label="Paid So Far" value="$800" sub="2 Payments" color="emerald" />
-         <FeeMetric label="Outstanding" value="$400" sub="Due Soon" color="red" />
+         <FeeMetric label="Total Due" value="ETB 12,000" sub="Semester 1 2026/27" color="blue" />
+         <FeeMetric label="Paid So Far" value="ETB 8,000" sub="2 Payments Completed" color="emerald" />
+         <FeeMetric label="Outstanding" value="ETB 4,000" sub="Due by Nov 15th" color="red" />
       </div>
 
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
            <div className="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
               <h3 className="font-black text-slate-800 text-sm italic uppercase tracking-tight">Payment History</h3>
-              <button className="text-[10px] font-bold text-indigo-600">VIEW ALL</button>
+              <button className="text-[10px] font-bold text-blue-600 hover:underline">VIEW ALL</button>
            </div>
            <div className="divide-y divide-slate-50">
-              <TransactionRow name="Registration Fee" id="2026-FEE-001" amount="$200" type="Registration" status="Completed" />
-              <TransactionRow name="Tuition Installment 1" id="2026-FEE-002" amount="$400" type="Tuition" status="Completed" />
-              <TransactionRow name="Tuition Installment 2" id="2026-FEE-003" amount="$400" type="Tuition" status="Pending" />
-              <TransactionRow name="Books & Materials" id="2026-FEE-004" amount="$200" type="Materials" status="Pending" />
+              <TransactionRow name="Registration Fee" id="2026-FEE-001" amount="ETB 2,000" type="Registration" status="Completed" />
+              <TransactionRow name="Tuition Installment 1" id="2026-FEE-002" amount="ETB 6,000" type="Tuition" status="Completed" />
+              <TransactionRow name="Tuition Installment 2" id="2026-FEE-003" amount="ETB 4,000" type="Tuition" status="Pending" />
+              <TransactionRow name="Books & Educational Materials" id="2026-FEE-004" amount="ETB 2,000" type="Materials" status="Pending" />
            </div>
         </div>
 
@@ -40,9 +40,9 @@ export default function FeeManagement() {
               </div>
               <h4 className="text-xl font-bold mb-2">Make Payment</h4>
               <p className="text-slate-400 text-xs leading-relaxed mb-8 italic">
-                Pay your school fees online using your preferred payment method.
+                Pay your school tuition securely online via CBE Birr, Telebirr, or direct bank transfer.
               </p>
-              <button className="w-full bg-indigo-600 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-600/20 active:scale-95">
+              <button className="w-full bg-blue-600 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20 active:scale-95 text-white">
                 Pay Now
               </button>
            </div>
@@ -50,7 +50,7 @@ export default function FeeManagement() {
            <div className="bg-amber-50 p-6 rounded-[32px] border border-amber-100 flex items-start gap-4">
               <AlertCircle size={20} className="text-amber-600 shrink-0 mt-1" />
               <p className="text-[10px] font-bold text-amber-900 leading-relaxed uppercase tracking-widest">
-                Reminder: Next payment due on November 15th, 2026.
+                Reminder: Next installment payment due on November 15th, 2026.
               </p>
            </div>
         </div>
@@ -59,9 +59,9 @@ export default function FeeManagement() {
   );
 }
 
-function FeeMetric({ label, value, sub, color = "indigo" }: any) {
+function FeeMetric({ label, value, sub, color = "blue" }: any) {
   const colors: any = {
-    indigo: "text-indigo-600",
+    blue: "text-blue-600",
     red: "text-red-500",
     emerald: "text-emerald-500",
   };

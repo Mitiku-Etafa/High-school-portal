@@ -275,7 +275,7 @@ export default function AdminAnnouncements() {
     <div className="space-y-8">
       <div className="flex justify-between items-end border-b border-slate-200 pb-8">
         <div>
-          <h1 className="text-4xl font-black text-rose-600 tracking-tightest">
+          <h1 className="text-4xl font-black text-slate-900 tracking-tightest">
             {isAdmin ? "Admin Broadcast" : "My Announcements"}
           </h1>
           <p className="text-slate-500 font-medium text-sm mt-1">
@@ -288,13 +288,13 @@ export default function AdminAnnouncements() {
             disabled={loading}
             title="Refresh list"
             aria-label="Refresh announcements"
-            className="p-3 text-slate-500 hover:text-rose-600 bg-white border border-slate-200 hover:border-rose-200 rounded-2xl transition-all disabled:opacity-50"
+            className="p-3 text-slate-500 hover:text-blue-600 bg-white border border-slate-200 hover:border-blue-200 rounded-2xl transition-all disabled:opacity-50"
           >
             <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2.5 bg-slate-950 hover:bg-slate-800 text-white px-7 py-3.5 rounded-2xl font-black uppercase text-[11px] tracking-[0.2em] transition-all active:scale-98 shadow-xl"
+            className="flex items-center gap-2.5 bg-blue-600 hover:bg-blue-700 text-white px-7 py-3.5 rounded-2xl font-bold uppercase text-[11px] tracking-[0.2em] transition-all active:scale-98 shadow-md shadow-blue-500/20"
           >
             <Plus size={18} />
             Create Broadcast
@@ -304,7 +304,7 @@ export default function AdminAnnouncements() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-rose-600 border-t-4 border-rose-200"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-blue-600 border-t-4 border-blue-200"></div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -561,7 +561,7 @@ export default function AdminAnnouncements() {
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-indigo-100 transition-all disabled:opacity-50 flex items-center gap-2 active:scale-98"
+                className="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold uppercase text-[10px] tracking-[0.2em] shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 flex items-center gap-2 active:scale-98"
               >
                 {submitting ? (
                   <RefreshCw size={16} className="animate-spin" />
