@@ -29,3 +29,5 @@ export * from "./Teacher";
 export * from "./TeacherAssignment";
 export * from "./TeacherID";
 export * from "./SchoolID";
+export * from "./Transportation";
+export * from "./HealthRecord";

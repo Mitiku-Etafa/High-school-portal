@@ -31,6 +31,8 @@ import scheduleRouter from "./backend/routes/schedule";
 import authRouter from "./backend/routes/auth";
 import announcementsRouter from "./backend/routes/announcements";
 import gradeReportsRouter from "./backend/routes/gradeReports";
+import transportationRouter from "./backend/routes/transportation";
+import healthRecordsRouter from "./backend/routes/healthRecords";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -161,6 +163,121 @@ async function startServer() {
           },
         ]);
         console.log("5 sample announcements created successfully.");
+
+        // Seed Transportation
+        const { BusRoute, BusAssignment } = await import("./backend/models/Transportation");
+        await BusRoute.bulkCreate([
+          {
+            id: "1",
+            name: "Bole Route",
+            routeNumber: "R001",
+            driverName: "Mr. Tekle",
+            driverPhone: "+251-911-111-1111",
+            capacity: 45,
+            currentStudents: 38,
+            stops: [
+              { id: "s1", name: "Bole Medhanealem", location: "Bole Road", arrivalTime: "7:00 AM" },
+              { id: "s2", name: "Bole Airport", location: "Bole International", arrivalTime: "7:15 AM" },
+              { id: "s3", name: "Bole Arabsa", location: "Bole Arabsa", arrivalTime: "7:30 AM" }
+            ],
+            fee: 1500,
+            status: "Active"
+          },
+          {
+            id: "2",
+            name: "Mekanisa Route",
+            routeNumber: "R002",
+            driverName: "Mr. Abebe",
+            driverPhone: "+251-911-222-2222",
+            capacity: 50,
+            currentStudents: 42,
+            stops: [
+              { id: "s4", name: "Mekanisa", location: "Mekanisa Kera", arrivalTime: "6:45 AM" },
+              { id: "s5", name: "Kera", location: "Kera Road", arrivalTime: "7:00 AM" },
+              { id: "s6", name: "Tafo", location: "Tafo Main", arrivalTime: "7:20 AM" }
+            ],
+            fee: 1800,
+            status: "Active"
+          }
+        ]);
+
+        await BusAssignment.bulkCreate([
+          {
+            id: "1",
+            studentName: "Abebe Mekonnen",
+            gradeLevel: 10,
+            section: "10A",
+            routeId: "1",
+            routeName: "Bole Route",
+            stopId: "s1",
+            stopName: "Bole Medhanealem",
+            feePaid: true,
+            assignmentDate: "2024-09-01"
+          },
+          {
+            id: "2",
+            studentName: "Helen Tesfaye",
+            gradeLevel: 11,
+            section: "11B",
+            routeId: "2",
+            routeName: "Mekanisa Route",
+            stopId: "s4",
+            stopName: "Mekanisa",
+            feePaid: false,
+            assignmentDate: "2024-09-05"
+          }
+        ]);
+
+        // Seed Health Records
+        const { HealthRecord } = await import("./backend/models/HealthRecord");
+        await HealthRecord.bulkCreate([
+          {
+            id: "1",
+            studentName: "Abebe Mekonnen",
+            gradeLevel: 10,
+            section: "10A",
+            bloodType: "O+",
+            allergies: ["Peanuts", "Dust"],
+            medicalConditions: ["Asthma"],
+            emergencyContactName: "Mekonnen Haile",
+            emergencyContactPhone: "+251-911-123-4567",
+            emergencyContactRelationship: "Father",
+            immunizations: ["BCG", "Polio", "Measles", "Tetanus"],
+            lastCheckup: "2024-12-15",
+            notes: "Carries inhaler at all times"
+          },
+          {
+            id: "2",
+            studentName: "Helen Tesfaye",
+            gradeLevel: 11,
+            section: "11B",
+            bloodType: "A+",
+            allergies: [],
+            medicalConditions: [],
+            emergencyContactName: "Tesfaye Bekele",
+            emergencyContactPhone: "+251-911-987-6543",
+            emergencyContactRelationship: "Father",
+            immunizations: ["BCG", "Polio", "Measles", "Tetanus", "Hepatitis B"],
+            lastCheckup: "2025-01-20",
+            notes: "No known medical issues"
+          },
+          {
+            id: "3",
+            studentName: "Solomon Haile",
+            gradeLevel: 9,
+            section: "9A",
+            bloodType: "B+",
+            allergies: ["Penicillin"],
+            medicalConditions: [],
+            emergencyContactName: "Haile Gebre",
+            emergencyContactPhone: "+251-911-456-7890",
+            emergencyContactRelationship: "Uncle",
+            immunizations: ["BCG", "Polio", "Measles"],
+            lastCheckup: "2024-11-10",
+            notes: "Allergic to penicillin - avoid all penicillin-based medications"
+          }
+        ]);
+        console.log("Sample transportation routes and health records initialized.");
       }
     })
     .catch((error: any) => {
@@ -193,6 +310,8 @@ async function startServer() {
   app.use("/api/auth", authRouter);
   app.use("/api/announcements", announcementsRouter);
   app.use("/api/grade-reports", gradeReportsRouter);
+  app.use("/api/transportation", transportationRouter);
+  app.use("/api/health-records", healthRecordsRouter);
 
   // Vite setup (dynamic import to avoid Rollup native module issues)
   try {
