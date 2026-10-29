@@ -185,6 +185,30 @@ export default function AdminDashboard() {
         </div>
       </header>
 
+      {/* Strategic Decision & Early-Warning Executive Banner */}
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-rose-950 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
+        <div className="space-y-1.5 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+            Decision Intelligence Active • 4 Action Alerts
+          </div>
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            Principal's Strategic Decision Cockpit
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+            Live school leadership telemetry: answers <em>"Why are Grade 12 results declining?"</em>, <em>"Which students need support?"</em>, and <em>"What should the principal do next?"</em>
+          </p>
+        </div>
+
+        <button
+          onClick={() => navigate("/dashboard/admin/decision-hub")}
+          className="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-rose-600/30 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-95"
+        >
+          <span>Launch Decision Cockpit</span>
+          <ArrowRight size={16} />
+        </button>
+      </div>
+
       {/* Primary KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <AdminStat 

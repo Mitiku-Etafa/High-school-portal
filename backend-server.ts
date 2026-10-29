@@ -28,6 +28,9 @@ import feesRouter from "./backend/routes/fees";
 import scheduleRouter from "./backend/routes/schedule";
 import authRouter from "./backend/routes/auth";
 import announcementsRouter from "./backend/routes/announcements";
+import gradeReportsRouter from "./backend/routes/gradeReports";
+import transportationRouter from "./backend/routes/transportation";
+import healthRecordsRouter from "./backend/routes/healthRecords";
 
 async function startBackend() {
   const app = express();
@@ -72,6 +75,9 @@ async function startBackend() {
   app.use("/api/schedule", scheduleRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/announcements", announcementsRouter);
+  app.use("/api/grade-reports", gradeReportsRouter);
+  app.use("/api/transportation", transportationRouter);
+  app.use("/api/health-records", healthRecordsRouter);
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Backend server running on http://localhost:${PORT}`);

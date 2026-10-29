@@ -51,12 +51,12 @@ async function startServer() {
         // Drop and recreate tables for fresh start (development only)
         await sequelize.sync({ force: true });
         console.log("Database models synchronized.");
-        
+
         // Seed default accounts
         const { Admin, Teacher, Student, Parent } = await import("./backend/models");
         const bcrypt = await import("bcryptjs");
         const hashedPassword = await bcrypt.hash("password123", 10);
-        
+
         // Admin
         await Admin.create({
           id: "admin-1",
@@ -65,7 +65,7 @@ async function startServer() {
           displayName: "School Admin",
         });
         console.log("Admin: admin@school.edu / password123");
-        
+
         // Teacher
         await Teacher.create({
           userId: "teacher-1",
@@ -75,7 +75,7 @@ async function startServer() {
           isApproved: true,
         });
         console.log("Teacher: teacher@school.edu / password123");
-        
+
         // Student
         await Student.create({
           userId: "student-1",
@@ -85,7 +85,7 @@ async function startServer() {
           studentId: "STU-2024-001",
         });
         console.log("Student: student@school.edu / password123");
-        
+
         // Parent
         await Parent.create({
           userId: "parent-1",
@@ -99,7 +99,7 @@ async function startServer() {
         // Seed Announcements
         const { Announcement } = await import("./backend/models");
         const now = new Date();
-        
+
         await Announcement.bulkCreate([
           {
             senderId: "admin-1",

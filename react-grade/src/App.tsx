@@ -90,6 +90,7 @@ import SchoolTransportation from "./page/SchoolTransportation";
 
 import HomePage from "./page/HomePage";
 import ReportsDashboard from "./page/ReportsDashboard";
+import StrategicDecisionHub from "./page/StrategicDecisionHub";
 
 
 export default function App() {
@@ -123,6 +124,7 @@ export default function App() {
             <Route path="reports" element={<ReportsDashboard />} />
             
             {/* Admin Specific */}
+            <Route path="admin/decision-hub" element={<ProtectedRoute allowedRoles={["admin"]}><StrategicDecisionHub /></ProtectedRoute>} />
             <Route path="admin/registration" element={<ProtectedRoute allowedRoles={["admin"]}><AdminRegistrationHub /></ProtectedRoute>} />
             <Route path="admin/academics" element={<ProtectedRoute allowedRoles={["admin"]}><AdminAcademicsHub /></ProtectedRoute>} />
             <Route path="admin/students" element={<ProtectedRoute allowedRoles={["admin"]}><AdminStudentsHub /></ProtectedRoute>} />

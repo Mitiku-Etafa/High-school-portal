@@ -94,11 +94,45 @@ Announcement.init(
       type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [],
+      get() {
+        const raw = this.getDataValue("targetUserIds");
+        if (typeof raw === "string") {
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return [];
+          }
+        }
+        return Array.isArray(raw) ? raw : [];
+      },
+      set(val: any) {
+        this.setDataValue(
+          "targetUserIds",
+          typeof val === "string" ? val : JSON.stringify(val || [])
+        );
+      },
     },
     isRead: {
       type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [],
+      get() {
+        const raw = this.getDataValue("isRead");
+        if (typeof raw === "string") {
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return [];
+          }
+        }
+        return Array.isArray(raw) ? raw : [];
+      },
+      set(val: any) {
+        this.setDataValue(
+          "isRead",
+          typeof val === "string" ? val : JSON.stringify(val || [])
+        );
+      },
     },
   },
   {
@@ -141,7 +175,15 @@ export const AnnouncementModel = {
     if (userType === "student") {
       whereClause[Op.or].push(
         { audience: "students" },
-        { audience: "specific_student", targetUserIds: { [Op.contains]: [userId] } }
+        {
+          audience: "specific_student",
+          [Op.and]: [
+            sequelize.where(
+              sequelize.fn("JSON_CONTAINS", sequelize.col("targetUserIds"), JSON.stringify(userId)),
+              1
+            ),
+          ],
+        }
       );
     } else if (userType === "parent") {
       whereClause[Op.or].push({ audience: "parents" });
@@ -177,7 +219,17 @@ export const AnnouncementModel = {
   markAsRead: async (id: number, userId: string) => {
     const announcement = await Announcement.findByPk(id);
     if (announcement) {
-      const isRead = announcement.isRead || [];
+      let isRead = announcement.isRead;
+      if (typeof isRead === "string") {
+        try {
+          isRead = JSON.parse(isRead);
+        } catch {
+          isRead = [];
+        }
+      }
+      if (!Array.isArray(isRead)) {
+        isRead = [];
+      }
       if (!isRead.includes(userId)) {
         isRead.push(userId);
         return await announcement.update({ isRead });

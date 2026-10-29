@@ -40,7 +40,8 @@ import {
   Layers,
   AlertTriangle,
   Heart,
-  Bus
+  Bus,
+  Target
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
@@ -129,6 +130,7 @@ export default function Layout() {
         { name: "Resources", path: "/dashboard/resources", icon: BookOpen, color: "violet" },
       ],
       admin: [
+        { name: "Decision Cockpit", path: "/dashboard/admin/decision-hub", icon: Target, color: "rose" },
         { name: "Announcements", path: "/dashboard/admin/announcements", icon: Megaphone, color: "rose" },
         { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
         { name: "Registration", path: "/dashboard/admin/registration", icon: UserPlus, color: "indigo" },

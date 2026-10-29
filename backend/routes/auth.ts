@@ -3,6 +3,9 @@ import { Admin, Teacher, Student, Parent } from "../models";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { sendVerificationEmail } from "../services/mailer";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { Op } = require("sequelize");
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -444,59 +447,112 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email or Student ID and password are required" });
+    }
+
+    const cleanInput = email.trim();
+    const lowerInput = cleanInput.toLowerCase();
 
     // Find user in all tables
     let user: any = null;
     let role: string = "";
     let userId: string = "";
 
-    const admin = await Admin.findOne({ where: { email } });
-    if (admin) {
-      user = admin;
-      role = "admin";
-      userId = admin.id;
-    }
-
-    const teacher = await Teacher.findOne({ where: { email } });
-    if (teacher) {
-      user = teacher;
-      role = "teacher";
-      userId = teacher.userId;
-    }
-
-    const student = await Student.findOne({ where: { email } });
+    // 1. Check Student first (allows login via email OR studentId e.g. STU-2024-001)
+    const student = await Student.findOne({
+      where: {
+        [Op.or]: [
+          { email: lowerInput },
+          { email: cleanInput },
+          { studentId: cleanInput },
+          { studentId: lowerInput },
+          { userId: cleanInput }
+        ]
+      }
+    });
     if (student) {
       user = student;
       role = "student";
       userId = student.userId;
     }
 
-    const parent = await Parent.findOne({ where: { email } });
-    if (parent) {
-      user = parent;
-      role = "parent";
-      userId = parent.userId;
+    // 2. Check Admin
+    if (!user) {
+      const admin = await Admin.findOne({
+        where: {
+          [Op.or]: [
+            { email: lowerInput },
+            { email: cleanInput },
+            { id: cleanInput }
+          ]
+        }
+      });
+      if (admin) {
+        user = admin;
+        role = "admin";
+        userId = admin.id;
+      }
+    }
+
+    // 3. Check Teacher
+    if (!user) {
+      const teacher = await Teacher.findOne({
+        where: {
+          [Op.or]: [
+            { email: lowerInput },
+            { email: cleanInput },
+            { userId: cleanInput }
+          ]
+        }
+      });
+      if (teacher) {
+        user = teacher;
+        role = "teacher";
+        userId = teacher.userId;
+      }
+    }
+
+    // 4. Check Parent
+    if (!user) {
+      const parent = await Parent.findOne({
+        where: {
+          [Op.or]: [
+            { email: lowerInput },
+            { email: cleanInput },
+            { userId: cleanInput }
+          ]
+        }
+      });
+      if (parent) {
+        user = parent;
+        role = "parent";
+        userId = parent.userId;
+      }
     }
 
     if (!user) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json({ error: "Invalid credentials. Please verify your email or Student ID." });
     }
 
     // Verify password
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json({ error: "Invalid credentials. Incorrect password." });
     }
 
     // Generate JWT
-    const token = jwt.sign({ userId, role, email }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
 
     res.json({ 
       user: { 
         id: userId, 
-        email, 
+        email: user.email, 
         role, 
-        displayName: user.displayName 
+        displayName: user.displayName,
+        studentId: user.studentId,
+        gradeLevel: user.gradeLevel || user.year,
+        emergencyContact: user.emergencyContact
       }, 
       token 
     });
