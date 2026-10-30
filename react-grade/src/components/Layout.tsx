@@ -114,12 +114,14 @@ export default function Layout() {
     const roleItems: any = {
       student: [
         { name: "Announcements", path: "/dashboard/announcements", icon: Megaphone, color: "indigo" },
-        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
         { name: "My Classes", path: "/dashboard/student/courses", icon: BookOpen, color: "indigo" },
+        { name: "Assignments", path: "/dashboard/assignments", icon: FileEdit, color: "amber" },
+        { name: "Examinations", path: "/dashboard/exams", icon: Award, color: "violet" },
         { name: "Class Schedule", path: "/dashboard/schedule", icon: Calendar, color: "indigo" },
         { name: "Study Resources", path: "/dashboard/library", icon: LibraryIcon, color: "indigo" },
         { name: "Student ID", path: "/dashboard/id-card", icon: CreditCard, color: "indigo" },
         { name: "School Fees", path: "/dashboard/fees", icon: CreditCard, color: "indigo" },
+        { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
       ],
       teacher: [
         { name: "Announcements", path: "/dashboard/teacher/announcements", icon: Megaphone, color: "emerald" },

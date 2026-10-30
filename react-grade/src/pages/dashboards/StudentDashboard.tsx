@@ -366,7 +366,7 @@ export default function StudentDashboard() {
           <HeroQuickLink icon={<FileText size={14} />} label="Exams & Slips" path="/dashboard/exams" />
           <HeroQuickLink icon={<BookOpen size={14} />} label="Assignments" path="/dashboard/assignments" />
           <HeroQuickLink icon={<Award size={14} />} label="Report Card" path="/dashboard/reports" />
-          <HeroQuickLink icon={<Bus size={14} />} label="Bus Tracker" path="/dashboard/admin/transportation" />
+          <HeroQuickLink icon={<Bus size={14} />} label="Bus Tracker" path="/dashboard/transportation" />
           <HeroQuickLink icon={<LibraryIcon size={14} />} label="E-Library" path="/dashboard/library" />
           <HeroQuickLink icon={<CreditCard size={14} />} label="Digital ID" path="/dashboard/id-card" />
         </div>
@@ -422,7 +422,7 @@ export default function StudentDashboard() {
           trend="Departs: 03:30 PM"
           color="violet"
           icon={<Bus />}
-          onClick={() => navigate("/dashboard/admin/transportation")}
+          onClick={() => navigate("/dashboard/transportation")}
         />
       </div>
 

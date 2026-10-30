@@ -439,10 +439,21 @@ export default function StudentExams() {
               </div>
             </div>
 
-            <div className="p-5 border-t border-slate-100 flex justify-end">
+            <div className="p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
+              <button
+                onClick={() => {
+                  setSelectedExam(null);
+                  navigate("/dashboard/student/courses");
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer"
+              >
+                <ChevronRight size={14} />
+                <span>Review Course Syllabus</span>
+              </button>
+
               <button
                 onClick={() => setSelectedExam(null)}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-all"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-all cursor-pointer"
               >
                 Close
               </button>

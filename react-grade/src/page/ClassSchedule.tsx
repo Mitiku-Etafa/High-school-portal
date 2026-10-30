@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Calendar,
   Clock,
@@ -7,21 +7,17 @@ import {
   MapPin,
   ChevronRight,
   User,
-  Download,
   Printer,
   Coffee,
   Utensils,
-  Sparkles,
-  Flame,
-  CheckCircle2,
-  Filter,
   ArrowLeft,
-  Bell,
-  GraduationCap,
   Search,
-  School
+  School,
+  X,
+  Mail,
+  CheckCircle2,
+  AlertCircle
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
 import { useAuth } from "../context/AuthContext";
 
@@ -118,7 +114,7 @@ const DAYS_OF_WEEK = ["MON", "TUE", "WED", "THU", "FRI"];
 
 export default function ClassSchedule() {
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
 
   // Auto-detect current weekday (defaults to MON if weekend)
   const initialDay = useMemo(() => {
@@ -136,6 +132,7 @@ export default function ClassSchedule() {
   const [selectedDay, setSelectedDay] = useState<string>(initialDay);
   const [filterType, setFilterType] = useState<"all" | "academic" | "labs">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedPeriodDetail, setSelectedPeriodDetail] = useState<SchedulePeriod | null>(null);
 
   const currentDayData = WEEKLY_SCHEDULE[selectedDay] || WEEKLY_SCHEDULE["MON"];
 
@@ -175,7 +172,7 @@ export default function ClassSchedule() {
         <div>
           <button
             onClick={() => navigate("/dashboard")}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition mb-2 cursor-pointer"
           >
             <ArrowLeft size={14} />
             <span>Back to Student Dashboard</span>
@@ -326,28 +323,23 @@ export default function ClassSchedule() {
           <span className="text-slate-400">Times in local East Africa Time (EAT)</span>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedDay + filterType}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="space-y-3.5"
-          >
-            {filteredPeriods.length > 0 ? (
-              filteredPeriods.map((item) => (
-                <ScheduleRowCard key={item.id} item={item} />
-              ))
-            ) : (
-              <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80">
-                <BookOpen size={32} className="mx-auto text-slate-300 mb-2" />
-                <h4 className="text-sm font-bold text-slate-700">No periods found</h4>
-                <p className="text-xs text-slate-400 mt-1">Try clearing your search query or switching filters.</p>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <div className="space-y-3.5 transition-all duration-300">
+          {filteredPeriods.length > 0 ? (
+            filteredPeriods.map((item) => (
+              <ScheduleRowCard
+                key={item.id}
+                item={item}
+                onSelect={() => setSelectedPeriodDetail(item)}
+              />
+            ))
+          ) : (
+            <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80">
+              <BookOpen size={32} className="mx-auto text-slate-300 mb-2" />
+              <h4 className="text-sm font-bold text-slate-700">No periods found</h4>
+              <p className="text-xs text-slate-400 mt-1">Try clearing your search query or switching filters.</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 5. HELPFUL FOOTER CALLOUT */}
@@ -359,7 +351,7 @@ export default function ClassSchedule() {
           <div>
             <h4 className="text-sm font-bold text-slate-900">Need Schedule Adjustments?</h4>
             <p className="text-xs text-slate-500 mt-0.5">
-              Contact your Class Advisor (Mr. John Smith) or Registrar Office for elective switches and lab exemptions.
+              Contact your Class Advisor or Registrar Office for elective switches and lab exemptions.
             </p>
           </div>
         </div>
@@ -371,12 +363,93 @@ export default function ClassSchedule() {
           View Semester Academic Calendar
         </button>
       </div>
+
+      {/* 6. PERIOD DETAIL MODAL */}
+      {selectedPeriodDetail && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100 animate-fadeIn">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                  <Clock size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 tracking-tight">{selectedPeriodDetail.course}</h3>
+                  <p className="text-xs text-slate-500">{selectedPeriodDetail.period} • {selectedPeriodDetail.time}</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setSelectedPeriodDetail(null)}
+                className="p-1.5 hover:bg-slate-200/60 rounded-xl transition cursor-pointer"
+              >
+                <X size={18} className="text-slate-500" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 text-xs font-sans">
+              <div className="p-3 bg-indigo-50 rounded-2xl border border-indigo-100 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-indigo-400 block">Classroom / Lab Location</span>
+                  <span className="text-sm font-black text-indigo-900 flex items-center gap-1.5 mt-0.5">
+                    <MapPin size={14} className="text-indigo-600" />
+                    {selectedPeriodDetail.room}
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-1 bg-white text-indigo-700 rounded-lg shadow-2xs">
+                  {selectedPeriodDetail.code}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between p-2.5 rounded-xl border border-slate-100">
+                  <span className="text-slate-500 font-medium">Instructor:</span>
+                  <span className="font-bold text-slate-900">{selectedPeriodDetail.prof}</span>
+                </div>
+                <div className="flex justify-between p-2.5 rounded-xl border border-slate-100">
+                  <span className="text-slate-500 font-medium">Class Type:</span>
+                  <span className="font-bold text-slate-900 capitalize">{selectedPeriodDetail.type}</span>
+                </div>
+                {selectedPeriodDetail.notes && (
+                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 text-amber-900 space-y-1">
+                    <span className="font-bold block flex items-center gap-1">
+                      <AlertCircle size={13} />
+                      Class Notes & Requirements:
+                    </span>
+                    <p className="text-slate-700">{selectedPeriodDetail.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
+              <button
+                onClick={() => {
+                  setSelectedPeriodDetail(null);
+                  navigate("/dashboard/student/courses");
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+              >
+                <BookOpen size={14} />
+                <span>View Full Subject Syllabus</span>
+              </button>
+
+              <button
+                onClick={() => setSelectedPeriodDetail(null)}
+                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 /* HELPER COMPONENT: SCHEDULE ROW CARD */
-function ScheduleRowCard({ item }: { item: SchedulePeriod }) {
+function ScheduleRowCard({ item, onSelect }: { item: SchedulePeriod; onSelect: () => void }) {
   if (item.isBreak) {
     return (
       <div className="p-4 rounded-2xl bg-slate-100/70 border border-slate-200/60 flex items-center justify-between gap-4 text-slate-600">
@@ -428,8 +501,9 @@ function ScheduleRowCard({ item }: { item: SchedulePeriod }) {
 
   return (
     <div
+      onClick={onSelect}
       className={cn(
-        "p-5 rounded-2xl bg-white border border-slate-200/90 border-l-[6px] shadow-xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4 group",
+        "p-5 rounded-2xl bg-white border border-slate-200/90 border-l-[6px] shadow-xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4 group cursor-pointer",
         borderColors[item.color] || borderColors.indigo
       )}
     >
@@ -493,6 +567,10 @@ function ScheduleRowCard({ item }: { item: SchedulePeriod }) {
 
         <button
           aria-label="View details"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
           className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-all cursor-pointer shrink-0"
         >
           <ChevronRight size={16} />

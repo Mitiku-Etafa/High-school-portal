@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Megaphone, CheckCircle2, Calendar, Clock, RefreshCw } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { Megaphone, CheckCircle2, Calendar, Clock, RefreshCw, Search, CheckCheck, Filter, Bell, User } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -143,6 +143,9 @@ export default function AnnouncementsView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [markingReadId, setMarkingReadId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<"all" | "unread" | "admin" | "teacher" | "meeting">("all");
+  const [markingAll, setMarkingAll] = useState(false);
 
   useEffect(() => {
     if (user && role) {
@@ -190,9 +193,54 @@ export default function AnnouncementsView() {
     }
   };
 
+  const markAllAsRead = async () => {
+    if (!user?.id) return;
+    setMarkingAll(true);
+    try {
+      const unreadIds = announcements.filter(a => !isRead(a)).map(a => a.id).filter(Boolean);
+      await Promise.allSettled(
+        unreadIds.map(id => axios.post(`/api/announcements/${id}/read/${user.id}`))
+      );
+      setAnnouncements(prev => prev.map(a => ({
+        ...a,
+        isRead: Array.from(new Set([...(a.isRead || []), user.id]))
+      })));
+    } catch (e) {
+      setAnnouncements(prev => prev.map(a => ({
+        ...a,
+        isRead: Array.from(new Set([...(a.isRead || []), user.id]))
+      })));
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
   const isRead = (announcement: Announcement) => {
     return user?.id && announcement.isRead?.includes(user.id);
   };
+
+  const unreadCount = useMemo(() => {
+    return announcements.filter(a => !isRead(a)).length;
+  }, [announcements, user]);
+
+  const filteredAnnouncements = useMemo(() => {
+    return announcements.filter(a => {
+      if (activeCategory === "unread" && isRead(a)) return false;
+      if (activeCategory === "admin" && a.senderType !== "admin") return false;
+      if (activeCategory === "teacher" && a.senderType !== "teacher") return false;
+      if (activeCategory === "meeting" && !a.type.includes("meeting")) return false;
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchTitle = a.title?.toLowerCase().includes(q);
+        const matchContent = a.content?.toLowerCase().includes(q);
+        const matchSender = SENDER_LABELS[a.senderType]?.toLowerCase().includes(q);
+        if (!matchTitle && !matchContent && !matchSender) return false;
+      }
+
+      return true;
+    });
+  }, [announcements, activeCategory, searchQuery, user]);
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "";
@@ -208,28 +256,86 @@ export default function AnnouncementsView() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-end border-b border-slate-200 pb-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 border-b border-slate-200 pb-8">
         <div>
-          <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
-            Announcements
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
+              Announcements
+            </h1>
+            {unreadCount > 0 && (
+              <span className="px-3 py-1 bg-rose-500 text-white rounded-full text-xs font-black shadow-sm shadow-rose-200">
+                {unreadCount} unread
+              </span>
+            )}
+          </div>
           <p className="text-slate-500 font-medium text-sm mt-1">
-            School Updates & Important Notices
+            School Updates, Notices & Official Circulars
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-sm text-slate-400 font-medium">
-            {announcements.length} announcement{announcements.length !== 1 ? "s" : ""}
-          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllAsRead}
+              disabled={markingAll}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-600 bg-indigo-50/50 hover:bg-indigo-100 font-bold text-xs transition-all cursor-pointer"
+            >
+              <CheckCheck size={16} />
+              {markingAll ? "Marking..." : "Mark all as read"}
+            </button>
+          )}
           <button
             onClick={fetchAnnouncements}
             disabled={loading}
             title="Refresh announcements"
             aria-label="Refresh announcements"
-            className="p-2.5 text-slate-500 hover:text-indigo-600 bg-white border border-slate-200 hover:border-indigo-200 rounded-xl transition-all disabled:opacity-50"
+            className="p-2.5 text-slate-500 hover:text-indigo-600 bg-white border border-slate-200 hover:border-indigo-200 rounded-xl transition-all disabled:opacity-50 cursor-pointer shadow-sm"
           >
             <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           </button>
+        </div>
+      </div>
+
+      {/* Search and Filters Bar */}
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        {/* Category Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1">
+          {[
+            { id: "all", label: "All Notices", count: announcements.length },
+            { id: "unread", label: "Unread", count: unreadCount },
+            { id: "admin", label: "Administration", count: announcements.filter(a => a.senderType === "admin").length },
+            { id: "teacher", label: "Teachers", count: announcements.filter(a => a.senderType === "teacher").length },
+            { id: "meeting", label: "Meetings", count: announcements.filter(a => a.type.includes("meeting")).length },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.id as any)}
+              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 ${
+                activeCategory === cat.id
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-100 scale-102"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              <span>{cat.label}</span>
+              <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                activeCategory === cat.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+              }`}>
+                {cat.count}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Search Input */}
+        <div className="relative w-full md:w-80">
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search by title, body, or sender..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-sm"
+          />
         </div>
       </div>
 
@@ -244,74 +350,94 @@ export default function AnnouncementsView() {
           <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-indigo-600 border-t-4 border-indigo-200"></div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6">
-          {announcements.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-3xl border border-slate-100">
-              <Megaphone size={64} className="mx-auto text-slate-300 mb-6" />
-              <h3 className="text-xl font-bold text-slate-700 mb-2">No Announcements Yet</h3>
-              <p className="text-slate-500">There are no announcements at the moment. Check back later!</p>
+        <div className="grid grid-cols-1 gap-5">
+          {filteredAnnouncements.length === 0 ? (
+            <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
+              <Megaphone size={56} className="mx-auto text-slate-300 mb-4" />
+              <h3 className="text-lg font-black text-slate-800 mb-1">No Announcements Found</h3>
+              <p className="text-slate-500 text-sm max-w-sm mx-auto">
+                {searchQuery || activeCategory !== "all"
+                  ? "No notices match your current search or category filter."
+                  : "There are no announcements posted at this time."}
+              </p>
+              {(searchQuery || activeCategory !== "all") && (
+                <button
+                  onClick={() => { setSearchQuery(""); setActiveCategory("all"); }}
+                  className="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-all cursor-pointer"
+                >
+                  Clear Filters
+                </button>
+              )}
             </div>
           ) : (
-            announcements.map((announcement) => (
-              <div 
-                key={announcement.id} 
-                className={`bg-white p-8 rounded-[32px] border-2 shadow-sm flex items-start justify-between transition-all hover:shadow-md ${
-                  isRead(announcement) 
-                    ? "border-slate-100 opacity-80" 
-                    : "border-indigo-100"
-                }`}
-              >
-                <div className="flex gap-6 flex-1">
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
-                    announcement.senderType === "admin" ? "bg-indigo-50 text-indigo-600" : "bg-emerald-50 text-emerald-600"
-                  }`}>
-                    <Megaphone size={24} />
-                  </div>
-                  <div className="space-y-3 flex-1">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <span className={`${TYPE_COLORS[announcement.type]} px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-widest border`}>
-                        {TYPE_LABELS[announcement.type]}
-                      </span>
-                      <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-widest">
-                        {SENDER_LABELS[announcement.senderType]}
-                      </span>
-                      {!isRead(announcement) && (
-                        <span className="bg-rose-100 text-rose-600 px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-widest animate-pulse">
-                          New
+            filteredAnnouncements.map((announcement) => {
+              const read = isRead(announcement);
+              return (
+                <div 
+                  key={announcement.id} 
+                  className={`bg-white p-7 rounded-[28px] border-2 shadow-sm flex items-start justify-between transition-all hover:shadow-md ${
+                    read
+                      ? "border-slate-100 opacity-85 bg-slate-50/40" 
+                      : "border-indigo-100 bg-white"
+                  }`}
+                >
+                  <div className="flex gap-5 flex-1">
+                    <div className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${
+                      announcement.senderType === "admin" ? "bg-indigo-50 text-indigo-600 border border-indigo-100" : "bg-emerald-50 text-emerald-600 border border-emerald-100"
+                    }`}>
+                      <Megaphone size={22} />
+                    </div>
+                    <div className="space-y-2.5 flex-1">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className={`${TYPE_COLORS[announcement.type]} px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider border`}>
+                          {TYPE_LABELS[announcement.type]}
                         </span>
-                      )}
-                    </div>
-                    <h4 className="text-xl font-black text-slate-900 tracking-tight">{announcement.title}</h4>
-                    <p className="text-slate-600 leading-relaxed max-w-3xl whitespace-pre-line">{announcement.content}</p>
-                    <div className="flex items-center gap-4 pt-2 flex-wrap">
-                      <span className="flex items-center gap-2 text-[12px] text-slate-400 font-medium">
-                        <Calendar size={14} />
-                        {formatDate(announcement.createdAt)}
-                      </span>
-                      <span className="flex items-center gap-2 text-[12px] text-slate-400 font-medium">
-                        <Clock size={14} />
-                        Posted by {SENDER_LABELS[announcement.senderType]}
-                      </span>
+                        <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider">
+                          {SENDER_LABELS[announcement.senderType]}
+                        </span>
+                        {!read && (
+                          <span className="bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest animate-pulse">
+                            New
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-xl font-black text-slate-900 tracking-tight">{announcement.title}</h4>
+                      <p className="text-slate-600 text-sm leading-relaxed max-w-3xl whitespace-pre-line">{announcement.content}</p>
+                      <div className="flex items-center gap-4 pt-1 flex-wrap text-slate-400 text-xs">
+                        <span className="flex items-center gap-1.5 font-medium">
+                          <Calendar size={13} className="text-slate-400" />
+                          {formatDate(announcement.createdAt)}
+                        </span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1.5 font-medium">
+                          <User size={13} className="text-slate-400" />
+                          Sender: {SENDER_LABELS[announcement.senderType]}
+                        </span>
+                      </div>
                     </div>
                   </div>
+                  {!read ? (
+                    <button
+                      aria-label="Mark as read"
+                      title="Mark as read"
+                      onClick={() => markAsRead(announcement)}
+                      disabled={markingReadId === announcement.id}
+                      className="ml-4 p-3 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-200 rounded-2xl transition-all disabled:opacity-50 flex-shrink-0 cursor-pointer shadow-sm hover:scale-105 active:scale-95"
+                    >
+                      {markingReadId === announcement.id ? (
+                        <RefreshCw size={18} className="animate-spin" />
+                      ) : (
+                        <CheckCircle2 size={18} />
+                      )}
+                    </button>
+                  ) : (
+                    <div className="ml-4 px-3 py-1.5 bg-slate-100 text-slate-400 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0">
+                      <CheckCheck size={14} className="text-emerald-500" /> Read
+                    </div>
+                  )}
                 </div>
-                {!isRead(announcement) && (
-                  <button
-                    aria-label="Mark as read"
-                    title="Mark as read"
-                    onClick={() => markAsRead(announcement)}
-                    disabled={markingReadId === announcement.id}
-                    className="ml-4 p-3 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-2xl transition-all disabled:opacity-50 flex-shrink-0"
-                  >
-                    {markingReadId === announcement.id ? (
-                      <RefreshCw size={20} className="animate-spin" />
-                    ) : (
-                      <CheckCircle2 size={20} />
-                    )}
-                  </button>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}

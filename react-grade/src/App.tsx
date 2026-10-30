@@ -169,6 +169,7 @@ export default function App() {
             <Route path="library" element={<Library />} />
             <Route path="id-card" element={<IdentityCard />} />
             <Route path="fees" element={<FeeManagement />} />
+            <Route path="transportation" element={<SchoolTransportation />} />
             
             {/* Role Specific Views */}
             <Route path="parent/grades" element={<ParentGrades />} />

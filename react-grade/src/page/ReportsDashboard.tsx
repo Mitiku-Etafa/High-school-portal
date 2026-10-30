@@ -405,6 +405,14 @@ function ReportView({
 }) {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [showFilters, setShowFilters] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
+  const pageSize = 10;
+
+  // Reset to page 1 on filter or search changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [search, filters, sortConfig]);
 
 
   const reportNames: Record<ReportType, string> = {
@@ -465,7 +473,39 @@ function ReportView({
     return result;
   }, [data, search, filters, sortConfig]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredData.slice(startIndex, startIndex + pageSize);
+  }, [filteredData, currentPage, pageSize]);
 
+  const handleExportCSV = () => {
+    if (!filteredData.length) return;
+    setIsExporting(true);
+    try {
+      const headers = columns.map((c) => `"${c.label.replace(/"/g, '""')}"`).join(",");
+      const rows = filteredData.map((row) =>
+        columns
+          .map((c) => {
+            const val = row[c.key] !== undefined && row[c.key] !== null ? String(row[c.key]) : "";
+            return `"${val.replace(/"/g, '""')}"`;
+          })
+          .join(",")
+      );
+      const csvString = [headers, ...rows].join("\r\n");
+      const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${reportId}_report_${new Date().toISOString().split("T")[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } finally {
+      setTimeout(() => setIsExporting(false), 800);
+    }
+  };
 
   const handleSort = (key: string) => {
     setSortConfig((prev) => {
@@ -550,9 +590,13 @@ function ReportView({
                 Clear all ({activeFilterCount})
               </button>
             )}
-            <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-md shadow-blue-500/20 transition-all">
-              <Download size={18} />
-              Export
+            <button
+              onClick={handleExportCSV}
+              disabled={isExporting || filteredData.length === 0}
+              className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-md shadow-blue-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            >
+              <Download size={18} className={isExporting ? "animate-bounce" : ""} />
+              {isExporting ? "Exporting..." : "Export CSV"}
             </button>
           </div>
         </div>
@@ -679,7 +723,7 @@ function ReportView({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredData.map((row, rowIndex) => {
+                  {paginatedData.map((row, rowIndex) => {
                     const isEvenRow = rowIndex % 2 === 0;
                     return (
                       <tr
@@ -727,7 +771,7 @@ function ReportView({
             {activeFilterCount > 0 && (
               <button
                 onClick={clearFilters}
-                className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all"
+                className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all cursor-pointer"
               >
                 Clear all filters
               </button>
@@ -736,16 +780,34 @@ function ReportView({
         ) : (
           <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-4 bg-slate-50/50">
             <div className="text-sm font-bold text-slate-500">
-              Showing <span className="text-slate-900">{filteredData.length}</span> of <span className="text-slate-900">{data.length}</span> records
+              Showing <span className="text-slate-900">{filteredData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> - <span className="text-slate-900">{Math.min(currentPage * pageSize, filteredData.length)}</span> of <span className="text-slate-900">{filteredData.length}</span> records (Total: {data.length})
             </div>
             <div className="flex items-center gap-2">
-              <button className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 font-bold text-sm hover:bg-white hover:text-slate-700 transition-all disabled:opacity-40" disabled>
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-white hover:text-slate-900 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
                 Previous
               </button>
-              <button className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm">
-                1
-              </button>
-              <button className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 font-bold text-sm hover:bg-white hover:text-slate-700 transition-all disabled:opacity-40" disabled>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`px-3.5 py-2 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+                    currentPage === page
+                      ? "bg-indigo-600 text-white shadow-sm"
+                      : "border border-slate-200 text-slate-600 hover:bg-white hover:text-slate-900"
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage >= totalPages}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-white hover:text-slate-900 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
                 Next
               </button>
             </div>
