@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Megaphone, Plus, Pencil, Trash2, X, RefreshCw, Calendar, Clock, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Megaphone, Plus, Pencil, Trash2, X, RefreshCw, Calendar, Clock, CheckCircle2, ChevronRight, Sparkles } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -273,14 +274,14 @@ export default function AdminAnnouncements() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-end border-b border-slate-200 pb-8">
-        <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tightest">
-            {isAdmin ? "Admin Broadcast" : "My Announcements"}
-          </h1>
-          <p className="text-slate-500 font-medium text-sm mt-1">
-            {isAdmin ? "Manage all school-wide communications" : "Create announcements for your students"}
-          </p>
+      {/* Top Breadcrumb & Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
+            Dashboard
+          </Link>
+          <ChevronRight size={14} className="text-slate-400" />
+          <span className="text-purple-600 font-bold">{isAdmin ? "Broadcast & Announcements" : "My Announcements"}</span>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -288,18 +289,39 @@ export default function AdminAnnouncements() {
             disabled={loading}
             title="Refresh list"
             aria-label="Refresh announcements"
-            className="p-3 text-slate-500 hover:text-blue-600 bg-white border border-slate-200 hover:border-blue-200 rounded-2xl transition-all disabled:opacity-50"
+            className="p-2.5 text-slate-500 hover:text-blue-600 bg-white border border-slate-200 hover:border-blue-200 rounded-xl transition-all disabled:opacity-50 shadow-xs cursor-pointer"
           >
-            <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           </button>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2.5 bg-blue-600 hover:bg-blue-700 text-white px-7 py-3.5 rounded-2xl font-bold uppercase text-[11px] tracking-[0.2em] transition-all active:scale-98 shadow-md shadow-blue-500/20"
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all active:scale-98 shadow-md shadow-blue-500/20 cursor-pointer"
           >
-            <Plus size={18} />
+            <Plus size={16} />
             Create Broadcast
           </button>
         </div>
+      </div>
+
+      {/* Hero Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
+        <div className="relative z-10 max-w-2xl">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4 border border-purple-400/30">
+            <Megaphone size={14} />
+            Institutional Communications
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+            Campus Broadcast & Notice Center
+          </h1>
+          <p className="text-slate-300 text-base leading-relaxed">
+            Publish verified institutional circulars, parent notices, exam schedules, and emergency alerts
+            across student, faculty, and guardian communication channels.
+          </p>
+        </div>
+
+        {/* Ambient Decorative Blurs */}
+        <div className="absolute right-0 top-0 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute right-20 bottom-0 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {loading ? (

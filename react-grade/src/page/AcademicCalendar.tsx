@@ -184,42 +184,62 @@ export default function AcademicCalendar() {
 
   return (
     <div className="space-y-6">
-      {/* Back to Hub Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-        <Link to="/dashboard/admin/academics" className="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
-          <ArrowLeft size={14} />
-          <span>Back to Academics Hub</span>
-        </Link>
+      {/* Top Breadcrumb & Status */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
+            Dashboard
+          </Link>
+          <ChevronRight size={14} className="text-slate-400" />
+          <span className="text-blue-600 font-bold">Academic Calendar</span>
+        </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+          <Sparkles size={14} className="text-blue-600" />
+          <span>Active Term: Semester II • 2026/27</span>
+        </div>
       </div>
 
-      {/* Header Bar */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <CalendarIcon className="text-blue-600" />
-            <span>Academic Calendar</span>
+      {/* Hero Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
+        <div className="relative z-10 max-w-2xl">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider mb-4 border border-blue-400/30">
+            <CalendarIcon size={14} />
+            Annual Academic Schedule
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+            School Calendar & Key Milestones
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-1">Official institutional schedule, examination cycles, and key milestones</p>
+          <p className="text-slate-300 text-base leading-relaxed">
+            Track official term timelines, national examination windows, parent-teacher forums,
+            public holidays, and critical administrative deadlines across the 2026/27 academic year.
+          </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center bg-white border border-slate-200 rounded-2xl p-1 shadow-sm">
+        {/* Ambient Decorative Blurs */}
+        <div className="absolute right-0 top-0 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute right-20 bottom-0 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+      </div>
+
+      {/* Month Navigation & Action Bar */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 shadow-xs">
             <button 
               type="button" 
               onClick={prevMonth}
               title="Previous month" 
-              className="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors"
+              className="p-2 hover:bg-slate-200/70 rounded-lg text-slate-600 transition-colors cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>
-            <span className="px-4 py-1.5 text-sm font-bold text-slate-900 select-none">
+            <span className="px-4 py-1.5 text-sm font-black text-slate-900 select-none">
               {monthNames[month]} {year}
             </span>
             <button 
               type="button" 
               onClick={nextMonth}
               title="Next month" 
-              className="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors"
+              className="p-2 hover:bg-slate-200/70 rounded-lg text-slate-600 transition-colors cursor-pointer"
             >
               <ChevronRight size={18} />
             </button>
@@ -228,20 +248,20 @@ export default function AcademicCalendar() {
           <button 
             type="button" 
             onClick={goToToday}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition-colors"
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             Today
           </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenAddModal()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-2xl font-bold text-sm tracking-tight flex items-center gap-2 shadow-md shadow-blue-500/20 active:scale-95 transition-all"
-          >
-            <Plus size={18} />
-            Add Event
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => handleOpenAddModal()}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer"
+        >
+          <Plus size={16} />
+          Add Event
+        </button>
       </div>
 
       {/* Category Filter Pills */}

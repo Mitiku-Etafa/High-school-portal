@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import {
   FileText,
   Users,
@@ -10,13 +11,15 @@ import {
   Download,
   Search,
   ChevronLeft,
+  ChevronRight,
   X,
   ArrowUpDown,
   Calendar,
   DollarSign,
   BookOpen,
   Clock,
-  Activity
+  Activity,
+  Sparkles
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -332,20 +335,40 @@ export default function ReportsDashboard() {
     <div className="space-y-8 overflow-x-hidden">
       {!selectedReport ? (
         <>
-          <div className="flex justify-between items-end border-b border-slate-200 pb-8">
-            <div>
-              <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
-                Reports Dashboard
+          {/* Top Breadcrumb & Status */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
+                Dashboard
+              </Link>
+              <ChevronRight size={14} className="text-slate-400" />
+              <span className="text-indigo-600 font-bold">Reports & Ledgers</span>
+            </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+              <Sparkles size={14} className="text-indigo-600" />
+              <span>{reports.length} Official Report Categories</span>
+            </div>
+          </div>
+
+          {/* Hero Welcome Banner */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
+            <div className="relative z-10 max-w-2xl">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4 border border-indigo-400/30">
+                <FileText size={14} />
+                Academic Transcripts & Ledgers
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+                Comprehensive Reports & Analytics Hub
               </h1>
-              <p className="text-slate-500 font-medium text-sm mt-1">
-                Generate and view all reports from one place
+              <p className="text-slate-300 text-base leading-relaxed">
+                Generate, verify, and export official Ethiopian Ministry-aligned semester transcripts,
+                attendance ledgers, faculty allocations, and institutional financial statements.
               </p>
             </div>
-            <div className="text-right">
-              <div className="text-sm text-slate-400 font-medium">
-                {reports.length} report types available
-              </div>
-            </div>
+
+            {/* Ambient Decorative Blurs */}
+            <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute right-20 bottom-0 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

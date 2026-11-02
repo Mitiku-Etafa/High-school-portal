@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Target,
   TrendingDown,
@@ -248,44 +248,45 @@ export default function StrategicDecisionHub() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto p-4 sm:p-6 md:p-8 font-sans">
-      {/* 1. HEADER & EXECUTIVE NOTICE */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-600 via-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20">
-              <Target size={22} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  Strategic Decision & Early-Warning Cockpit
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">
-                  Principal Executive View
-                </span>
-              </div>
-              <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5">
-                Actionable intelligence answering practical leadership questions for Ethiopian High Schools.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="px-4 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white font-bold text-xs text-slate-700 transition shadow-xs cursor-pointer"
-          >
+      {/* Top Breadcrumb & Status */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
             Dashboard
-          </button>
+          </Link>
+          <ChevronRight size={14} className="text-slate-400" />
+          <span className="text-rose-600 font-bold">Strategic Decision Cockpit</span>
+        </div>
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("actions")}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition flex items-center gap-2 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer"
           >
-            <Sparkles size={14} className="text-amber-400" />
-            <span>Priority Interventions</span>
+            <Sparkles size={14} className="text-rose-600" />
+            <span>4 Priority Interventions Ready</span>
           </button>
         </div>
+      </div>
+
+      {/* Hero Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
+        <div className="relative z-10 max-w-2xl">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider mb-4 border border-rose-400/30">
+            <Target size={14} />
+            Strategic Decision Engine
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+            Strategic Decision & Early-Warning Cockpit
+          </h1>
+          <p className="text-slate-300 text-base leading-relaxed">
+            Data-driven intelligence answering vital leadership inquiries: Grade 12 matriculation bottlenecks,
+            syllabus coverage lags, attendance leakages, and proactive student intervention triages.
+          </p>
+        </div>
+
+        {/* Ambient Decorative Blurs */}
+        <div className="absolute right-0 top-0 w-96 h-96 bg-rose-600/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute right-20 bottom-0 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Success Notification Alert */}
