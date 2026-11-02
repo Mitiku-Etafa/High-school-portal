@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -41,7 +41,11 @@ import {
   AlertTriangle,
   Heart,
   Bus,
-  Target
+  Target,
+  Menu,
+  X,
+  Command,
+  Sparkles
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
@@ -100,11 +104,35 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
+
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  // Command palette shortcut (Cmd + K / Ctrl + K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setAccountOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const getNavItems = () => {
     const common = [
@@ -235,20 +263,99 @@ export default function Layout() {
   };
 
   const activeItem = getActiveNavItem();
-  const activeColor = getColorClasses(activeItem?.color || "indigo");
+
+  // Search list construction
+  const searchableItems = useMemo(() => {
+    const list: { name: string; path: string; icon: any; category: string }[] = [];
+    navItems.forEach((item: any) => {
+      if (item.isSection && item.items) {
+        item.items.forEach((sub: any) => {
+          list.push({
+            name: sub.name,
+            path: sub.path,
+            icon: sub.icon || item.icon,
+            category: item.title || "Navigation",
+          });
+        });
+      } else if (item.path) {
+        list.push({
+          name: item.name,
+          path: item.path,
+          icon: item.icon,
+          category: "Quick Navigation",
+        });
+      }
+    });
+
+    list.push(
+      { name: "My Profile", path: "/dashboard/profile", icon: UserIcon, category: "Account" },
+      { name: "Notifications", path: "/dashboard/notifications", icon: Bell, category: "System" },
+      { name: "School Transportation", path: "/dashboard/transportation", icon: Bus, category: "Services" }
+    );
+
+    const seen = new Set<string>();
+    return list.filter((item) => {
+      if (seen.has(item.path)) return false;
+      seen.add(item.path);
+      return true;
+    });
+  }, [navItems]);
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return searchableItems;
+    const q = searchQuery.toLowerCase();
+    return searchableItems.filter(
+      (item) => item.name.toLowerCase().includes(q) || item.path.toLowerCase().includes(q)
+    );
+  }, [searchableItems, searchQuery]);
+
+  const handleSelectSearchResult = (path: string) => {
+    navigate(path);
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#F8FAFC] flex font-sans text-slate-900 overflow-x-hidden">
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col py-8 px-6 flex-shrink-0">
-        <div className="flex items-center gap-2 mb-8 group cursor-pointer flex-shrink-0" onClick={() => navigate("/dashboard")}>
-          <div className="w-8 h-8 bg-indigo-600 rounded flex flex-col items-center justify-center gap-0.5 shadow-sm">
-            <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-5"></div>
-            <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-3"></div>
+      {/* Mobile Backdrop Overlay */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+        />
+      )}
+
+      {/* Main Sidebar */}
+      <aside
+        className={cn(
+          "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col py-6 px-6 flex-shrink-0 transition-transform duration-300 ease-in-out shadow-lg lg:shadow-none",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        <div className="flex items-center justify-between mb-6 flex-shrink-0">
+          <div
+            className="flex items-center gap-2.5 group cursor-pointer"
+            onClick={() => {
+              navigate("/dashboard");
+              setSidebarOpen(false);
+            }}
+          >
+            <div className="w-8 h-8 bg-indigo-600 rounded-xl flex flex-col items-center justify-center gap-0.5 shadow-md shadow-indigo-600/25">
+              <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-5"></div>
+              <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-3"></div>
+            </div>
+            <span className="font-black tracking-tight text-xl text-slate-900">EDUPORTAL</span>
           </div>
-          <span className="font-bold tracking-tight text-xl">EDUPORTAL</span>
+
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <nav className="space-y-1 pr-2 overflow-y-auto flex-1">
+        <nav className="space-y-1 pr-1 overflow-y-auto flex-1">
           {navItems.map((item) => {
             const itemColor = getColorClasses(item.color);
             const academicRoutes = [
@@ -286,7 +393,7 @@ export default function Layout() {
               "/dashboard/admin/add",
             ];
 
-            const isItemActive =
+            const isCurrentActive =
               location.pathname === item.path ||
               (item.path === "/dashboard/admin/registration" && (
                 location.pathname.startsWith("/dashboard/admin/register-") ||
@@ -302,132 +409,219 @@ export default function Layout() {
                 key={item.path}
                 to={item.path}
                 end
-                className={({ isActive }) => cn(
-                  "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 font-medium text-sm",
-                  (isActive || isItemActive)
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                )}
+                onClick={() => setSidebarOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 font-semibold text-xs tracking-tight",
+                    isActive || isCurrentActive
+                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  )
+                }
               >
                 <item.icon
-                  size={18}
-                  strokeWidth={isItemActive ? 2.5 : 2}
-                  className={isItemActive ? "text-white" : itemColor.text}
+                  size={17}
+                  strokeWidth={isCurrentActive ? 2.5 : 2}
+                  className={isCurrentActive ? "text-white" : itemColor.text}
                 />
-                {item.name}
+                <span>{item.name}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="flex flex-col gap-2 pt-6 mt-auto border-t border-slate-100 flex-shrink-0">
+        {/* Sidebar Bottom Account Card */}
+        <div className="flex flex-col gap-2 pt-4 mt-auto border-t border-slate-100 flex-shrink-0">
           <button
             onClick={() => setAccountOpen(!accountOpen)}
-            className="w-full px-4 py-4 bg-slate-50 rounded-xl border border-slate-100 group transition-all hover:bg-slate-100"
+            className="w-full px-3.5 py-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200/60 transition-all text-left cursor-pointer"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center text-slate-600 font-bold text-xs ring-2 ring-white">
-                {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase()}
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-xs shadow-xs">
+                {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || "U"}
               </div>
-              <div className="flex-1 min-w-0 text-left">
-                <p className="text-xs font-bold leading-none truncate text-slate-900">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold leading-tight truncate text-slate-900">
                   {profile?.displayName || "User"}
                 </p>
-                <p className="text-[10px] text-slate-500 mt-1 uppercase tracking-tighter">
-                  {role} • {user?.email?.split("@")[0]}
+                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">
+                  {role} • Active
                 </p>
               </div>
-              <ChevronDown size={16} className={cn("text-slate-400 transition-transform", accountOpen && "rotate-180")} />
+              <ChevronDown
+                size={14}
+                className={cn("text-slate-400 transition-transform", accountOpen && "rotate-180")}
+              />
             </div>
           </button>
-
-          <AnimatePresence>
-            {accountOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="space-y-1 px-2">
-                  <button
-                    onClick={() => navigate("/dashboard/profile")}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    <UserIcon size={16} />
-                    My Profile
-                  </button>
-                  <button
-                    onClick={() => navigate("/dashboard/management")}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    <Settings size={16} />
-                    Settings
-                  </button>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    <LogOut size={16} />
-                    Sign Out
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col bg-slate-50/50 overflow-x-hidden">
-        <header className="h-24 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-10 flex items-center justify-between sticky top-0 z-50 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-2.5 rounded-2xl shadow-lg shadow-blue-500/25 bg-blue-600 text-white transition-transform hover:scale-110">
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col bg-slate-50/50 min-w-0 overflow-x-hidden">
+        {/* Sleek Upgraded Header */}
+        <header className="h-18 sm:h-20 bg-[rgba(255,255,255,0.75)] backdrop-blur-[20px] border-b border-[rgba(148,163,184,0.15)] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+          {/* Left: Hamburger & Dynamic Title */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              title="Open Navigation"
+              className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <Menu size={22} />
+            </button>
+
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center justify-center shrink-0">
               {React.createElement(activeItem?.icon || LayoutDashboard, {
-                size: 24,
+                size: 20,
               })}
             </div>
-            <div>
-              <h1 className="text-2xl font-black tracking-tight text-blue-600 flex items-center gap-3 italic">
-                {activeItem?.name || "Dashboard"}
-              </h1>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-0.5">
-                Academic Term <span className="text-blue-600">2026/27</span> • Session Live
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 truncate">
+                  {activeItem?.name || "Dashboard"}
+                </h1>
+                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-black text-[9px] uppercase tracking-wider border border-indigo-100">
+                  Live
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-slate-400 mt-0.5 flex items-center gap-1.5 truncate">
+                <span className="hover:text-slate-600 cursor-pointer" onClick={() => navigate("/dashboard")}>
+                  EduPortal
+                </span>
+                <ChevronRight size={11} className="text-slate-300 shrink-0" />
+                <span className="text-slate-700 font-bold truncate">{activeItem?.name}</span>
+                <span className="hidden md:inline text-slate-300">•</span>
+                <span className="hidden md:inline text-indigo-600 font-bold">Term 1 (2026/27)</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-6">
-            <div className="relative group hidden lg:block">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-              <input
-                type="text"
-                placeholder="Quick search system..."
-                className="bg-slate-100/50 border border-slate-200 rounded-2xl px-11 py-2.5 text-sm w-72 focus:ring-4 focus:ring-indigo-500/10 focus:bg-white focus:border-indigo-400 transition-all outline-none"
-              />
+          {/* Right: Quick Search, Date Badge, Notification, and User Profile */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            {/* Quick Search Bar trigger */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="hidden md:flex items-center gap-2.5 bg-slate-100/70 hover:bg-slate-100/90 border border-slate-200/70 rounded-2xl px-3.5 py-2 text-xs text-slate-500 hover:text-slate-700 transition-all w-52 lg:w-64 cursor-pointer shadow-xs group"
+            >
+              <Search size={14} className="text-slate-400 group-hover:text-indigo-600 transition-colors shrink-0" />
+              <span className="flex-1 text-left font-medium truncate text-[11px]">Quick jump or search...</span>
+              <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[9px] font-mono font-bold bg-white px-1.5 py-0.5 rounded-md border border-slate-200 text-slate-400 shadow-2xs">
+                <Command size={9} /> K
+              </kbd>
+            </button>
+
+            {/* Mobile Search Button */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              title="Search"
+              className="md:hidden p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <Search size={19} />
+            </button>
+
+            {/* Date Pill (Desktop) */}
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-100/60 border border-slate-200/60 text-[11px] font-bold text-slate-600">
+              <Calendar size={13} className="text-indigo-600" />
+              <span>{new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
             </div>
 
-            <div className="flex items-center gap-3">
+            {/* Notification Bell */}
+            <button
+              title="Notifications"
+              onClick={() => navigate("/dashboard/notifications")}
+              className="relative p-2.5 text-slate-600 hover:text-indigo-600 bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl transition-all shadow-xs cursor-pointer hover:scale-105 active:scale-95"
+            >
+              <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border border-white animate-pulse" />
+              <Bell size={18} />
+            </button>
+
+            {/* Top-Right User Profile Card & Dropdown */}
+            <div className="relative">
               <button
-                title="Notifications"
-                onClick={() => navigate("/dashboard/notifications")}
-                className="relative p-3 text-slate-500 hover:text-indigo-600 bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl transition-all shadow-sm hover:shadow-indigo-100"
+                onClick={() => setAccountOpen(!accountOpen)}
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl shadow-xs transition-all cursor-pointer active:scale-95"
               >
-                <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white animate-pulse"></span>
-                <Bell size={20} />
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
+                  {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || "U"}
+                </div>
+                <div className="hidden sm:block text-left">
+                  <p className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[95px]">
+                    {profile?.displayName?.split(" ")[0] || "Account"}
+                  </p>
+                  <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">
+                    {role || "User"}
+                  </span>
+                </div>
+                <ChevronDown
+                  size={13}
+                  className={cn("text-slate-400 transition-transform hidden sm:block", accountOpen && "rotate-180")}
+                />
               </button>
+
+              <AnimatePresence>
+                {accountOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50 overflow-hidden"
+                  >
+                    <div className="px-3.5 py-2.5 border-b border-slate-100">
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {profile?.displayName || "Logged In"}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate mt-0.5">{user?.email}</p>
+                    </div>
+                    <div className="p-1 space-y-0.5">
+                      <button
+                        onClick={() => {
+                          setAccountOpen(false);
+                          navigate("/dashboard/profile");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                      >
+                        <UserIcon size={14} />
+                        My Profile
+                      </button>
+                      <button
+                        onClick={() => {
+                          setAccountOpen(false);
+                          navigate("/dashboard/management");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                      >
+                        <Settings size={14} />
+                        Settings
+                      </button>
+                      <div className="my-1 border-t border-slate-100" />
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                      >
+                        <LogOut size={14} />
+                        Sign Out
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
 
+        {/* Page Content Body */}
         <div className="flex-1">
-          <div className="max-w-7xl mx-auto p-10 min-h-full">
+          <div className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 min-h-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={location.pathname}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.35, ease: "circOut" }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
               >
                 <Outlet />
               </motion.div>
@@ -435,6 +629,75 @@ export default function Layout() {
           </div>
         </div>
       </main>
+
+      {/* Global Command Palette / Quick Search Modal (Cmd+K) */}
+      <AnimatePresence>
+        {searchOpen && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/40 backdrop-blur-xs">
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden"
+            >
+              <div className="p-4 border-b border-slate-100 flex items-center gap-3">
+                <Search size={18} className="text-indigo-600 shrink-0" />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Type a page, tool, or subject to jump..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 outline-none"
+                />
+                <button
+                  onClick={() => setSearchOpen(false)}
+                  className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+                {searchResults.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-slate-400 font-medium">
+                    No results found for "{searchQuery}".
+                  </div>
+                ) : (
+                  searchResults.map((item) => (
+                    <button
+                      key={item.path}
+                      onClick={() => handleSelectSearchResult(item.path)}
+                      className="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-indigo-50 hover:text-indigo-600 transition-all text-left text-xs font-bold text-slate-700 cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition-colors">
+                          <item.icon size={15} />
+                        </div>
+                        <div>
+                          <p className="leading-tight">{item.name}</p>
+                          <span className="text-[10px] font-normal text-slate-400 group-hover:text-indigo-400">
+                            {item.category}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight size={14} className="text-slate-300 group-hover:text-indigo-500" />
+                    </button>
+                  ))
+                )}
+              </div>
+
+              <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Navigate quickly with search</span>
+                <kbd className="px-2 py-0.5 bg-white border border-slate-200 rounded-md font-mono text-[10px]">
+                  ESC to close
+                </kbd>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

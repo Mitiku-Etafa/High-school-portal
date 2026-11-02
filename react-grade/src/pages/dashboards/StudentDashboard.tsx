@@ -599,8 +599,8 @@ export default function StudentDashboard() {
                         item.status === "Live"
                           ? "bg-indigo-600 text-white shadow-indigo-300"
                           : item.status === "Completed"
-                          ? "bg-slate-100 text-slate-400"
-                          : "bg-slate-100 text-slate-700"
+                            ? "bg-slate-100 text-slate-400"
+                            : "bg-slate-100 text-slate-700"
                       )}
                     >
                       {item.period.replace("Period ", "P")}
@@ -632,8 +632,8 @@ export default function StudentDashboard() {
                         item.status === "Completed"
                           ? "bg-slate-100 text-slate-500"
                           : item.status === "Live"
-                          ? "bg-indigo-600 text-white shadow-sm"
-                          : "bg-slate-100 text-slate-700"
+                            ? "bg-indigo-600 text-white shadow-sm"
+                            : "bg-slate-100 text-slate-700"
                       )}
                     >
                       {item.status}
@@ -828,8 +828,8 @@ export default function StudentDashboard() {
                       className={cn(
                         "text-[10px] font-bold px-2 py-0.5 rounded-md",
                         task.status === "Due Soon" ? "bg-rose-100 text-rose-700" :
-                        task.status === "Completed" ? "bg-emerald-100 text-emerald-700" :
-                        "bg-amber-100 text-amber-700"
+                          task.status === "Completed" ? "bg-emerald-100 text-emerald-700" :
+                            "bg-amber-100 text-amber-700"
                       )}
                     >
                       {task.daysLeft}
