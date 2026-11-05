@@ -13,7 +13,20 @@ router.get("/routes", async (req, res) => {
     const routes = await BusRoute.findAll({
       order: [["createdAt", "DESC"]],
     });
-    res.json(routes);
+    const sanitized = routes.map((r: any) => {
+      const data = typeof r.toJSON === "function" ? r.toJSON() : { ...r };
+      let stops = data.stops;
+      if (typeof stops === "string") {
+        try {
+          stops = JSON.parse(stops);
+        } catch {
+          stops = [];
+        }
+      }
+      data.stops = Array.isArray(stops) ? stops : [];
+      return data;
+    });
+    res.json(sanitized);
   } catch (error) {
     console.error("Error fetching bus routes:", error);
     res.status(500).json({ error: "Failed to fetch bus routes" });

@@ -202,7 +202,7 @@ export default function AdminSystemHub() {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Top Breadcrumb & Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
           <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
             Dashboard
@@ -210,31 +210,25 @@ export default function AdminSystemHub() {
           <ChevronRight size={14} className="text-slate-400" />
           <span className="text-blue-600 font-bold">System Administration Hub</span>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold w-fit">
           <Sparkles size={14} className="text-blue-600" />
           <span>System Health: {stats.systemUptime} Uptime</span>
         </div>
       </div>
 
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4 border border-indigo-400/30">
-            <Settings size={14} />
-            Security & Administration
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
-            System Administration & Governance Hub
-          </h1>
-          <p className="text-slate-300 text-base leading-relaxed">
-            Enterprise-grade governance for user identities, role-based access privileges,
-            immutable forensic audit trails, bulk spreadsheet data pipelines, and portal settings.
-          </p>
+      {/* Clean Page Header */}
+      <div className="pb-4 border-b border-slate-200/80">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold uppercase tracking-wider mb-2">
+          <Settings size={13} />
+          <span>Security & Administration</span>
         </div>
-
-        {/* Ambient Decorative Blurs */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-20 bottom-0 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          System Administration & Governance Hub
+        </h1>
+        <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1 max-w-3xl leading-relaxed">
+          Enterprise-grade governance for user identities, role-based access privileges,
+          immutable forensic audit trails, bulk spreadsheet data pipelines, and portal settings.
+        </p>
       </div>
 
       {/* Key Metric Indicators Bar */}

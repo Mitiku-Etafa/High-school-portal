@@ -45,7 +45,8 @@ import {
   Menu,
   X,
   Command,
-  Sparkles
+  Sparkles,
+  CheckCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
@@ -99,6 +100,64 @@ const getColorClasses = (color: string) => {
   return colorClasses[color] || colorClasses.indigo;
 };
 
+interface LayoutNotification {
+  id: string;
+  title: string;
+  description: string;
+  time: string;
+  unread: boolean;
+  category: "academic" | "finance" | "transport" | "system";
+  link: string;
+}
+
+const initialNotifications: LayoutNotification[] = [
+  {
+    id: "notif-moe",
+    title: "Official MOE Transcript Ready",
+    description: "Ethiopian Ministry of Education certified transcript is available for generation in Reports.",
+    time: "10m ago",
+    unread: true,
+    category: "academic",
+    link: "/dashboard/reports"
+  },
+  {
+    id: "notif-transit",
+    title: "Bus Route 12 Morning Update",
+    description: "Morning pickup at Bole Medhanialem stop rescheduled to 06:45 AM due to corridor works.",
+    time: "35m ago",
+    unread: true,
+    category: "transport",
+    link: "/dashboard/transportation"
+  },
+  {
+    id: "notif-fee",
+    title: "Bursary Fee Clearance Receipt",
+    description: "Official ERCA-compliant school receipt #REC-2026-0582 verified and recorded.",
+    time: "2h ago",
+    unread: true,
+    category: "finance",
+    link: "/dashboard/fees"
+  },
+  {
+    id: "notif-scanner",
+    title: "Campus Gate Pass Verification",
+    description: "Driver scanner and boarding kiosk active for afternoon departures.",
+    time: "3h ago",
+    unread: false,
+    category: "transport",
+    link: "/dashboard/transportation"
+  },
+  {
+    id: "notif-exam",
+    title: "Grade 12 Model Exams Schedule",
+    description: "Chemistry and Physics practical revision sessions start this Thursday in Science Lab B.",
+    time: "Yesterday",
+    unread: false,
+    category: "academic",
+    link: "/dashboard/exams"
+  }
+];
+
 export default function Layout() {
   const { user, role, profile, logout } = useAuth();
   const navigate = useNavigate();
@@ -107,6 +166,30 @@ export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationsList, setNotificationsList] = useState<LayoutNotification[]>(initialNotifications);
+  const [activeNotificationTab, setActiveNotificationTab] = useState<"all" | "academic" | "finance" | "transport">("all");
+
+  const unreadCount = useMemo(() => {
+    return notificationsList.filter((n) => n.unread).length;
+  }, [notificationsList]);
+
+  const filteredNotifications = useMemo(() => {
+    if (activeNotificationTab === "all") return notificationsList;
+    return notificationsList.filter((n) => n.category === activeNotificationTab);
+  }, [notificationsList, activeNotificationTab]);
+
+  const markAllNotificationsRead = () => {
+    setNotificationsList((prev) => prev.map((n) => ({ ...n, unread: false })));
+  };
+
+  const handleNotificationClick = (item: LayoutNotification) => {
+    setNotificationsList((prev) =>
+      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+    );
+    setNotificationsOpen(false);
+    navigate(item.link);
+  };
 
   const handleLogout = () => {
     logout();
@@ -128,6 +211,7 @@ export default function Layout() {
       if (e.key === "Escape") {
         setSearchOpen(false);
         setAccountOpen(false);
+        setNotificationsOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -148,6 +232,7 @@ export default function Layout() {
         { name: "Class Schedule", path: "/dashboard/schedule", icon: Calendar, color: "indigo" },
         { name: "Study Resources", path: "/dashboard/library", icon: LibraryIcon, color: "indigo" },
         { name: "Student ID", path: "/dashboard/id-card", icon: CreditCard, color: "indigo" },
+        { name: "Transportation", path: "/dashboard/transportation", icon: Bus, color: "blue" },
         { name: "School Fees", path: "/dashboard/fees", icon: CreditCard, color: "indigo" },
         { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
       ],
@@ -173,6 +258,7 @@ export default function Layout() {
       parent: [
         { name: "Announcements", path: "/dashboard/announcements", icon: Megaphone, color: "indigo" },
         { name: "Reports", path: "/dashboard/reports", icon: FileText, color: "indigo" },
+        { name: "Transportation", path: "/dashboard/transportation", icon: Bus, color: "blue" },
         { name: "Notifications", path: "/dashboard/parent/notifications", icon: Bell, color: "amber" },
         { name: "Link Student", path: "/dashboard/management", icon: UserPlus, color: "emerald" },
         { name: "Child's Profile", path: "/dashboard/profile", icon: UserIcon, color: "rose" },
@@ -527,15 +613,144 @@ export default function Layout() {
               <span>{new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
             </div>
 
-            {/* Notification Bell */}
-            <button
-              title="Notifications"
-              onClick={() => navigate("/dashboard/notifications")}
-              className="relative p-2.5 text-slate-600 hover:text-indigo-600 bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl transition-all shadow-xs cursor-pointer hover:scale-105 active:scale-95"
-            >
-              <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border border-white animate-pulse" />
-              <Bell size={18} />
-            </button>
+            {/* Notification Bell & Dropdown */}
+            <div className="relative">
+              <button
+                title="Notifications"
+                onClick={() => {
+                  setNotificationsOpen((prev) => !prev);
+                  setAccountOpen(false);
+                }}
+                className="relative p-2.5 text-slate-600 hover:text-indigo-600 bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl transition-all shadow-xs cursor-pointer hover:scale-105 active:scale-95"
+              >
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white rounded-full text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
+                    {unreadCount}
+                  </span>
+                )}
+                <Bell size={18} />
+              </button>
+
+              <AnimatePresence>
+                {notificationsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden flex flex-col max-h-[85vh]"
+                  >
+                    {/* Header */}
+                    <div className="p-3.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-black uppercase text-slate-800 tracking-wider">
+                          Notification Center
+                        </span>
+                        {unreadCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">
+                            {unreadCount} new
+                          </span>
+                        )}
+                      </div>
+                      {unreadCount > 0 && (
+                        <button
+                          onClick={markAllNotificationsRead}
+                          className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer transition"
+                        >
+                          <CheckCheck size={13} />
+                          <span>Mark all read</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Filter Tabs */}
+                    <div className="flex items-center gap-1 p-2 border-b border-slate-100 bg-white text-[11px] font-bold overflow-x-auto">
+                      {(["all", "academic", "finance", "transport"] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => setActiveNotificationTab(tab)}
+                          className={cn(
+                            "px-2.5 py-1 rounded-lg capitalize transition cursor-pointer whitespace-nowrap",
+                            activeNotificationTab === tab
+                              ? "bg-indigo-600 text-white shadow-xs"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          )}
+                        >
+                          {tab === "all" ? "All" : tab}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Notification List */}
+                    <div className="overflow-y-auto divide-y divide-slate-100 max-h-[340px]">
+                      {filteredNotifications.length === 0 ? (
+                        <div className="p-8 text-center text-slate-400 text-xs">
+                          No notifications in this category
+                        </div>
+                      ) : (
+                        filteredNotifications.map((item) => (
+                          <div
+                            key={item.id}
+                            onClick={() => handleNotificationClick(item)}
+                            className={cn(
+                              "p-3.5 flex items-start gap-3 transition cursor-pointer hover:bg-indigo-50/40",
+                              item.unread ? "bg-blue-50/30" : "bg-white"
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                "w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5",
+                                item.category === "academic"
+                                  ? "bg-blue-100 text-blue-600"
+                                  : item.category === "finance"
+                                  ? "bg-emerald-100 text-emerald-600"
+                                  : item.category === "transport"
+                                  ? "bg-amber-100 text-amber-600"
+                                  : "bg-slate-100 text-slate-600"
+                              )}
+                            >
+                              {item.category === "academic" && <Award size={15} />}
+                              {item.category === "finance" && <CreditCard size={15} />}
+                              {item.category === "transport" && <Bus size={15} />}
+                              {item.category === "system" && <Sparkles size={15} />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2 mb-0.5">
+                                <p className="text-xs font-bold text-slate-900 truncate">
+                                  {item.title}
+                                </p>
+                                <span className="text-[10px] text-slate-400 shrink-0 font-medium">
+                                  {item.time}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                                {item.description}
+                              </p>
+                            </div>
+                            {item.unread && (
+                              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-2" />
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Footer */}
+                    <div className="p-2 border-t border-slate-100 bg-slate-50 text-center">
+                      <button
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          navigate("/dashboard/notifications");
+                        }}
+                        className="text-xs font-bold text-slate-700 hover:text-indigo-600 py-1 px-3 transition cursor-pointer"
+                      >
+                        Open Full Notifications Hub →
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Top-Right User Profile Card & Dropdown */}
             <div className="relative">

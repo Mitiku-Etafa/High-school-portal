@@ -22,6 +22,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import OfficialTranscriptModal from "../components/OfficialTranscriptModal";
 
 type ReportType = "students" | "teachers" | "attendance" | "grades" | "audit" | "exams" | "fees";
 
@@ -288,6 +289,7 @@ export default function ReportsDashboard() {
   const [selectedReport, setSelectedReport] = useState<ReportType | null>(null);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
+  const [transcriptModalOpen, setTranscriptModalOpen] = useState(false);
 
   const allReports: Record<string, Report[]> = {
     admin: [
@@ -336,7 +338,7 @@ export default function ReportsDashboard() {
       {!selectedReport ? (
         <>
           {/* Top Breadcrumb & Status */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
               <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
                 Dashboard
@@ -344,31 +346,35 @@ export default function ReportsDashboard() {
               <ChevronRight size={14} className="text-slate-400" />
               <span className="text-indigo-600 font-bold">Reports & Ledgers</span>
             </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold w-fit">
               <Sparkles size={14} className="text-indigo-600" />
               <span>{reports.length} Official Report Categories</span>
             </div>
           </div>
 
-          {/* Hero Welcome Banner */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
-            <div className="relative z-10 max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-4 border border-indigo-400/30">
-                <FileText size={14} />
-                Academic Transcripts & Ledgers
-              </span>
-              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+          {/* Clean Page Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold uppercase tracking-wider mb-2">
+                <FileText size={13} />
+                <span>Academic Transcripts & Ledgers</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                 Comprehensive Reports & Analytics Hub
               </h1>
-              <p className="text-slate-300 text-base leading-relaxed">
+              <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1 max-w-3xl leading-relaxed">
                 Generate, verify, and export official Ethiopian Ministry-aligned semester transcripts,
                 attendance ledgers, faculty allocations, and institutional financial statements.
               </p>
             </div>
 
-            {/* Ambient Decorative Blurs */}
-            <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute right-20 bottom-0 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
+            <button
+              onClick={() => setTranscriptModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer shrink-0"
+            >
+              <Award size={18} />
+              <span>Official MOE Transcript</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -405,8 +411,15 @@ export default function ReportsDashboard() {
           setFilters={setFilters}
           search={search}
           setSearch={setSearch}
+          onOpenTranscript={() => setTranscriptModalOpen(true)}
         />
       )}
+
+      {/* Official Ethiopian MOE Transcript Modal */}
+      <OfficialTranscriptModal
+        isOpen={transcriptModalOpen}
+        onClose={() => setTranscriptModalOpen(false)}
+      />
     </div>
   );
 }
@@ -418,6 +431,7 @@ function ReportView({
   setFilters,
   search,
   setSearch,
+  onOpenTranscript,
 }: {
   reportId: ReportType;
   onBack: () => void;
@@ -425,6 +439,7 @@ function ReportView({
   setFilters: (f: Record<string, string>) => void;
   search: string;
   setSearch: (s: string) => void;
+  onOpenTranscript?: () => void;
 }) {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
   const [showFilters, setShowFilters] = useState(true);
@@ -611,6 +626,15 @@ function ReportView({
               >
                 <X size={16} />
                 Clear all ({activeFilterCount})
+              </button>
+            )}
+            {onOpenTranscript && (
+              <button
+                onClick={onOpenTranscript}
+                className="flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold shadow-md shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer text-sm"
+              >
+                <Award size={18} />
+                <span>MOE Transcript</span>
               </button>
             )}
             <button

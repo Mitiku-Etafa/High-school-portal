@@ -91,7 +91,7 @@ import SchoolTransportation from "./page/SchoolTransportation";
 import HomePage from "./page/HomePage";
 import ReportsDashboard from "./page/ReportsDashboard";
 import StrategicDecisionHub from "./page/StrategicDecisionHub";
-
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 export default function App() {
   return (
@@ -103,7 +103,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/dashboard" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+          <Route path="/dashboard" element={<ProtectedRoute><ErrorBoundary><Layout /></ErrorBoundary></ProtectedRoute>}>
             <Route index element={<Dashboard />} />
             <Route path="grades" element={<Grades />} />
             <Route path="grade-details" element={<GradeDetails />} />

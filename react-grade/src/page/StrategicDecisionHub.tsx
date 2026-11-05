@@ -249,7 +249,7 @@ export default function StrategicDecisionHub() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto p-4 sm:p-6 md:p-8 font-sans">
       {/* Top Breadcrumb & Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
           <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
             Dashboard
@@ -268,25 +268,19 @@ export default function StrategicDecisionHub() {
         </div>
       </div>
 
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider mb-4 border border-rose-400/30">
-            <Target size={14} />
-            Strategic Decision Engine
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
-            Strategic Decision & Early-Warning Cockpit
-          </h1>
-          <p className="text-slate-300 text-base leading-relaxed">
-            Data-driven intelligence answering vital leadership inquiries: Grade 12 matriculation bottlenecks,
-            syllabus coverage lags, attendance leakages, and proactive student intervention triages.
-          </p>
+      {/* Clean Page Header */}
+      <div className="pb-4 border-b border-slate-200/80">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-xs font-bold uppercase tracking-wider mb-2">
+          <Target size={13} />
+          <span>Strategic Decision Engine</span>
         </div>
-
-        {/* Ambient Decorative Blurs */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-rose-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-20 bottom-0 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          Strategic Decision & Early-Warning Cockpit
+        </h1>
+        <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1 max-w-3xl leading-relaxed">
+          Data-driven intelligence answering vital leadership inquiries: Grade 12 matriculation bottlenecks,
+          syllabus coverage lags, attendance leakages, and proactive student intervention triages.
+        </p>
       </div>
 
       {/* Success Notification Alert */}
@@ -366,16 +360,16 @@ export default function StrategicDecisionHub() {
       {/* VIEW A: "WHAT SHOULD THE PRINCIPAL DO NEXT?" */}
       {activeTab === "actions" && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-6 sm:p-7 rounded-3xl text-white shadow-xl relative overflow-hidden">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-xs relative overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-500/30 text-rose-300 border border-rose-400/30">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
                   Priority Action Engine
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black mt-2">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-2">
                   What Should the Principal Do Next?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+                <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
                   These 4 recommended interventions are generated from live correlation of exam scores, teacher lesson coverage, and attendance leakage.
                 </p>
               </div>
@@ -383,7 +377,7 @@ export default function StrategicDecisionHub() {
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Decision Ready</span>
-                  <span className="text-xl font-black text-emerald-400">4 Interventions</span>
+                  <span className="text-xl font-black text-rose-600">4 Interventions</span>
                 </div>
               </div>
             </div>

@@ -274,16 +274,32 @@ export default function AdminAnnouncements() {
 
   return (
     <div className="space-y-8">
-      {/* Top Breadcrumb & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
-            Dashboard
-          </Link>
-          <ChevronRight size={14} className="text-slate-400" />
-          <span className="text-purple-600 font-bold">{isAdmin ? "Broadcast & Announcements" : "My Announcements"}</span>
+      {/* Top Breadcrumb */}
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <Link to="/dashboard" className="hover:text-blue-600 transition-colors">
+          Dashboard
+        </Link>
+        <ChevronRight size={14} className="text-slate-400" />
+        <span className="text-purple-600 font-bold">{isAdmin ? "Broadcast & Announcements" : "My Announcements"}</span>
+      </div>
+
+      {/* Clean Page Header & Actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200/80 text-xs font-bold uppercase tracking-wider mb-2">
+            <Megaphone size={13} />
+            <span>Institutional Communications</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+            Campus Broadcast & Notice Center
+          </h1>
+          <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+            Publish verified institutional circulars, parent notices, exam schedules, and emergency alerts
+            across student, faculty, and guardian communication channels.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={fetchAnnouncements}
             disabled={loading}
@@ -301,27 +317,6 @@ export default function AdminAnnouncements() {
             Create Broadcast
           </button>
         </div>
-      </div>
-
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4 border border-purple-400/30">
-            <Megaphone size={14} />
-            Institutional Communications
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
-            Campus Broadcast & Notice Center
-          </h1>
-          <p className="text-slate-300 text-base leading-relaxed">
-            Publish verified institutional circulars, parent notices, exam schedules, and emergency alerts
-            across student, faculty, and guardian communication channels.
-          </p>
-        </div>
-
-        {/* Ambient Decorative Blurs */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-20 bottom-0 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {loading ? (

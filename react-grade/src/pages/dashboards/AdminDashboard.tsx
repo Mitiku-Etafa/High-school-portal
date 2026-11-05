@@ -385,27 +385,6 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 sm:p-10 text-white shadow-xl shadow-slate-900/10">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider mb-4 border border-blue-400/30">
-            <LayoutDashboard size={14} />
-            Executive Leadership Command
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
-            School Leadership & Strategy Cockpit
-          </h1>
-          <p className="text-slate-300 text-base leading-relaxed">
-            Real-time monitoring across Grade 12 matriculation trajectories, curriculum lesson coverage,
-            at-risk student triage, staff workloads, and school fee collections.
-          </p>
-        </div>
-
-        {/* Ambient Decorative Blurs */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-20 bottom-0 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-      </div>
-
       {/* Strategic Decision & Early-Warning Executive Banner */}
       <motion.div
         variants={itemVariants}

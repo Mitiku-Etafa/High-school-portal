@@ -72,6 +72,29 @@ BusRoute.init(
       type: DataTypes.JSON,
       allowNull: false,
       defaultValue: [],
+      get(this: any): BusStop[] {
+        const raw = this.getDataValue("stops");
+        if (!raw) return [];
+        if (typeof raw === "string") {
+          try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        }
+        return Array.isArray(raw) ? raw : [];
+      },
+      set(this: any, val: any) {
+        if (typeof val === "string") {
+          try {
+            val = JSON.parse(val);
+          } catch {
+            // keep raw
+          }
+        }
+        this.setDataValue("stops", Array.isArray(val) ? val : []);
+      },
     },
     fee: {
       type: DataTypes.FLOAT,

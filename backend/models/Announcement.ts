@@ -94,7 +94,7 @@ Announcement.init(
       type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [],
-      get() {
+      get(this: any): string[] {
         const raw = this.getDataValue("targetUserIds");
         if (typeof raw === "string") {
           try {
@@ -105,7 +105,7 @@ Announcement.init(
         }
         return Array.isArray(raw) ? raw : [];
       },
-      set(val: any) {
+      set(this: any, val: any) {
         this.setDataValue(
           "targetUserIds",
           typeof val === "string" ? val : JSON.stringify(val || [])
@@ -116,7 +116,7 @@ Announcement.init(
       type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [],
-      get() {
+      get(this: any): string[] {
         const raw = this.getDataValue("isRead");
         if (typeof raw === "string") {
           try {
@@ -127,7 +127,7 @@ Announcement.init(
         }
         return Array.isArray(raw) ? raw : [];
       },
-      set(val: any) {
+      set(this: any, val: any) {
         this.setDataValue(
           "isRead",
           typeof val === "string" ? val : JSON.stringify(val || [])

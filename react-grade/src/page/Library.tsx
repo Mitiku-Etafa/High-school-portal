@@ -259,16 +259,14 @@ export default function Library() {
         </div>
       )}
 
-      {/* 2. HERO SEARCH BANNER */}
-      <div className="bg-slate-950 p-7 sm:p-9 rounded-3xl text-white flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-xl border border-slate-800">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="space-y-4 flex-1 relative z-10 w-full">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-xs font-bold uppercase tracking-wider">
-            <Sparkles size={12} className="text-amber-400" />
+      {/* 2. HERO SEARCH & RESOURCE DISCOVERY */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 py-1">
+        <div className="space-y-3 flex-1 w-full">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-xs font-bold uppercase tracking-wider">
+            <Sparkles size={13} className="text-amber-500" />
             <span>Over 850 Curated High School Resources</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             Find Official Textbooks & Reading Materials
           </h2>
 
@@ -279,19 +277,19 @@ export default function Library() {
               placeholder="Search by subject, title, or author..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/10 border border-white/15 rounded-2xl pl-11 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-indigo-400 outline-none transition text-white placeholder-slate-400"
+              className="w-full bg-white border border-slate-200 rounded-2xl pl-11 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition text-slate-900 placeholder-slate-400 shadow-xs"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 shrink-0 relative z-10 w-full md:w-auto">
-          <div className="bg-white/10 p-4 rounded-2xl border border-white/10 text-center">
-            <p className="text-[10px] font-black uppercase text-indigo-300 tracking-wider">Textbooks</p>
-            <p className="text-2xl font-black text-white mt-0.5">450+</p>
+        <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs text-center flex-1 sm:flex-initial sm:min-w-[120px]">
+            <p className="text-[11px] font-black uppercase text-blue-600 tracking-wider">Textbooks</p>
+            <p className="text-2xl font-black text-slate-900 mt-0.5">450+</p>
           </div>
-          <div className="bg-white/10 p-4 rounded-2xl border border-white/10 text-center">
-            <p className="text-[10px] font-black uppercase text-emerald-300 tracking-wider">Lab Guides</p>
-            <p className="text-2xl font-black text-white mt-0.5">120</p>
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs text-center flex-1 sm:flex-initial sm:min-w-[120px]">
+            <p className="text-[11px] font-black uppercase text-emerald-600 tracking-wider">Lab Guides</p>
+            <p className="text-2xl font-black text-slate-900 mt-0.5">120</p>
           </div>
         </div>
       </div>

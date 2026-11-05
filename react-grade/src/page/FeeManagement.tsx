@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useAuth } from "../context/AuthContext";
+import OfficialFeeReceiptModal from "../components/OfficialFeeReceiptModal";
 
 interface FeeTransaction {
   id: string;
@@ -537,86 +538,15 @@ export default function FeeManagement() {
         </div>
       )}
 
-      {/* 5. MODAL: OFFICIAL RECEIPT VIEWER */}
-      {selectedReceipt && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100 animate-fadeIn">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-              <div className="flex items-center gap-2">
-                <Receipt size={18} className="text-emerald-600" />
-                <h3 className="font-black text-slate-900 text-base">Official Payment Receipt</h3>
-              </div>
-              <button
-                onClick={() => setSelectedReceipt(null)}
-                className="p-1.5 hover:bg-slate-200/60 rounded-xl transition cursor-pointer"
-              >
-                <X size={16} className="text-slate-500" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4 text-xs font-sans">
-              <div className="text-center pb-3 border-b border-slate-100">
-                <h4 className="font-black text-base text-slate-900">HIGH SCHOOL PORTAL</h4>
-                <p className="text-[10px] text-slate-400">Finance & Bursary Office • Addis Ababa</p>
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase mt-1.5">
-                  Verified Payment Cleared
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Student Full Name:</span>
-                  <span className="font-bold text-slate-900">{studentName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Student ID / Grade:</span>
-                  <span className="font-bold text-slate-900">{studentId} • Grade {gradeLevel} ({section})</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Item Description:</span>
-                  <span className="font-bold text-slate-900">{selectedReceipt.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Date Paid:</span>
-                  <span className="font-medium text-slate-700">{selectedReceipt.paidDate}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Payment Gateway:</span>
-                  <span className="font-bold text-indigo-600">{selectedReceipt.paymentMethod}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Transaction Ref:</span>
-                  <span className="font-mono text-slate-800 font-bold">{selectedReceipt.referenceNumber}</span>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex justify-between items-baseline">
-                <span className="font-bold text-slate-700 text-sm">Total Paid:</span>
-                <span className="text-xl font-black text-emerald-600">
-                  ETB {selectedReceipt.amount.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-              <button
-                onClick={handlePrintReceipt}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-              >
-                <Printer size={14} />
-                <span>Print Receipt</span>
-              </button>
-
-              <button
-                onClick={() => setSelectedReceipt(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-white transition cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
+      {/* 5. MODAL: OFFICIAL ERCA & SCHOOL BURSAR RECEIPT VIEWER */}
+      <OfficialFeeReceiptModal
+        receipt={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        studentName={studentName}
+        studentId={studentId}
+        gradeLevel={gradeLevel}
+        section={section}
+      />
           </div>
-        </div>
-      )}
-    </div>
   );
 }
