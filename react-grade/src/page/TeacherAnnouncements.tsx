@@ -143,9 +143,22 @@ export default function TeacherAnnouncements() {
 
   const senderId = user?.id || "teacher-1";
 
+  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string; grade?: string }[]>(MOCK_STUDENTS);
+
   useEffect(() => {
     if (user?.id) {
       fetchAnnouncements();
+      axios.get("/api/students")
+        .then(res => {
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            setAvailableStudents(res.data.map((s: any) => ({
+              id: s.userId || s.id,
+              name: s.displayName || s.name,
+              grade: s.year || s.gradeLevel || "Grade 10"
+            })));
+          }
+        })
+        .catch(err => console.warn("Failed to fetch students from DB:", err));
     }
   }, [user?.id]);
 
@@ -501,7 +514,7 @@ export default function TeacherAnnouncements() {
                     Select Individual Students
                   </label>
                   <div className="p-3 bg-slate-50 rounded-2xl border-2 border-slate-100 max-h-60 overflow-y-auto space-y-2">
-                    {MOCK_STUDENTS.map(student => {
+                    {availableStudents.map(student => {
                       const isSelected = formData.targetUserIds.includes(student.id);
                       return (
                         <label

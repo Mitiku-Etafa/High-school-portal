@@ -46,7 +46,10 @@ import {
   X,
   Command,
   Sparkles,
-  CheckCheck
+  CheckCheck,
+  Sun,
+  Sunrise,
+  Moon
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
@@ -217,6 +220,21 @@ export default function Layout() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Time-based greeting
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return { text: "Good Morning", icon: Sunrise };
+    if (hour < 17) return { text: "Good Afternoon", icon: Sun };
+    return { text: "Good Evening", icon: Moon };
+  };
+  const greeting = getGreeting();
+
+  // Formatted role label
+  const roleLabel = role === "admin" ? "Administrator" : role === "teacher" ? "Teacher" : role === "student" ? "Student" : role === "parent" ? "Parent" : "User";
+
+  // First name from profile
+  const firstName = profile?.displayName?.split(" ")[0] || roleLabel;
 
   const getNavItems = () => {
     const common = [
@@ -402,7 +420,7 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] flex font-sans text-slate-900 overflow-x-hidden">
+    <div className="min-h-screen w-full bg-[var(--bg-page)] flex font-sans text-slate-900 overflow-x-hidden">
       {/* Mobile Backdrop Overlay */}
       {sidebarOpen && (
         <div
@@ -414,15 +432,15 @@ export default function Layout() {
       {/* Main Sidebar */}
       <aside
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col py-6 px-6 flex-shrink-0 transition-transform duration-300 ease-in-out shadow-lg lg:shadow-none",
+          "sidebar fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col py-6 px-4 flex-shrink-0 transition-transform duration-300 ease-in-out shadow-lg lg:shadow-none",
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        <div className="flex items-center justify-between mb-6 flex-shrink-0">
+        <div className="flex items-center justify-between mb-6 px-2 flex-shrink-0">
           <div
             className="flex items-center gap-2.5 group cursor-pointer"
             onClick={() => {
-              navigate("/dashboard");
+              navigate("/");
               setSidebarOpen(false);
             }}
           >
@@ -481,6 +499,7 @@ export default function Layout() {
 
             const isCurrentActive =
               location.pathname === item.path ||
+              (item.path !== "/dashboard" && location.pathname.startsWith(item.path + "/")) ||
               (item.path === "/dashboard/admin/registration" && (
                 location.pathname.startsWith("/dashboard/admin/register-") ||
                 location.pathname === "/dashboard/admin/create-teacher"
@@ -494,23 +513,41 @@ export default function Layout() {
               <NavLink
                 key={item.path}
                 to={item.path}
-                end
+                end={item.path === "/dashboard"}
                 onClick={() => setSidebarOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 font-semibold text-xs tracking-tight",
-                    isActive || isCurrentActive
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  )
-                }
+                className={({ isActive }) => {
+                  const active = isActive || isCurrentActive;
+                  return cn(
+                    "nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-medium tracking-tight transition-all duration-150 select-none cursor-pointer",
+                    active
+                      ? "active !bg-indigo-600 !text-white font-semibold shadow-md shadow-indigo-600/25"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  );
+                }}
               >
-                <item.icon
-                  size={17}
-                  strokeWidth={isCurrentActive ? 2.5 : 2}
-                  className={isCurrentActive ? "text-white" : itemColor.text}
-                />
-                <span>{item.name}</span>
+                {({ isActive }) => {
+                  const active = isActive || isCurrentActive;
+                  return (
+                    <>
+                      <item.icon
+                        size={18}
+                        strokeWidth={active ? 2.5 : 2}
+                        className={cn(
+                          "shrink-0 transition-colors",
+                          active ? "!text-white !stroke-white" : itemColor.text
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "truncate transition-colors",
+                          active ? "!text-white font-semibold" : "text-slate-700"
+                        )}
+                      >
+                        {item.name}
+                      </span>
+                    </>
+                  );
+                }}
               </NavLink>
             );
           })}
@@ -547,7 +584,7 @@ export default function Layout() {
       <main className="flex-1 flex flex-col bg-slate-50/50 min-w-0 overflow-x-hidden">
         {/* Sleek Upgraded Header */}
         <header className="h-18 sm:h-20 bg-[rgba(255,255,255,0.75)] backdrop-blur-[20px] border-b border-[rgba(148,163,184,0.15)] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-          {/* Left: Hamburger & Dynamic Title */}
+          {/* Left: Hamburger & Greeting */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -557,29 +594,27 @@ export default function Layout() {
               <Menu size={22} />
             </button>
 
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center justify-center shrink-0">
-              {React.createElement(activeItem?.icon || LayoutDashboard, {
-                size: 20,
-              })}
+            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+              {React.createElement(greeting.icon, { size: 20 })}
             </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 truncate">
-                  {activeItem?.name || "Dashboard"}
+                <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+                  {greeting.text}, <span className="text-indigo-600">{firstName}</span>
                 </h1>
-                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-black text-[9px] uppercase tracking-wider border border-indigo-100">
-                  Live
+                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-bold text-[9px] uppercase tracking-wider border border-emerald-100">
+                  {roleLabel}
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-slate-400 mt-0.5 flex items-center gap-1.5 truncate">
-                <span className="hover:text-slate-600 cursor-pointer" onClick={() => navigate("/dashboard")}>
+              <p className="text-[11px] font-medium text-slate-400 mt-0.5 flex items-center gap-1.5 truncate">
+                <span className="hover:text-slate-600 cursor-pointer" onClick={() => navigate("/")}>
                   EduPortal
                 </span>
-                <ChevronRight size={11} className="text-slate-300 shrink-0" />
-                <span className="text-slate-700 font-bold truncate">{activeItem?.name}</span>
+                <span className="text-slate-300">•</span>
+                <span className="text-slate-500 font-semibold">Admas International School</span>
                 <span className="hidden md:inline text-slate-300">•</span>
-                <span className="hidden md:inline text-indigo-600 font-bold">Term 1 (2026/27)</span>
+                <span className="hidden md:inline text-indigo-600 font-semibold">Term 1 (2026/27)</span>
               </p>
             </div>
           </div>

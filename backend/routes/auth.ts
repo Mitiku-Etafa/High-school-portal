@@ -2,7 +2,7 @@ import { Router } from "express";
 import { Admin, Teacher, Student, Parent } from "../models";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { sendVerificationEmail } from "../services/mailer";
+import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeChangePasswordEmail } from "../services/mailer";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { Op } = require("sequelize");
@@ -12,6 +12,9 @@ const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-producti
 
 // Verification code store: email -> { code, expiresAt, verified, displayName }
 const verificationCodes = new Map<string, { code: string; expiresAt: number; verified: boolean; displayName?: string }>();
+
+// Password reset code store: email -> { code, expiresAt, role, userId, displayName }
+const resetCodes = new Map<string, { code: string; expiresAt: number; role: string; userId: string; displayName?: string }>();
 
 // Verify admin middleware
 const verifyAdmin = async (req: any, res: any, next: any) => {
@@ -35,6 +38,36 @@ const verifyAdmin = async (req: any, res: any, next: any) => {
   }
 };
 
+// Helper: Generate activation code and send change-password verification link
+const createAndSendActivationLink = async (req: any, email: string, name: string, role: string, userId: string, identifier?: string) => {
+  const cleanEmail = email.trim().toLowerCase();
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 48 * 60 * 60 * 1000; // 48 hours for new registration activation
+
+  resetCodes.set(cleanEmail, {
+    code,
+    expiresAt,
+    role,
+    userId,
+    displayName: name,
+  });
+
+  const origin = req.get("origin") || req.get("referer") || process.env.CLIENT_URL || `http://localhost:${process.env.PORT || 3000}`;
+  const baseUrl = origin.replace(/\/$/, "");
+  const resetLink = `${baseUrl}/reset-password?email=${encodeURIComponent(cleanEmail)}&code=${code}`;
+
+  const mailResult = await sendWelcomeChangePasswordEmail({
+    to: cleanEmail,
+    name,
+    role,
+    code,
+    resetLink,
+    identifier,
+  });
+
+  return { resetLink, code, mailResult };
+};
+
 // Admin: Create Teacher
 router.post("/admin/create-teacher", verifyAdmin, async (req, res) => {
   try {
@@ -50,8 +83,9 @@ router.post("/admin/create-teacher", verifyAdmin, async (req, res) => {
       return res.status(400).json({ error: "User with this email already exists" });
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Hash initial password
+    const initialPwd = password || `Teach-${Math.random().toString(36).slice(-8)}!`;
+    const hashedPassword = await bcrypt.hash(initialPwd, 10);
     const userId = `teacher-${teacherId || Date.now()}`;
 
     // Create teacher
@@ -63,13 +97,18 @@ router.post("/admin/create-teacher", verifyAdmin, async (req, res) => {
       isApproved: true,
     });
 
+    // Send welcome email with change-password verification link
+    const activation = await createAndSendActivationLink(req, email, fullName, "teacher", userId, teacherId);
+
     res.json({ 
-      message: "Teacher account created successfully",
+      message: `Teacher account created successfully. Verification and change-password link sent to ${email}`,
       teacher: {
         id: userId,
         email,
         displayName: fullName,
-      }
+      },
+      resetLink: activation.resetLink,
+      devCode: activation.code,
     });
   } catch (error) {
     console.error("Create teacher error:", error);
@@ -178,7 +217,8 @@ router.post("/admin/register-student", verifyAdmin, async (req, res) => {
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const initialPwd = password || `Student-${Math.random().toString(36).slice(-8)}!`;
+    const hashedPassword = await bcrypt.hash(initialPwd, 10);
     const userId = `student-${studentId}`;
 
     // Create student
@@ -192,14 +232,19 @@ router.post("/admin/register-student", verifyAdmin, async (req, res) => {
       year,
     });
 
+    // Send welcome email with verification & change-password link
+    const activation = await createAndSendActivationLink(req, email, displayName, "student", userId, studentId);
+
     res.json({ 
-      message: "Student account created successfully",
+      message: `Student account created successfully. Verification and change-password link sent to ${email}`,
       student: {
         id: userId,
         email,
         displayName,
         studentId,
-      }
+      },
+      resetLink: activation.resetLink,
+      devCode: activation.code,
     });
   } catch (error) {
     console.error("Register student error:", error);
@@ -229,7 +274,8 @@ router.post("/admin/register-parent", verifyAdmin, async (req, res) => {
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const initialPwd = password || `Parent-${Math.random().toString(36).slice(-8)}!`;
+    const hashedPassword = await bcrypt.hash(initialPwd, 10);
     const userId = `parent-${studentId}-${Date.now()}`;
 
     // Create parent
@@ -242,14 +288,19 @@ router.post("/admin/register-parent", verifyAdmin, async (req, res) => {
       emergencyContact,
     });
 
+    // Send welcome email with verification & change-password link
+    const activation = await createAndSendActivationLink(req, email, displayName, "parent", userId, studentId);
+
     res.json({ 
-      message: "Parent account created successfully",
+      message: `Parent account created successfully. Verification and change-password link sent to ${email}`,
       parent: {
         id: userId,
         email,
         displayName,
         studentId,
-      }
+      },
+      resetLink: activation.resetLink,
+      devCode: activation.code,
     });
   } catch (error) {
     console.error("Register parent error:", error);
@@ -257,8 +308,8 @@ router.post("/admin/register-parent", verifyAdmin, async (req, res) => {
   }
 });
 
-// Send email verification code
-router.post("/send-verification-code", async (req, res) => {
+// Send email verification code (Admin only)
+router.post("/send-verification-code", verifyAdmin, async (req, res) => {
   try {
     const { email, displayName } = req.body;
     if (!email || !email.includes("@")) {
@@ -342,8 +393,8 @@ router.post("/verify-code", async (req, res) => {
   }
 });
 
-// Register endpoint
-router.post("/register", async (req, res) => {
+// Register endpoint (Admin restricted only - public self-registration disabled)
+router.post("/register", verifyAdmin, async (req, res) => {
   try {
     const { email, password, role, displayName, studentId, emergencyContact, verificationCode } = req.body;
     
@@ -559,6 +610,148 @@ router.post("/login", async (req, res) => {
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({ error: "Login failed" });
+  }
+});
+
+// Request Password Reset Code
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Please enter a valid institutional email address." });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Find user across all roles
+    let user: any = null;
+    let role = "";
+    let userId = "";
+
+    const student = await Student.findOne({ where: { email: cleanEmail } });
+    if (student) {
+      user = student;
+      role = "student";
+      userId = student.userId;
+    }
+
+    if (!user) {
+      const admin = await Admin.findOne({ where: { email: cleanEmail } });
+      if (admin) {
+        user = admin;
+        role = "admin";
+        userId = admin.id;
+      }
+    }
+
+    if (!user) {
+      const teacher = await Teacher.findOne({ where: { email: cleanEmail } });
+      if (teacher) {
+        user = teacher;
+        role = "teacher";
+        userId = teacher.userId;
+      }
+    }
+
+    if (!user) {
+      const parent = await Parent.findOne({ where: { email: cleanEmail } });
+      if (parent) {
+        user = parent;
+        role = "parent";
+        userId = parent.userId;
+      }
+    }
+
+    if (!user) {
+      return res.status(404).json({ error: "No account found matching this email address." });
+    }
+
+    // Generate 6-digit reset code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 15 * 60 * 1000; // 15 mins
+
+    resetCodes.set(cleanEmail, {
+      code,
+      expiresAt,
+      role,
+      userId,
+      displayName: user.displayName,
+    });
+
+    const mailResult = await sendPasswordResetEmail({
+      to: cleanEmail,
+      code,
+      name: user.displayName,
+    });
+
+    res.json({
+      message: `Password reset instructions and verification code sent to ${cleanEmail}`,
+      email: cleanEmail,
+      devCode: mailResult.devCode,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    res.status(500).json({ error: "Failed to process password reset request." });
+  }
+});
+
+// Reset Password with Verification Code
+router.post("/reset-password", async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ error: "Email, reset code, and new password are required." });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters long." });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const record = resetCodes.get(cleanEmail);
+
+    if (!record) {
+      return res.status(400).json({ error: "No password reset request found for this email. Please request a new code." });
+    }
+
+    if (Date.now() > record.expiresAt) {
+      resetCodes.delete(cleanEmail);
+      return res.status(400).json({ error: "Reset code has expired. Please request a new code." });
+    }
+
+    if (record.code !== code.trim()) {
+      return res.status(400).json({ error: "Invalid reset code. Please check your email and try again." });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password in DB
+    switch (record.role) {
+      case "student":
+        await Student.update({ password: hashedPassword }, { where: { userId: record.userId } });
+        break;
+      case "admin":
+        await Admin.update({ password: hashedPassword }, { where: { id: record.userId } });
+        break;
+      case "teacher":
+        await Teacher.update({ password: hashedPassword }, { where: { userId: record.userId } });
+        break;
+      case "parent":
+        await Parent.update({ password: hashedPassword }, { where: { userId: record.userId } });
+        break;
+    }
+
+    // Clean up reset code
+    resetCodes.delete(cleanEmail);
+
+    res.json({
+      success: true,
+      message: "Your password has been successfully reset. You can now log in with your new credentials.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res.status(500).json({ error: "Failed to reset password. Please try again." });
   }
 });
 

@@ -157,8 +157,20 @@ export default function AdminAnnouncements() {
 
   const isAdmin = role === "admin";
 
+  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string }[]>(MOCK_STUDENTS);
+
   useEffect(() => {
     fetchAnnouncements();
+    axios.get("/api/students")
+      .then(res => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setAvailableStudents(res.data.map((s: any) => ({
+            id: s.userId || s.id,
+            name: `${s.displayName || s.name} (${s.studentId || s.userId})`
+          })));
+        }
+      })
+      .catch(err => console.warn("Failed to fetch student roster from DB:", err));
   }, []);
 
   const fetchAnnouncements = async () => {
@@ -529,7 +541,7 @@ export default function AdminAnnouncements() {
                     Select Students
                   </label>
                   <div className="p-3 bg-slate-50 rounded-2xl border-2 border-slate-100 max-h-60 overflow-y-auto space-y-2">
-                    {MOCK_STUDENTS.map(student => {
+                    {availableStudents.map(student => {
                       const isSelected = formData.targetUserIds.includes(student.id);
                       return (
                         <label

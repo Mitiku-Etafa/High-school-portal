@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Calendar as CalendarIcon,
@@ -98,6 +98,27 @@ export default function AcademicCalendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDayEvents, setSelectedDayEvents] = useState<{ dayStr: string; events: CalendarEvent[] } | null>(null);
 
+  // Fetch Live Calendar Events from MySQL Database
+  useEffect(() => {
+    fetch("/api/calendar/events")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map((item: any) => ({
+            id: item.id?.toString() || Date.now().toString(),
+            title: item.title,
+            date: item.startDate || item.date || "2026-05-01",
+            category: (item.category || "Examination") as CalendarEvent["category"],
+            audience: item.audience || "All School",
+            description: item.description,
+            time: item.time
+          }));
+          setEvents(mapped);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch calendar events from DB:", err));
+  }, []);
+
   // Form State
   const [newTitle, setNewTitle] = useState("");
   const [newDate, setNewDate] = useState("");
@@ -171,6 +192,26 @@ export default function AcademicCalendar() {
       time: newTime || undefined,
       description: newDescription || undefined,
     };
+
+    fetch("/api/calendar/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: newTitle,
+        startDate: newDate,
+        endDate: newDate,
+        description: newDescription || `${newCategory} for ${newAudience}`,
+        location: "Main Campus",
+        organizerId: "admin-1"
+      })
+    })
+      .then((res) => res.json())
+      .then((saved) => {
+        if (saved && saved.id) {
+          newEv.id = saved.id.toString();
+        }
+      })
+      .catch((err) => console.warn("Failed to persist event to DB:", err));
 
     setEvents(prev => [...prev, newEv]);
     setIsModalOpen(false);

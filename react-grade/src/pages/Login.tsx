@@ -88,8 +88,11 @@ export default function Login() {
             </div>
           </div>
 
-          <div className="text-right">
-            <Link to="/forgot-password" className="text-indigo-600 font-semibold text-xs hover:text-indigo-700 hover:underline">
+          <div className="flex items-center justify-between text-xs pt-1">
+            <span className="text-slate-400 font-medium flex items-center gap-1">
+              <Shield size={12} className="text-indigo-500" /> Admin-provisioned accounts
+            </span>
+            <Link to="/forgot-password" className="text-indigo-600 font-semibold hover:text-indigo-700 hover:underline">
               Forgot password?
             </Link>
           </div>

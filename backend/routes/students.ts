@@ -12,9 +12,16 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.get("/:studentId", async (req, res) => {
+router.get("/:id", async (req, res) => {
   try {
-    const student = await StudentModel.getByStudentId(req.params.studentId);
+    const { id } = req.params;
+    let student = await StudentModel.getByStudentId(id);
+    if (!student) {
+      student = await StudentModel.getByUserId(id);
+    }
+    if (!student) {
+      return res.status(404).json({ error: "Student not found" });
+    }
     res.json(student);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch student" });

@@ -71,7 +71,13 @@ Fee.init(
 );
 
 export const FeeModel = {
+  getAll: async () => {
+    return await Fee.findAll({ order: [["createdAt", "DESC"]] });
+  },
   getForStudent: async (studentId: string) => {
-    return await Fee.findAll({ where: { studentId } });
+    return await Fee.findAll({ where: { studentId }, order: [["createdAt", "DESC"]] });
+  },
+  create: async (data: FeeAttributes) => {
+    return await Fee.create(data);
   }
 };

@@ -157,7 +157,7 @@ export default function StudentDashboard() {
   ];
 
   // Homework & Continuous Assessment Tasks
-  const [tasks] = useState([
+  const [tasks, setTasks] = useState([
     {
       id: "t1",
       title: "Motion & Dynamics Problem Set",
@@ -208,6 +208,13 @@ export default function StudentDashboard() {
     }
   ]);
 
+  const [liveStudentStats, setLiveStudentStats] = useState<{
+    gpa?: number;
+    attendanceRate?: number;
+    coursesCount?: number;
+    academicStanding?: string;
+  }>({});
+
   const filteredTasks = useMemo(() => {
     if (activeTab === "due") return tasks.filter(t => t.status !== "Completed");
     if (activeTab === "completed") return tasks.filter(t => t.status === "Completed");
@@ -222,6 +229,35 @@ export default function StudentDashboard() {
     try {
       setLoading(true);
       if (user?.id) {
+        try {
+          const statsRes = await axios.get(`/api/analytics/student-stats/${user.id}`);
+          if (statsRes.data && !statsRes.data.error) {
+            setLiveStudentStats(statsRes.data);
+          }
+        } catch (err) {
+          console.warn("Could not fetch student stats from DB:", err);
+        }
+
+        try {
+          const assignRes = await axios.get("/api/assignments");
+          if (assignRes.data && Array.isArray(assignRes.data) && assignRes.data.length > 0) {
+            setTasks(assignRes.data.map((a: any, idx: number) => ({
+              id: a.id?.toString() || `t${idx + 1}`,
+              title: a.title,
+              subject: a.courseId || "Academics",
+              code: a.courseId || "COURSE-10",
+              dueDate: a.dueDate || "Due Soon",
+              daysLeft: "Active",
+              points: a.maxPoints || 25,
+              weight: "Course Assessment",
+              status: "In Progress",
+              accent: (idx % 3 === 0 ? "indigo" : idx % 3 === 1 ? "amber" : "blue") as "indigo" | "amber" | "blue" | "emerald" | "rose"
+            })));
+          }
+        } catch (err) {
+          console.warn("Could not fetch assignments from DB:", err);
+        }
+
         try {
           const reportsResponse = await axios.get(`/api/grade-reports/student/${user.id}`);
           if (reportsResponse.data && Array.isArray(reportsResponse.data)) {
@@ -261,12 +297,12 @@ export default function StudentDashboard() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-8 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto bg-slate-50/70 min-h-screen font-sans"
+      className="space-y-8 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto min-h-screen font-sans"
     >
       {/* 1. LUXURY GLASS HERO BANNER */}
       <motion.div
         variants={itemVariants}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-7 sm:p-9 shadow-2xl border border-indigo-900/40"
+        className="hero-banner relative overflow-hidden text-white p-7 sm:p-9 shadow-2xl"
       >
         {/* Glow ambient backgrounds */}
         <div className="absolute -right-20 -top-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -297,7 +333,7 @@ export default function StudentDashboard() {
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                   <Flame size={12} className="text-emerald-400" />
-                  Dean's List (Top 5%)
+                  {liveStudentStats.academicStanding || "Dean's List (Top 5%)"}
                 </span>
               </div>
 
@@ -386,7 +422,7 @@ export default function StudentDashboard() {
         />
         <KPIStatCard
           label="Attendance Rate"
-          value="98.2%"
+          value={liveStudentStats.attendanceRate ? `${liveStudentStats.attendanceRate}%` : "98.2%"}
           badge="Present"
           sublabel="48 of 49 Days"
           trend="🔥 16-Day Streak"
@@ -433,7 +469,7 @@ export default function StudentDashboard() {
           {/* A. RECHARTS ACADEMIC PERFORMANCE VISUALIZER */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm relative overflow-hidden"
+            className="card p-6 sm:p-7 relative overflow-hidden"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
@@ -557,7 +593,7 @@ export default function StudentDashboard() {
           {/* B. TODAY'S BELL SCHEDULE (HIGH SCHOOL CLASS PERIODS) */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm"
+            className="card p-6 sm:p-7"
           >
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -647,7 +683,7 @@ export default function StudentDashboard() {
           {/* C. ENROLLED SUBJECTS & COMPREHENSIVE GRADES */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden"
+            className="card overflow-hidden"
           >
             <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
               <div>
@@ -774,7 +810,7 @@ export default function StudentDashboard() {
           {/* 2. HOMEWORK & CONTINUOUS ASSESSMENT BOARD */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6"
+            className="card p-5 sm:p-6"
           >
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -857,7 +893,7 @@ export default function StudentDashboard() {
           {/* 3. CAMPUS BROADCASTS / ANNOUNCEMENTS */}
           <motion.div
             variants={itemVariants}
-            className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm"
+            className="card p-5 sm:p-6"
           >
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -975,36 +1011,32 @@ function HeroQuickLink({ icon, label, path }: { icon: React.ReactNode; label: st
 }
 
 function KPIStatCard({ label, value, badge, sublabel, trend, color, icon, onClick }: any) {
-  const colorStyles: Record<string, { bg: string; text: string; ring: string }> = {
-    indigo: { bg: "bg-indigo-50", text: "text-indigo-600", ring: "border-indigo-100" },
-    emerald: { bg: "bg-emerald-50", text: "text-emerald-600", ring: "border-emerald-100" },
-    blue: { bg: "bg-blue-50", text: "text-blue-600", ring: "border-blue-100" },
-    amber: { bg: "bg-amber-50", text: "text-amber-600", ring: "border-amber-100" },
-    violet: { bg: "bg-violet-50", text: "text-violet-600", ring: "border-violet-100" },
-  };
-
-  const style = colorStyles[color] || colorStyles.indigo;
+  const iconColor =
+    color === "blue" ? "indigo" :
+    color === "emerald" ? "green" :
+    color === "violet" ? "purple" :
+    color === "amber" ? "amber" : "indigo";
 
   return (
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 cursor-pointer flex flex-col justify-between group hover:-translate-y-1"
+      className="stat-card group cursor-pointer flex flex-col justify-between"
     >
       <div className="flex items-center justify-between mb-3">
-        <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110", style.bg, style.text)}>
+        <div className={cn("icon-chip", iconColor)}>
           {React.cloneElement(icon, { size: 20, strokeWidth: 2.2 })}
         </div>
-        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-colors">
+        <span className="badge badge-info">
           {badge}
         </span>
       </div>
 
       <div>
-        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
-        <h4 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{value}</h4>
+        <p className="label">{label}</p>
+        <h4 className="value text-2xl">{value}</h4>
         <p className="text-xs text-slate-500 font-medium mt-1">{sublabel}</p>
-        <div className="mt-2.5 pt-2 border-t border-slate-100 text-[11px] font-bold text-emerald-600">
+        <div className="mt-2.5 pt-2 border-t border-[var(--border)] text-[11px] font-bold text-emerald-600">
           {trend}
         </div>
       </div>

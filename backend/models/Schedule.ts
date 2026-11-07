@@ -64,6 +64,12 @@ Schedule.init(
 );
 
 export const ScheduleModel = {
+  getAll: async () => {
+    return await Schedule.findAll();
+  },
+  getForTeacher: async (teacherId: string) => {
+    return await Schedule.findAll({ where: { teacherId } });
+  },
   getForCourse: async (courseId: string) => {
     return await Schedule.findAll({ where: { courseId } });
   }

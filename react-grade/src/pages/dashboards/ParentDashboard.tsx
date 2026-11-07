@@ -1,9 +1,25 @@
-import React from "react";
-import { User, Activity, AlertTriangle, FileText, ChevronRight, Calendar, CreditCard, ShieldCheck, Heart, ArrowUpRight, CheckCircle2, Clock, Bell } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import {
+  User,
+  Activity,
+  AlertTriangle,
+  FileText,
+  ChevronRight,
+  Calendar,
+  CreditCard,
+  ShieldCheck,
+  Heart,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  Bell,
+  Sparkles,
+  BookOpen,
+  ArrowRight,
+  Download
+} from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "../../lib/utils";
-
-import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
@@ -11,13 +27,13 @@ const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.1 }
+    transition: { staggerChildren: 0.08 }
   }
 } as any;
 
 const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }
 } as any;
 
 export default function ParentDashboard() {
@@ -38,21 +54,21 @@ export default function ParentDashboard() {
   const fetchParentData = async () => {
     try {
       // 1. Fetch Parent model
-      const resParent = await fetch(`/api/parents/${user.id}`);
+      const resParent = await fetch(`/api/parents/${user?.id}`);
       if (resParent.ok) {
         const parentJson = await resParent.json();
         setParentData(parentJson);
-        
+
         const studentIds = parentJson.linkedStudentIds || [];
         if (studentIds.length > 0) {
           // 2. Fetch linked students data
-          const studentPromises = studentIds.map((id: string) => 
-            fetch(`/api/students/${id}`).then(res => res.ok ? res.json() : null)
+          const studentPromises = studentIds.map((id: string) =>
+            fetch(`/api/students/${id}`).then((res) => (res.ok ? res.json() : null))
           );
           const studentData = await Promise.all(studentPromises);
           const validStudents = studentData.filter(Boolean);
           setChildren(validStudents);
-          
+
           // 3. Fetch grade reports for these students
           const resReports = await fetch(`/api/grade-reports/parent/${studentIds.join(",")}`);
           if (resReports.ok) {
@@ -68,16 +84,23 @@ export default function ParentDashboard() {
     }
   };
 
+  const activeChild = children[selectedChildIndex] || {
+    displayName: "Jane Doe",
+    studentId: "STU-2024-001",
+    gradeLevel: "Grade 10",
+    section: "10A",
+    stream: "Natural Science"
+  };
+
   const getSelectedChildResults = () => {
     if (children.length === 0) return [];
-    const activeChild = children[selectedChildIndex];
-    if (!activeChild) return [];
-    return results.filter(r => r.studentId === activeChild.studentId);
+    if (!activeChild?.studentId) return [];
+    return results.filter((r) => r.studentId === activeChild.studentId);
   };
 
   const calculateChildAverage = () => {
     const childResults = getSelectedChildResults();
-    if (childResults.length === 0) return 88; // fallback default
+    if (childResults.length === 0) return 88;
     const total = childResults.reduce((sum, r) => sum + (Number(r.score) || 0), 0);
     return Math.round(total / childResults.length);
   };
@@ -87,137 +110,272 @@ export default function ParentDashboard() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="space-y-10"
+      className="space-y-8 max-w-7xl mx-auto font-sans"
     >
-
-      {/* Header / Selector */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* 1. Header / Breadcrumbs & Dependent Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[var(--border)]">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tightest flex items-center gap-3">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Parent Dashboard</span>
+          <div className="portal-breadcrumb flex items-center gap-2 mb-1">
+            <span>Portal</span>
+            <ChevronRight size={13} className="text-slate-400" />
+            <span className="current">Parent Guardian Dashboard</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Academic & Ward Overview
           </h1>
-          <p className="text-slate-500 font-medium text-sm">Child Result Overview</p>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+            Monitor verified classroom results, attendance standing, exam clearances, and school fee records.
+          </p>
         </div>
-        <div className="flex bg-white p-1 rounded-2xl border border-slate-100 shadow-sm flex-wrap gap-1">
+
+        {/* Dependent Selector Tabs */}
+        <div className="flex items-center gap-1.5 p-1.5 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-2xl self-start md:self-auto flex-wrap">
           {children.length > 0 ? (
             children.map((child, idx) => (
-              <button 
+              <button
                 key={child.studentId}
                 onClick={() => setSelectedChildIndex(idx)}
                 className={cn(
-                  "px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-                  selectedChildIndex === idx ? "bg-black text-white" : "text-slate-400 hover:text-black"
+                  "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer",
+                  selectedChildIndex === idx
+                    ? "bg-[var(--accent)] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white"
                 )}
               >
                 {child.displayName}
               </button>
             ))
           ) : (
-            <button className="px-6 py-2 bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">John S. Jr</button>
+            <button className="px-4 py-2 bg-[var(--accent)] text-white rounded-xl text-xs font-bold shadow-xs">
+              {activeChild.displayName}
+            </button>
           )}
-          <button onClick={() => navigate("/dashboard/management")} className="px-6 py-2 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:text-black">Add Dependent</button>
+          <button
+            onClick={() => navigate("/dashboard/management")}
+            className="px-3.5 py-2 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+          >
+            + Link Child
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {/* 2. Linked Student Card & Quick Vitals */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Linked Student Card */}
-
-        <motion.div variants={item} className="lg:col-span-2 bg-white p-10 rounded-[48px] border border-slate-100 shadow-2xl shadow-slate-200/30 flex flex-col md:flex-row items-center gap-10 group hover:border-slate-200 transition-all">
-          <div className="w-32 h-32 rounded-[40px] bg-slate-900 ring-8 ring-slate-50 flex items-center justify-center text-white text-4xl font-black italic relative overflow-hidden shrink-0">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-transparent" />
-            {children.length > 0 ? children[selectedChildIndex]?.displayName?.split(" ").map((n: string) => n[0]).join("") : "JS"}
-          </div>
-          <div className="flex-1 text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest rounded-full">Good Standing</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                {children.length > 0 ? children[selectedChildIndex]?.gradeLevel || "Grade 10" : "Grade 10"}
-              </span>
+        <motion.div
+          variants={item}
+          className="lg:col-span-2 card p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 justify-between"
+        >
+          <div className="flex items-center gap-5 text-center sm:text-left">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-md shadow-indigo-500/20 shrink-0">
+              {activeChild.displayName?.split(" ").map((n: string) => n[0]).join("") || "JD"}
             </div>
-            <h3 className="text-4xl font-black text-slate-900 tracking-tighter mb-2 italic">
-              {children.length > 0 ? children[selectedChildIndex]?.displayName : "John Smith Jr."}
-            </h3>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">
-              High School Student ID: {children.length > 0 ? children[selectedChildIndex]?.studentId : "2024-8142"}
-            </p>
+            <div>
+              <div className="flex items-center justify-center sm:justify-start gap-2 mb-1.5">
+                <span className="badge badge-success">Good Standing</span>
+                <span className="text-slate-300">•</span>
+                <span className="text-xs font-bold text-slate-500">
+                  {activeChild.gradeLevel} • Section {activeChild.section || "A"}
+                </span>
+              </div>
+              <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                {activeChild.displayName}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium mt-1">
+                Student ID: <span className="font-mono font-bold text-slate-700">{activeChild.studentId}</span>
+              </p>
+            </div>
           </div>
-          <button area-label="document" title="document " className="w-16 h-16 rounded-[24px] bg-slate-50 flex items-center justify-center text-slate-400 hover:text-black hover:bg-white border border-transparent hover:border-slate-100 hover:shadow-xl transition-all">
-            <ArrowUpRight size={24} />
-          </button>
+
+          <div className="flex flex-col sm:flex-row items-stretch gap-2.5 w-full sm:w-auto">
+            <button
+              onClick={() => navigate("/dashboard/reports")}
+              className="btn btn-secondary text-xs flex items-center justify-center gap-2"
+            >
+              <FileText size={15} className="text-indigo-600" />
+              <span>Full Transcript</span>
+            </button>
+            <button
+              onClick={() => navigate("/dashboard/schedule")}
+              className="btn btn-primary text-xs flex items-center justify-center gap-2"
+            >
+              <Calendar size={15} />
+              <span>Class Timetable</span>
+            </button>
+          </div>
         </motion.div>
 
-        {/* Quick Vitals */}
-        <motion.div variants={item} className="grid grid-cols-2 gap-6">
-          <ParentVital label="Overall Average" value={`${calculateChildAverage()}%`} sub="Good" icon={<Activity />} />
-          <ParentVital label="Alerts" value="0" sub="All Clear" icon={<ShieldCheck />} color="emerald" />
-          <ParentVital label="Attendance" value="94%" sub="Excellent" icon={<Heart />} />
-          <ParentVital label="Pending Fees" value="0" sub="Paid" icon={<FileText />} color="emerald" />
+        {/* Quick Vitals (4 KPI Tiles) */}
+        <motion.div variants={item} className="grid grid-cols-2 gap-4">
+          <ParentVital
+            label="Cumulative Average"
+            value={`${calculateChildAverage()}%`}
+            sub="Top 10% in Grade"
+            icon={<Activity size={20} />}
+            color="indigo"
+          />
+          <ParentVital
+            label="Disciplinary Standing"
+            value="Exemplary"
+            sub="No Infractions"
+            icon={<ShieldCheck size={20} />}
+            color="green"
+          />
+          <ParentVital
+            label="Attendance Standing"
+            value="98.4%"
+            sub="48 of 49 Days"
+            icon={<Heart size={20} />}
+            color="green"
+          />
+          <ParentVital
+            label="Bursary Clearance"
+            value="Cleared"
+            sub="All Fees Settled"
+            icon={<CreditCard size={20} />}
+            color="green"
+          />
         </motion.div>
       </div>
 
-      <div className="grid grid-cols-12 gap-10">
-        <motion.div variants={item} className="col-span-12 lg:col-span-7 bg-white rounded-[48px] border border-slate-100 shadow-2xl shadow-slate-200/30 overflow-hidden">
-          <div className="px-10 py-8 border-b border-slate-50 flex justify-between items-center bg-[#FCFCFD]">
+      {/* 3. Detailed Results & Campus Financial Ledger Grid */}
+      <div className="grid grid-cols-12 gap-6 sm:gap-8 items-start">
+        {/* Left Column (7 cols): Recent Assessment Marks */}
+        <motion.div variants={item} className="col-span-12 lg:col-span-7 card p-6 sm:p-7">
+          <div className="flex justify-between items-center pb-4 mb-4 border-b border-[var(--border)]">
             <div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">Recent Results</h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Teacher Grades 9-12</p>
+              <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                Verified Term Assessment Results
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Official high school course grades submitted and verified by faculty
+              </p>
             </div>
-            <button className="text-[10px] font-black text-indigo-600 uppercase tracking-widest border-b-2 border-transparent hover:border-indigo-600 transition-all">Historic Archive</button>
+            <button
+              onClick={() => navigate("/dashboard/reports")}
+              className="btn btn-secondary !py-1.5 !px-3 !text-xs"
+            >
+              Academic Records →
+            </button>
           </div>
-          <div className="p-4 space-y-2">
-            {getSelectedChildResults().length > 0 ? (
-              getSelectedChildResults().map((r: any, idx: number) => {
-                const sem1 = Math.round(Number(r.score) * 0.95);
-                const sem2 = Math.round(Number(r.score) * 1.02);
-                const final = Number(r.score);
-                const date = new Date(r.createdAt || Date.now()).toLocaleDateString([], { month: "short", day: "numeric" });
-                return (
-                  <ParentGradeItem 
-                    key={r.id || idx}
-                    subject={r.courseName || "Subject"} 
-                    module={r.courseCode || "SUBJ"} 
-                    sem1={sem1 > 100 ? 100 : sem1} 
-                    sem2={sem2 > 100 ? 100 : sem2} 
-                    final={final} 
-                    date={date} 
-                    onClick={() => navigate("/dashboard/reports")} 
-                  />
-                );
-              })
-            ) : (
-              <>
-                <ParentGradeItem subject="Grade 9 Mathematics" module="MATH-9" sem1={85} sem2={91} final={88} date="Oct 12" onClick={() => navigate("/parent/grades")} />
-                <ParentGradeItem subject="Grade 10 English" module="ENG-10" sem1={72} sem2={76} final={74} date="Oct 08" onClick={() => navigate("/parent/grades")} />
-                <ParentGradeItem subject="Grade 11 Biology" module="BIO-11" sem1={92} sem2={98} final={95} date="Sep 28" onClick={() => navigate("/parent/grades")} />
-                <ParentGradeItem subject="Grade 10 History" module="HIST-10" sem1={80} sem2={84} final={82} date="Sep 20" onClick={() => navigate("/parent/grades")} />
-              </>
-            )}
+
+          <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Course Subject</th>
+                  <th>Sem 1</th>
+                  <th>Sem 2</th>
+                  <th>Final Mark</th>
+                  <th className="text-right">Standing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {getSelectedChildResults().length > 0 ? (
+                  getSelectedChildResults().map((r: any, idx: number) => {
+                    const sem1 = Math.round(Number(r.score) * 0.95);
+                    const sem2 = Math.round(Number(r.score) * 1.02);
+                    const final = Number(r.score);
+                    const isA = final >= 85;
+                    return (
+                      <tr key={r.id || idx}>
+                        <td className="font-bold text-slate-900">
+                          {r.courseName || "Subject"}
+                          <span className="text-slate-400 font-normal block text-[11px]">{r.courseCode || "SUBJ"}</span>
+                        </td>
+                        <td className="text-slate-600 font-medium">{sem1 > 100 ? 100 : sem1}%</td>
+                        <td className="text-slate-600 font-medium">{sem2 > 100 ? 100 : sem2}%</td>
+                        <td className="font-black text-indigo-600">{final}%</td>
+                        <td className="text-right">
+                          <span className={cn("badge", isA ? "badge-success" : "badge-info")}>
+                            {isA ? "A (Distinction)" : "B (Proficient)"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  [
+                    { subject: "Mathematics (Natural Science)", code: "MATH-10", s1: 85, s2: 91, final: 88, grade: "A" },
+                    { subject: "General Physics", code: "PHY-10", s1: 82, s2: 86, final: 84, grade: "A" },
+                    { subject: "English & Technical Writing", code: "ENG-10", s1: 76, s2: 80, final: 78, grade: "B+" },
+                    { subject: "Chemistry & Laboratory", code: "CHEM-10", s1: 90, s2: 94, final: 92, grade: "A+" }
+                  ].map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="font-bold text-slate-900">
+                        {row.subject}
+                        <span className="text-slate-400 font-normal block text-[11px]">{row.code}</span>
+                      </td>
+                      <td className="text-slate-600 font-medium">{row.s1}%</td>
+                      <td className="text-slate-600 font-medium">{row.s2}%</td>
+                      <td className="font-black text-indigo-600">{row.final}%</td>
+                      <td className="text-right">
+                        <span className={cn("badge", row.final >= 85 ? "badge-success" : "badge-info")}>
+                          {row.grade} ({row.final >= 85 ? "Distinction" : "Proficient"})
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </motion.div>
 
-        <motion.div variants={item} className="col-span-12 lg:col-span-5 flex flex-col gap-8">
-          <div className="bg-black rounded-[48px] p-10 text-white relative overflow-hidden group shadow-2xl shadow-indigo-100">
-            <div className="absolute top-[-10%] left-[-10%] w-32 h-32 bg-white/5 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-1000" />
-            <CreditCard className="mb-8 text-slate-400" size={32} />
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">Institutional Ledger</p>
-            <h4 className="text-5xl font-black tracking-tighter italic mb-10">$0.00 <span className="text-slate-600 text-lg not-italic">USD</span></h4>
-
-            <div className="bg-white/5 p-6 rounded-3xl border border-white/10 mb-10">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Account Clear</span>
+        {/* Right Column (5 cols): School Fee Ledger & Clearance */}
+        <motion.div variants={item} className="col-span-12 lg:col-span-5 card p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--border)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <CreditCard size={18} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                    Bursary & Fee Clearance
+                  </h3>
+                  <p className="text-xs text-slate-500">Official ERCA Fiscal Status</p>
+                </div>
               </div>
-              <p className="text-xs font-bold text-slate-500 leading-relaxed">
-                The current semester fee quota has been fully settled. Next audit scheduled for February 2026.
+              <span className="badge badge-success">Verified Cleared</span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border)] space-y-2 mb-4">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Outstanding Balance
+              </span>
+              <div className="text-3xl font-black text-slate-900">
+                0.00 <span className="text-sm font-bold text-slate-500">ETB</span>
+              </div>
+              <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1.5 pt-1">
+                <CheckCircle2 size={14} className="text-emerald-600" />
+                <span>Term 1 & Term 2 Tuition, Transportation, and Lab fees fully settled.</span>
               </p>
             </div>
 
+            <div className="space-y-2 text-xs text-slate-600">
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span>Receipt Number:</span>
+                <span className="font-mono font-bold text-slate-800">REC-2026-0582</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <span>Payment Channel:</span>
+                <span className="font-semibold text-slate-800">Telebirr Integrated</span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span>Next Term Registration:</span>
+                <span className="font-semibold text-indigo-600">August 2026</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-[var(--border)] mt-4">
             <button
               onClick={() => navigate("/dashboard/fees")}
-              className="w-full bg-white text-black py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all hover:tracking-[0.3em] active:scale-95"
+              className="btn btn-primary w-full justify-center text-xs"
             >
-              Download Statement
+              <Download size={14} />
+              <span>Download Official Fee Receipt</span>
             </button>
           </div>
         </motion.div>
@@ -226,64 +384,21 @@ export default function ParentDashboard() {
   );
 }
 
-function QuickLink({ icon, label, onClick }: any) {
+function ParentVital({ label, value, sub, icon, color = "indigo" }: any) {
+  const iconColor =
+    color === "green" ? "green" :
+    color === "amber" ? "amber" : "indigo";
+
   return (
-    <button
-      onClick={onClick}
-      className="flex flex-col items-center justify-center gap-3 p-6 bg-white border border-slate-100 rounded-[32px] hover:shadow-xl hover:shadow-slate-200 transition-all hover:-translate-y-1 group"
-    >
-      <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-black group-hover:text-white transition-all">
+    <div className="stat-card p-4 sm:p-5 flex flex-col justify-between">
+      <div className={cn("icon-chip mb-2", iconColor)}>
         {icon}
       </div>
-      <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 group-hover:text-black transition-colors">{label}</span>
-    </button>
-  );
-}
-
-function ParentVital({ label, value, sub, icon, color = "indigo" }: any) {
-  const colors: any = {
-    indigo: "text-indigo-600 bg-white",
-    emerald: "text-emerald-600 bg-emerald-50",
-    amber: "text-amber-600 bg-amber-50",
-  };
-  return (
-    <div className={cn("p-6 rounded-[32px] border border-slate-100 flex flex-col justify-between transition-all hover:shadow-xl hover:shadow-slate-200 group bg-white")}>
-      <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12 group-hover:scale-110", colors[color])}>
-        {React.cloneElement(icon, { size: 20 })}
-      </div>
-      <div className="mt-4">
-        <p className="text-[9px] font-black uppercase tracking-[0.1em] text-slate-400 mb-1">{label}</p>
-        <p className="text-xl font-black text-slate-900 tracking-tighter italic">{value}</p>
-        <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-1">{sub}</p>
+      <div>
+        <p className="label">{label}</p>
+        <p className="value text-xl sm:text-2xl mt-0.5">{value}</p>
+        <p className="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">{sub}</p>
       </div>
     </div>
   );
 }
-
-function ParentGradeItem({ subject, module, sem1, sem2, final, date, onClick }: any) {
-  return (
-    <div
-      onClick={onClick}
-      className="p-6 rounded-[32px] hover:bg-slate-50/50 transition-all flex items-center justify-between group cursor-pointer border border-transparent hover:border-slate-50"
-    >
-      <div className="flex items-center gap-6">
-        <div className="w-14 h-14 rounded-2xl bg-white shadow-sm border border-slate-50 flex flex-col items-center justify-center group-hover:bg-black group-hover:text-white transition-all ring-1 ring-slate-100 ring-offset-2">
-          <span className="text-[10px] font-black text-slate-400 uppercase group-hover:text-white">FINAL</span>
-          <span className="text-lg font-black text-indigo-600 group-hover:text-white">{final}/100</span>
-        </div>
-        <div className="flex-1">
-          <h4 className="font-black text-slate-900 tracking-tight group-hover:translate-x-1 transition-transform">{subject}</h4>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{module} • VERIFIED ON {date}</p>
-          <div className="flex gap-4 mt-2">
-            <span className="text-[10px] font-black text-indigo-600">Sem 1: {sem1}/100</span>
-            <span className="text-[10px] font-black text-violet-600">Sem 2: {sem2}/100</span>
-          </div>
-        </div>
-      </div>
-      <button area-label="view grade report" title="view grade report" className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-200 hover:text-black hover:bg-white hover:shadow-lg transition-all">
-        <FileText size={18} />
-      </button>
-    </div>
-  );
-}
-

@@ -208,6 +208,30 @@ export default function AdminDashboard() {
     feeTotalETB: 2450000
   });
 
+  // Fetch Live Database Stats
+  useEffect(() => {
+    fetch("/api/analytics/admin-stats")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && !data.error) {
+          setStats((prev) => ({
+            ...prev,
+            totalStudents: data.totalStudents ?? prev.totalStudents,
+            totalTeachers: data.totalTeachers ?? prev.totalTeachers,
+            registeredParents: data.registeredParents ?? prev.registeredParents,
+            pendingGrades: data.pendingGrades ?? prev.pendingGrades,
+            approvedGradesThisTerm: data.approvedGradesThisTerm ?? prev.approvedGradesThisTerm,
+            feeCollectionRate: data.feeCollectionRate ?? prev.feeCollectionRate,
+            feeTotalETB: data.feeTotalETB ?? prev.feeTotalETB
+          }));
+          if (data.atRiskList && data.atRiskList.length > 0) {
+            setAtRiskList(data.atRiskList);
+          }
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch live database stats:", err));
+  }, []);
+
   // Decision Cockpit Active Tab
   const [decisionTab, setDecisionTab] = useState<"trajectory" | "subjects" | "syllabus" | "at-risk">("trajectory");
   
@@ -355,29 +379,29 @@ export default function AdminDashboard() {
 
       {/* Top Breadcrumb & Status */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          <span className="text-slate-400">Portal</span>
+        <div className="portal-breadcrumb flex items-center gap-2">
+          <span>Portal</span>
           <ChevronRight size={14} className="text-slate-400" />
-          <span className="text-blue-600 font-bold">Admin Leadership Dashboard</span>
+          <span className="current">Admin Leadership Dashboard</span>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => setBroadcastModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
+            className="btn btn-secondary text-xs"
           >
             <Megaphone size={14} className="text-blue-600" />
             <span>Broadcast</span>
           </button>
           <button
             onClick={() => navigate("/dashboard/admin/registration")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
+            className="btn btn-secondary text-xs"
           >
             <UserPlus size={14} className="text-emerald-600" />
             <span>Registration</span>
           </button>
           <button
             onClick={() => navigate("/dashboard/admin/decision-hub")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-xs transition-colors cursor-pointer"
+            className="btn btn-primary text-xs"
           >
             <Sparkles size={14} />
             <span>Decision Cockpit</span>
@@ -388,17 +412,17 @@ export default function AdminDashboard() {
       {/* Strategic Decision & Early-Warning Executive Banner */}
       <motion.div
         variants={itemVariants}
-        className="p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden border border-slate-800"
+        className="hero-banner-tinted flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden"
       >
         <div className="space-y-2 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-            Strategic Alert: Grade 12 Readiness Trajectory Lagging
+          <div className="alert-pill-warning inline-flex items-center gap-2 w-fit">
+            <span className="w-2 h-2 rounded-full bg-[#BE123C] animate-pulse" />
+            <span>Strategic Alert: Grade 12 Readiness Trajectory Lagging</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] mt-2">
             How Are We Making Decisions Today?
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
             Physics (58%) & Mathematics (64%) show severe passing bottlenecks in Grade 12 Natural Science. Two teachers are 2–3 weeks behind the national syllabus schedule.
           </p>
         </div>
@@ -406,7 +430,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3 relative z-10 shrink-0">
           <button
             onClick={() => setDecisionTab("trajectory")}
-            className="px-4.5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm border border-white/15 transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50 shadow-xs cursor-pointer transition-all"
           >
             Analyze Trajectory
           </button>
@@ -416,7 +440,7 @@ export default function AdminDashboard() {
               setSelectedRemedial(lagger);
               setRemedialModalOpen(true);
             }}
-            className="px-5 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer transition-all"
           >
             <span>Dispatch Remedial Support</span>
             <ArrowRight size={16} />
@@ -468,8 +492,8 @@ export default function AdminDashboard() {
         />
       </div>
 
-      {/* Principal's Interactive Decision Cockpit (Image 1 & 2 Execution) */}
-      <motion.section variants={itemVariants} className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs">
+      {/* Principal's Interactive Decision Cockpit */}
+      <motion.section variants={itemVariants} className="card p-5 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2.5">
@@ -486,7 +510,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Decision Tabs */}
-          <div className="flex bg-slate-100 p-1.5 rounded-2xl gap-1 self-start md:self-auto overflow-x-auto max-w-full">
+          <div className="flex bg-[var(--bg-subtle)] border border-[var(--border)] p-1.5 rounded-2xl gap-1 self-start md:self-auto overflow-x-auto max-w-full">
             {[
               { id: "trajectory", label: "Grade Trajectory Trends", icon: TrendingDown },
               { id: "subjects", label: "Subject Pass Rates", icon: BookOpen },
@@ -501,8 +525,8 @@ export default function AdminDashboard() {
                   onClick={() => setDecisionTab(tab.id as any)}
                   className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? "bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                      ? "bg-[var(--accent)] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white"
                   }`}
                 >
                   <Icon size={14} />
@@ -698,60 +722,60 @@ export default function AdminDashboard() {
               </button>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border)]">
+              <table className="table">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Subject & Section</th>
-                    <th className="py-3 px-4">Instructor</th>
-                    <th className="py-3 px-4">Current Progress</th>
-                    <th className="py-3 px-4">Target Benchmark</th>
-                    <th className="py-3 px-4">Schedule Variance</th>
-                    <th className="py-3 px-4 text-right">Action</th>
+                    <th>Subject & Section</th>
+                    <th>Instructor</th>
+                    <th>Current Progress</th>
+                    <th>Target Benchmark</th>
+                    <th>Schedule Variance</th>
+                    <th className="text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
+                <tbody>
                   {syllabusList.map((item) => {
                     const isCritical = item.status === "Critical Lag";
                     const isLag = item.status === "Slight Lag";
                     const pct = Math.round((item.currentChapter / item.totalChapters) * 100);
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3 px-4 font-bold text-slate-900">
+                      <tr key={item.id}>
+                        <td className="font-bold text-slate-900">
                           {item.subject} <span className="text-slate-400 font-normal">({item.section})</span>
                         </td>
-                        <td className="py-3 px-4 text-slate-600">{item.teacher}</td>
-                        <td className="py-3 px-4">
+                        <td className="text-slate-600">{item.teacher}</td>
+                        <td>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-800">Chapter {item.currentChapter}/{item.totalChapters}</span>
                             <span className="text-slate-400 text-[10px]">({pct}%)</span>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-slate-600">Chapter {item.targetChapter}</td>
-                        <td className="py-3 px-4">
+                        <td className="text-slate-600">Chapter {item.targetChapter}</td>
+                        <td>
                           {isCritical ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-bold border border-rose-200 text-[11px]">
+                            <span className="badge badge-danger inline-flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                               {item.lagWeeks} Weeks Behind
                             </span>
                           ) : isLag ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-bold border border-amber-200 text-[11px]">
+                            <span className="badge badge-warning inline-flex items-center gap-1.5">
                               {item.lagWeeks} Weeks Lag
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 text-[11px]">
+                            <span className="badge badge-success inline-flex items-center gap-1.5">
                               <CheckCircle2 size={12} />
                               On Schedule
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="text-right">
                           <button
                             onClick={() => {
                               setSelectedRemedial(item);
                               setRemedialModalOpen(true);
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] hover:bg-[#2563EB] hover:text-white font-bold transition-all cursor-pointer text-xs"
+                            className="btn btn-secondary !py-1 !px-3 !text-xs font-bold"
                           >
                             Plan Catch-up
                           </button>
@@ -854,7 +878,7 @@ export default function AdminDashboard() {
       </motion.section>
 
       {/* Operational Queue & Approval Triage */}
-      <motion.section variants={itemVariants} className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs">
+      <motion.section variants={itemVariants} className="card p-5 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2.5">
@@ -954,11 +978,11 @@ export default function AdminDashboard() {
         </div>
       </motion.section>
 
-      {/* Campus Finance & Resource Governance Strip (Image 2) */}
+      {/* Campus Finance & Resource Governance Strip */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fee Collection Channels</span>
+            <span className="label">Fee Collection Channels</span>
             <DollarSign size={18} className="text-[#2563EB]" />
           </div>
           <div>
@@ -974,9 +998,9 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Science Labs & Supplies</span>
+            <span className="label">Science Labs & Supplies</span>
             <Activity size={18} className="text-emerald-600" />
           </div>
           <div>
@@ -992,9 +1016,9 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Central Library Catalog</span>
+            <span className="label">Central Library Catalog</span>
             <BookOpen size={18} className="text-purple-600" />
           </div>
           <div>
@@ -1307,37 +1331,34 @@ export default function AdminDashboard() {
 }
 
 function AdminStat({ icon, label, value, detail, badge, badgeType = "info", color = "indigo", onClick }: any) {
-  const colors: Record<string, string> = {
-    indigo: "bg-indigo-50 text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white",
-    amber: "bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white",
-    emerald: "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white",
-    purple: "bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white",
-  };
-
   return (
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs group hover:shadow-lg hover:border-slate-300 transition-all cursor-pointer flex flex-col justify-between"
+      className="stat-card group cursor-pointer flex flex-col justify-between"
     >
       <div className="flex items-center justify-between mb-4">
-        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105", colors[color])}>
+        <div className={cn("icon-chip", color)}>
           {React.cloneElement(icon, { size: 22, strokeWidth: 2 })}
         </div>
         <ArrowUpRight size={18} className="text-slate-300 group-hover:text-slate-600 transition-colors" />
       </div>
       <div>
-        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">{label}</p>
-        <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{value}</h4>
+        <p className="label">{label}</p>
+        <h4 className="value">{value}</h4>
         <div className="mt-2.5 flex items-center justify-between">
           <span className="text-[11px] font-semibold text-slate-500 truncate">{detail}</span>
           {badge && (
-            <span className={cn(
-              "text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ml-1.5",
-              badgeType === "urgent" ? "bg-rose-100 text-rose-700 animate-pulse" :
-              badgeType === "ok" ? "bg-emerald-100 text-emerald-700" :
-              "bg-slate-100 text-slate-600"
-            )}>
+            <span
+              className={cn(
+                "badge shrink-0 ml-1.5",
+                badgeType === "urgent"
+                  ? "badge-danger animate-pulse"
+                  : badgeType === "ok"
+                  ? "badge-success"
+                  : "badge-info"
+              )}
+            >
               {badge}
             </span>
           )}

@@ -1,7 +1,16 @@
 import { Router } from "express";
-import { AssignmentModel } from "../models/Assignment";
+import { Assignment, AssignmentModel } from "../models/Assignment";
 
 const router = Router();
+
+router.get("/", async (req, res) => {
+  try {
+    const assignments = await Assignment.findAll({ order: [["createdAt", "DESC"]] });
+    res.json(assignments);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch assignments" });
+  }
+});
 
 router.get("/course/:courseId", async (req, res) => {
   try {

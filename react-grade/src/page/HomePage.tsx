@@ -424,20 +424,18 @@ const HomePage = () => {
                   key={tab.id}
                   href={tab.href}
                   onClick={(e) => handleNavClick(e, tab.id, tab.href)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-bold min-h-[42px] cursor-pointer whitespace-nowrap transition-all duration-150 ${
-                    isActive
-                      ? "bg-[#2563EB] text-[#FFFFFF] shadow-xs hover:bg-[#1D4ED8]"
-                      : "bg-transparent text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-bold min-h-[42px] cursor-pointer whitespace-nowrap transition-all duration-150 ${isActive
+                    ? "bg-[#2563EB] text-[#FFFFFF] shadow-xs hover:bg-[#1D4ED8]"
+                    : "bg-transparent text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                    }`}
                 >
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
-                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1.5 ${
-                        isActive
-                          ? "bg-white/25 text-white"
-                          : "bg-[#DBEAFE] text-[#2563EB]"
-                      }`}
+                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1.5 ${isActive
+                        ? "bg-white/25 text-white"
+                        : "bg-[#DBEAFE] text-[#2563EB]"
+                        }`}
                     >
                       {tab.badge}
                     </span>
@@ -454,20 +452,18 @@ const HomePage = () => {
               <button
                 type="button"
                 onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className={`min-h-[44px] px-3 py-2 rounded-xl text-[12px] font-bold text-[#0F172A] bg-[#F8FAFC] border transition-all duration-150 flex items-center gap-2 cursor-pointer ${
-                  langMenuOpen
-                    ? "border-[#2563EB] shadow-[0_0_0_2px_rgba(37,99,235,0.15)] bg-[#F1F5F9]"
-                    : "border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                }`}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-[12px] font-bold text-[#0F172A] bg-[#F8FAFC] border transition-all duration-150 flex items-center gap-2 cursor-pointer ${langMenuOpen
+                  ? "border-[#2563EB] shadow-[0_0_0_2px_rgba(37,99,235,0.15)] bg-[#F1F5F9]"
+                  : "border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                  }`}
               >
                 <Globe size={16} className="text-[#2563EB] shrink-0" />
                 <span className="hidden sm:inline">{currentLang.label}</span>
                 <span className="sm:hidden">{currentLang.code}</span>
                 <ChevronDown
                   size={14}
-                  className={`text-[#64748B] shrink-0 transition-transform duration-200 ${
-                    langMenuOpen ? "rotate-180 text-[#2563EB]" : ""
-                  }`}
+                  className={`text-[#64748B] shrink-0 transition-transform duration-200 ${langMenuOpen ? "rotate-180 text-[#2563EB]" : ""
+                    }`}
                 />
               </button>
 
@@ -483,17 +479,15 @@ const HomePage = () => {
                           setCurrentLang(lang);
                           setLangMenuOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12px] font-bold transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#2563EB] text-white"
-                            : "text-[#0F172A] hover:bg-slate-100"
-                        }`}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12px] font-bold transition-colors cursor-pointer ${isSelected
+                          ? "bg-[#2563EB] text-white"
+                          : "text-[#0F172A] hover:bg-slate-100"
+                          }`}
                       >
                         <span>{lang.label}</span>
                         <span
-                          className={`text-[10px] font-semibold uppercase ${
-                            isSelected ? "text-white/80" : "text-[#64748B]"
-                          }`}
+                          className={`text-[10px] font-semibold uppercase ${isSelected ? "text-white/80" : "text-[#64748B]"
+                            }`}
                         >
                           {lang.code}
                         </span>
@@ -548,21 +542,19 @@ const HomePage = () => {
                       handleNavClick(e, tab.id, tab.href);
                       closeMobileMenu();
                     }}
-                    className={`py-2.5 px-3.5 rounded-xl text-[14px] font-bold flex items-center justify-between transition-colors ${
-                      isActive
-                        ? "bg-[#2563EB] text-white"
-                        : "text-[#334155] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
-                    }`}
+                    className={`py-2.5 px-3.5 rounded-xl text-[14px] font-bold flex items-center justify-between transition-colors ${isActive
+                      ? "bg-[#2563EB] text-white"
+                      : "text-[#334155] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
+                      }`}
                   >
                     <div className="flex items-center gap-2">
                       <span>{tab.label}</span>
                       {tab.badge && (
                         <span
-                          className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
-                            isActive
-                              ? "bg-white/25 text-white"
-                              : "bg-[#DBEAFE] text-[#2563EB]"
-                          }`}
+                          className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${isActive
+                            ? "bg-white/25 text-white"
+                            : "bg-[#DBEAFE] text-[#2563EB]"
+                            }`}
                         >
                           {tab.badge}
                         </span>
@@ -798,8 +790,8 @@ const HomePage = () => {
               <button
                 onClick={() => setActiveTab("points")}
                 className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === "points"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                   }`}
               >
                 <BarChart3 size={18} />
@@ -808,8 +800,8 @@ const HomePage = () => {
               <button
                 onClick={() => setActiveTab("attendance")}
                 className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === "attendance"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                   }`}
               >
                 <CheckCircle size={18} />
@@ -818,8 +810,8 @@ const HomePage = () => {
               <button
                 onClick={() => setActiveTab("schedule")}
                 className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === "schedule"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                   }`}
               >
                 <Calendar size={18} />
@@ -1286,18 +1278,20 @@ const HomePage = () => {
                 {user ? (
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-blue-900 hover:bg-blue-50 px-8 py-4 text-base font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
+                    style={{ color: '#1e3a8a' }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-blue-900 !text-blue-900 hover:bg-blue-50 px-8 py-4 text-base font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
                   >
-                    <LayoutDashboard size={20} />
-                    <span>Go to Dashboard</span>
+                    <LayoutDashboard size={20} className="text-blue-900 shrink-0" />
+                    <span className="text-blue-900 font-bold">Go to Dashboard</span>
                   </Link>
                 ) : (
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-blue-900 hover:bg-blue-50 px-8 py-4 text-base font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
+                    style={{ color: '#1d4ed8' }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-blue-700 !text-blue-700 hover:bg-blue-50 hover:text-blue-800 px-8 py-4 text-base font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
                   >
-                    <span>Login to Portal</span>
-                    <ArrowRight size={18} />
+                    <span className="text-blue-700 !text-blue-700 font-bold">Login to Portal</span>
+                    <ArrowRight size={18} className="text-blue-700 !text-blue-700 shrink-0" />
                   </Link>
                 )}
               </div>

@@ -60,6 +60,7 @@ import CreateExam from "./page/CreateExam";
 import EnhancedAnalyticsDashboard from "./page/EnhancedAnalyticsDashboard";
 import FeeManagement from "./page/FeeManagement";
 import ForgotPasswordPage from "./page/ForgotPasswordPage";
+import ResetPasswordPage from "./page/ResetPasswordPage";
 import GradeDetails from "./page/GradeDetails";
 import IdentityCard from "./page/IdentityCard";
 import Library from "./page/Library";
@@ -103,6 +104,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><ErrorBoundary><Layout /></ErrorBoundary></ProtectedRoute>}>
             <Route index element={<Dashboard />} />
             <Route path="grades" element={<Grades />} />

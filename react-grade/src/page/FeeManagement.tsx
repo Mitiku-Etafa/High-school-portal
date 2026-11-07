@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CreditCard,
@@ -100,6 +100,29 @@ export default function FeeManagement() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedReceipt, setSelectedReceipt] = useState<FeeTransaction | null>(null);
 
+  // Fetch Live Database Fee Transactions
+  useEffect(() => {
+    fetch("/api/fees")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped: FeeTransaction[] = data.map((item: any, idx: number) => ({
+            id: item.transactionId || `2026-FEE-00${idx + 1}`,
+            name: `${item.type ? item.type.charAt(0).toUpperCase() + item.type.slice(1) : "Tuition"} Fee Payment`,
+            category: (item.type === "tuition" ? "Tuition" : item.type === "hostel" ? "Facility" : "Registration") as FeeTransaction["category"],
+            amount: Number(item.amount) || 0,
+            paidDate: item.paidAt || "Oct 15, 2026 • 10:00 AM",
+            paymentMethod: "Telebirr",
+            referenceNumber: item.transactionId || `TB-PAY-${item.id}`,
+            status: item.status === "paid" ? "Completed" : item.status === "pending" ? "Pending" : "Overdue",
+            term: "Semester I"
+          }));
+          setTransactions(mapped);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch fees from DB:", err));
+  }, []);
+
   // Payment Modal State
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState<number>(4000);
@@ -144,6 +167,21 @@ export default function FeeManagement() {
     // Find first pending item to clear or create payment record
     const pendingItem = transactions.find((t) => t.status === "Pending");
     const txnRef = `${paymentMethod.slice(0, 3).toUpperCase()}-TXN-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    // Persist Payment to MySQL Database
+    fetch("/api/fees", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentId: user?.id || "student-1",
+        type: "tuition",
+        amount: Number(paymentAmount),
+        dueDate: new Date().toISOString().split("T")[0],
+        status: "paid",
+        paidAt: new Date().toISOString(),
+        transactionId: txnRef
+      })
+    }).catch((err) => console.warn("Failed to persist fee to DB:", err));
 
     if (pendingItem) {
       setTransactions((prev) =>

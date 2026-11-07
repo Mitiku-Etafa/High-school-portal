@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   BookOpen,
   Users,
@@ -246,13 +246,58 @@ export default function TeacherDashboard() {
   const [interventionNote, setInterventionNote] = useState("");
   const [interveneSuccess, setInterveneSuccess] = useState(false);
 
+  // Live Database Stats
+  const [liveTeacherStats, setLiveTeacherStats] = useState<{
+    studentsTaught?: number;
+    activeClasses?: number;
+    syllabusCompletion?: number;
+    pendingGrades?: number;
+  }>({});
+
+  useEffect(() => {
+    const teacherId = user?.id || "teacher-1";
+    fetch(`/api/analytics/teacher-stats/${teacherId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && !data.error) {
+          setLiveTeacherStats(data);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch teacher stats from DB:", err));
+
+    fetch(`/api/schedule/teacher/${teacherId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setSchedule(
+            data.map((item: any, idx: number) => ({
+              period: idx + 1,
+              time: `${item.startTime} – ${item.endTime}`,
+              courseCode: item.courseId || "COURSE",
+              subjectName: item.courseId?.includes("PHY") ? "General Physics" : "Mathematics",
+              section: "Grade 10A",
+              room: item.room || "Room 101",
+              status: (idx === 0 ? "Current" : "Upcoming") as "Completed" | "Upcoming" | "Current",
+              studentsCount: 38,
+              topic: "Curriculum Lecture & Problem Set"
+            }))
+          );
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch teacher schedule from DB:", err));
+  }, [user]);
+
   // Stats calculation
-  const totalStudents = useMemo(() => courses.reduce((sum, c) => sum + c.students, 0), [courses]);
-  const overallCoverage = useMemo(() => {
+  const calculatedTotalStudents = useMemo(() => courses.reduce((sum, c) => sum + c.students, 0), [courses]);
+  const totalStudents = liveTeacherStats.studentsTaught ?? calculatedTotalStudents;
+
+  const calculatedCoverage = useMemo(() => {
     const totalPlanned = courses.reduce((sum, c) => sum + c.plannedLessons, 0);
     const totalDone = courses.reduce((sum, c) => sum + c.completedLessons, 0);
     return Math.round((totalDone / (totalPlanned || 1)) * 100);
   }, [courses]);
+  const overallCoverage = liveTeacherStats.syllabusCompletion ?? calculatedCoverage;
+
   const classAverage = useMemo(() => {
     const avg = courses.reduce((sum, c) => sum + c.averageScore, 0) / (courses.length || 1);
     return Math.round(avg);
@@ -338,47 +383,44 @@ export default function TeacherDashboard() {
       className="space-y-8 p-1 sm:p-2 font-sans"
     >
       {/* Teacher Hero Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-[36px] p-6 sm:p-10 text-white relative overflow-hidden shadow-xl shadow-slate-900/10 border border-slate-800">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-bold text-indigo-200">
-              <Sparkles size={13} className="text-amber-400" />
-              <span>Term 1 • Academic Year 2026/27 • Week 7</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              Welcome back, <span className="text-indigo-400">{teacherName}</span>
-            </h1>
-            <p className="text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-white">{department}</span>
-              <span className="opacity-40">•</span>
-              <span>{teacherEmail}</span>
-            </p>
+      <div className="hero-banner flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="space-y-2 relative z-10">
+          <div className="alert-pill inline-flex items-center gap-2 w-fit">
+            <Sparkles size={13} className="text-amber-400" />
+            <span>Term 1 • Academic Year 2026/27 • Week 7</span>
           </div>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-2">
+            Welcome back, <span className="text-indigo-400">{teacherName}</span>
+          </h1>
+          <p className="text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-2 flex-wrap">
+            <span className="font-bold text-white">{department}</span>
+            <span className="opacity-40">•</span>
+            <span>{teacherEmail}</span>
+          </p>
+        </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => navigate("/dashboard/attendance-management")}
-              className="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
-            >
-              <CheckSquare size={16} />
-              <span>Take Attendance</span>
-            </button>
-            <button
-              onClick={() => navigate("/dashboard/teacher/grades")}
-              className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider backdrop-blur-md border border-white/10 transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
-            >
-              <Award size={16} />
-              <span>Enter Marks</span>
-            </button>
-            <button
-              onClick={() => navigate("/dashboard/teacher/announcements")}
-              className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider backdrop-blur-md border border-white/10 transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
-            >
-              <Megaphone size={16} />
-              <span>Post Notice</span>
-            </button>
-          </div>
+        <div className="flex items-center gap-3 flex-wrap relative z-10">
+          <button
+            onClick={() => navigate("/dashboard/attendance-management")}
+            className="btn btn-primary"
+          >
+            <CheckSquare size={16} />
+            <span>Take Attendance</span>
+          </button>
+          <button
+            onClick={() => navigate("/dashboard/teacher/grades")}
+            className="btn btn-secondary !bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+          >
+            <Award size={16} />
+            <span>Enter Marks</span>
+          </button>
+          <button
+            onClick={() => navigate("/dashboard/teacher/announcements")}
+            className="btn btn-secondary !bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+          >
+            <Megaphone size={16} />
+            <span>Post Notice</span>
+          </button>
         </div>
       </div>
 
@@ -434,7 +476,7 @@ export default function TeacherDashboard() {
         {/* Today's Teaching Schedule (Left 7 Cols) */}
         <motion.div
           variants={itemVariants}
-          className="col-span-12 lg:col-span-7 bg-white rounded-[32px] border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col justify-between"
+          className="col-span-12 lg:col-span-7 card p-6 sm:p-8 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 flex-wrap">
@@ -538,7 +580,7 @@ export default function TeacherDashboard() {
         {/* Syllabus Coverage & Lessons Tracker (Right 5 Cols) */}
         <motion.div
           variants={itemVariants}
-          className="col-span-12 lg:col-span-5 bg-white rounded-[32px] border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col justify-between"
+          className="col-span-12 lg:col-span-5 card p-6 sm:p-8 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
@@ -642,7 +684,7 @@ export default function TeacherDashboard() {
       <motion.div
         variants={itemVariants}
         id="remedial-section"
-        className="bg-white rounded-[32px] border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6"
+        className="card p-6 sm:p-8 space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
@@ -959,30 +1001,26 @@ export default function TeacherDashboard() {
 }
 
 function TeacherStatCard({ label, value, sub, icon, color = "indigo", onClick }: any) {
-  const colors: Record<string, { bg: string; text: string; border: string }> = {
-    indigo: { bg: "bg-indigo-50/70", text: "text-indigo-600", border: "border-indigo-100" },
-    blue: { bg: "bg-blue-50/70", text: "text-blue-600", border: "border-blue-100" },
-    emerald: { bg: "bg-emerald-50/70", text: "text-emerald-600", border: "border-emerald-100" },
-    violet: { bg: "bg-violet-50/70", text: "text-violet-600", border: "border-violet-100" },
-    rose: { bg: "bg-rose-50/70", text: "text-rose-600", border: "border-rose-100" }
-  };
-
-  const theme = colors[color] || colors.indigo;
+  const iconColor =
+    color === "blue" ? "indigo" :
+    color === "emerald" ? "green" :
+    color === "violet" ? "purple" :
+    color === "rose" ? "amber" : "indigo";
 
   return (
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="p-5 sm:p-6 rounded-[28px] bg-white border border-slate-200/80 shadow-sm relative group hover:shadow-lg hover:border-slate-300 transition-all cursor-pointer"
+      className="stat-card group cursor-pointer flex flex-col justify-between"
     >
-      <div className={cn("inline-flex p-3 rounded-2xl mb-4 border transition-transform group-hover:scale-105", theme.bg, theme.text, theme.border)}>
+      <div className={cn("icon-chip mb-3", iconColor)}>
         {icon}
       </div>
-      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">{label}</p>
-      <div className="flex items-baseline gap-2">
-        <h4 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">{value}</h4>
+      <div>
+        <p className="label">{label}</p>
+        <h4 className="value text-2xl sm:text-3xl">{value}</h4>
+        <p className="text-[11px] font-semibold text-slate-500 mt-1 truncate">{sub}</p>
       </div>
-      <p className="text-[11px] font-bold text-slate-500 mt-1 truncate">{sub}</p>
     </motion.div>
   );
 }
