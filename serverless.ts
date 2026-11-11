@@ -1,4 +1,4 @@
-import app, { ensureDbInitialized } from "../app";
+import app, { ensureDbInitialized } from "./app";
 
 export default async function handler(req: any, res: any) {
   // Support both /api/... and stripped /... path from Vercel rewrites
