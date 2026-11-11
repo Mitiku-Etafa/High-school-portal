@@ -20,7 +20,16 @@ export default function Login() {
       await login(email.trim(), password);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err.response?.data?.error || "Invalid credentials. Please verify your email or Student ID.");
+      const rawError =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        "Invalid credentials. Please verify your email or Student ID.";
+      const errorText =
+        typeof rawError === "string"
+          ? rawError
+          : rawError?.message || JSON.stringify(rawError);
+      setError(errorText);
     } finally {
       setLoading(false);
     }
@@ -99,7 +108,7 @@ export default function Login() {
 
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-xs font-medium">
-              {error}
+              {typeof error === "string" ? error : (error as any)?.message || JSON.stringify(error)}
             </div>
           )}
 

@@ -32,38 +32,50 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests
+  // Only handle GET requests and never intercept backend API requests
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
 
-  // Skip chrome-extension, sockjs, vite hot-reload websockets
-  if (url.protocol.startsWith('chrome-extension') || url.pathname.includes('/@vite/') || url.pathname.includes('/@fs/')) {
+  // Skip API requests, extensions, sockjs, vite hot-reload
+  if (
+    url.pathname.startsWith('/api') ||
+    url.protocol.startsWith('chrome-extension') ||
+    url.pathname.includes('/@vite/') ||
+    url.pathname.includes('/@fs/')
+  ) {
     return;
   }
 
-  // Navigation requests: Network first, cache fallback (for offline SPA navigation)
+  // Navigation requests: Network first, cache fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match('/index.html') || caches.match('/');
+      fetch(event.request).catch(async () => {
+        const cached = (await caches.match('/index.html')) || (await caches.match('/'));
+        if (cached) return cached;
+        return new Response('Network offline. Please reload when reconnected.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain' },
+        });
       })
     );
     return;
   }
 
-  // Static assets (CSS, JS, Fonts, Images): Stale-While-Revalidate
+  // Static assets: Stale-While-Revalidate
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => cachedResponse);
+      const fetchPromise = fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })

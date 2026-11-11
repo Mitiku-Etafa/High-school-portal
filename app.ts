@@ -44,6 +44,88 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Serverless DB initialization cache
+let dbInitPromise: Promise<void> | null = null;
+
+export async function ensureDbInitialized() {
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
+      try {
+        await sequelize.authenticate();
+        console.log("Connected to MySQL successfully.");
+
+        // Automatically sync tables on cloud DB if not present
+        await sequelize.sync();
+        console.log("Database models synchronized.");
+
+        // Seed default accounts if database is empty
+        const { Admin, Teacher, Student, Parent } = await import("./backend/models");
+        const adminCount = await Admin.count();
+        if (adminCount === 0) {
+          const bcrypt = await import("bcryptjs");
+          const hashedPassword = await bcrypt.hash("password123", 10);
+
+          await Admin.create({
+            id: "admin-1",
+            email: "admin@school.edu",
+            password: hashedPassword,
+            displayName: "School Admin",
+          });
+
+          await Teacher.create({
+            userId: "teacher-1",
+            email: "teacher@school.edu",
+            password: hashedPassword,
+            displayName: "Mr. John Smith",
+            isApproved: true,
+          });
+
+          await Student.create({
+            userId: "student-1",
+            studentId: "STU-2024-001",
+            email: "student@school.edu",
+            password: hashedPassword,
+            displayName: "Abebe Bikila",
+            gradeLevel: "11",
+            year: "Grade 11",
+          });
+
+          await Parent.create({
+            userId: "parent-1",
+            email: "parent@school.edu",
+            password: hashedPassword,
+            displayName: "Kebede Bikila",
+            linkedStudentIds: ["STU-2024-001"],
+          });
+
+          console.log("Default admin, teacher, student, and parent accounts seeded.");
+        }
+      } catch (err: any) {
+        console.error("Database connection/sync error:", err?.message || err);
+        dbInitPromise = null;
+        throw err;
+      }
+    })();
+  }
+  return dbInitPromise;
+}
+
+// Ensure database is ready before processing API routes
+app.use(async (req, res, next) => {
+  if (req.path.startsWith("/api")) {
+    try {
+      await ensureDbInitialized();
+    } catch (dbErr: any) {
+      console.error("Database unavailable on route:", req.path, dbErr);
+      return res.status(500).json({
+        error: "Database connection failed. Please ensure MySQL credentials are correct.",
+        details: dbErr?.message || "Unknown database error",
+      });
+    }
+  }
+  next();
+});
+
 // Swagger Documentation
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
@@ -79,4 +161,3 @@ app.use("/api/alerts", alertsRouter);
 app.use("/api/resources", resourcesRouter);
 
 export default app;
-

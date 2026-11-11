@@ -207,7 +207,7 @@ const HomePage = () => {
       name: "Ato Getachew Haile",
       title: "Physics Teacher",
       school: "Hawassa Secondary School",
-      avatar: "https://images.unsplash.com/photo-1580894732413-801199341490?q=80&w=250&auto=format&fit=crop",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=250&auto=format&fit=crop",
       rating: 5,
     },
   ];
