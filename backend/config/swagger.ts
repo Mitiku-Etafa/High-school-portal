@@ -1,21 +1,24 @@
-import swaggerJsdoc from "swagger-jsdoc";
+let swaggerSpec: any;
 
-const options = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "High School Management API",
-      version: "1.0.0",
-      description: "API documentation for the core infrastructure",
-    },
-    servers: [
-      {
-        url: "http://localhost:3000",
-        description: "Development server",
-      },
-    ],
+const fallbackSpec = {
+  openapi: "3.0.0",
+  info: {
+    title: "High School Management API",
+    version: "1.0.0",
+    description: "API documentation for the core infrastructure",
   },
-  apis: ["./server.ts", "./backend/routes/*.ts"],
+  paths: {},
 };
 
-export const swaggerSpec = swaggerJsdoc(options);
+try {
+  const swaggerJsdoc = require("swagger-jsdoc");
+  const options = {
+    definition: fallbackSpec.info,
+    apis: ["./server.ts", "./backend/routes/*.ts"],
+  };
+  swaggerSpec = swaggerJsdoc(options);
+} catch (e) {
+  swaggerSpec = fallbackSpec;
+}
+
+export { swaggerSpec };

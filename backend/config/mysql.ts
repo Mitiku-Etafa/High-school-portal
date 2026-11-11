@@ -1,18 +1,15 @@
-import { createRequire } from "node:module";
 import dotenv from "dotenv";
 import mysql2 from "mysql2";
+import { Sequelize } from "sequelize";
 
 dotenv.config();
-
-const require = createRequire(import.meta.url);
-const { Sequelize } = require("sequelize");
 
 const databaseUrl = process.env.DATABASE_URL;
 
 let sequelize: any;
 
 const commonOptions = {
-  dialect: "mysql",
+  dialect: "mysql" as const,
   dialectModule: mysql2,
   logging: false,
   pool: {
@@ -36,7 +33,7 @@ if (databaseUrl) {
     {
       ...commonOptions,
       host: process.env.DB_HOST || "localhost",
-      port: parseInt(process.env.DB_PORT || "3306"),
+      port: parseInt(process.env.DB_PORT || "3306", 10),
     }
   );
 }

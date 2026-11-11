@@ -3,9 +3,7 @@ import { Admin, Teacher, Student, Parent } from "../models";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeChangePasswordEmail } from "../services/mailer";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const { Op } = require("sequelize");
+import { Op } from "sequelize";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
