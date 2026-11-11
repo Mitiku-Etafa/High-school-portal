@@ -1,5 +1,6 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
+import { AnnouncementModel } from "../models/Announcement";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -119,7 +120,6 @@ const safeDBOperation = async <T,>(
   fallbackOperation: () => T
 ): Promise<T> => {
   try {
-    const { AnnouncementModel } = await import("../models/Announcement");
     return await dbOperation(AnnouncementModel);
   } catch (dbError: any) {
     console.warn("Database unavailable for announcements, using in-memory storage:", dbError?.message || dbError);
