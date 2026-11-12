@@ -438,18 +438,23 @@ export default function Layout() {
       >
         <div className="flex items-center justify-between mb-8 px-2 flex-shrink-0">
           <div
-            className="flex flex-col cursor-pointer group"
+            className="flex items-center gap-2.5 cursor-pointer group"
             onClick={() => {
               navigate("/");
               setSidebarOpen(false);
             }}
           >
-            <span className="font-black tracking-tight text-2xl text-[#0088cc] group-hover:text-[#0074b7] transition-colors leading-none">
-              OMMS
-            </span>
-            <span className="text-[11px] font-semibold text-slate-500 mt-1 uppercase tracking-wider">
-              {role === "admin" ? "Super Admin" : roleLabel}
-            </span>
+            <div className="w-9 h-9 rounded-xl bg-[#0088cc] flex items-center justify-center text-white shadow-md shadow-sky-600/20 shrink-0">
+              <GraduationCap size={20} />
+            </div>
+            <div>
+              <span className="font-black tracking-tight text-xl text-slate-900 group-hover:text-[#0088cc] transition-colors leading-none block">
+                EDUPORTAL
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 mt-0.5 uppercase tracking-wider block">
+                {role === "admin" ? "High School Admin" : roleLabel}
+              </span>
+            </div>
           </div>
 
           <button
@@ -558,14 +563,14 @@ export default function Layout() {
         <div className="pt-4 mt-auto border-t border-slate-100 flex-shrink-0 space-y-3">
           <div className="flex items-center gap-2.5 px-1">
             <div className="w-8 h-8 rounded-full bg-sky-100 text-[#0088cc] font-black text-xs flex items-center justify-center shrink-0">
-              {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || (role === "admin" ? "S" : "U")}
+              {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || (role === "admin" ? "A" : "U")}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold leading-tight truncate text-slate-900">
-                {profile?.displayName || (role === "admin" ? "Super Admin" : "User")}
+                {profile?.displayName || (role === "admin" ? "School Administrator" : "User")}
               </p>
               <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
-                {role === "admin" ? "Super Admin" : roleLabel}
+                {role === "admin" ? "High School Admin" : roleLabel}
               </p>
             </div>
           </div>
@@ -601,7 +606,7 @@ export default function Layout() {
             >
               <Search size={15} className="text-slate-400 shrink-0" />
               <span className="truncate text-slate-400 font-normal">
-                Search data, organizations, members...
+                Search students, courses, grades, sections...
               </span>
             </div>
           </div>
@@ -751,13 +756,13 @@ export default function Layout() {
                 onClick={() => setAccountOpen(!accountOpen)}
                 className="flex items-center gap-2.5 py-1 px-1.5 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
               >
-                <div className="px-2.5 py-1 rounded-lg bg-[#e0e7ff] text-[#4f46e5] font-black text-xs flex items-center justify-center">
+                <div className="px-2.5 py-1 rounded-lg bg-[#e0e7ff] text-[#0088cc] font-black text-xs flex items-center justify-center">
                   {profile?.displayName
                     ? profile.displayName.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()
-                    : (role === "admin" ? "SA" : "US")}
+                    : (role === "admin" ? "AD" : "US")}
                 </div>
                 <span className="hidden sm:inline text-xs font-bold text-slate-800">
-                  {profile?.displayName || (role === "admin" ? "Super Admin" : "User")}
+                  {profile?.displayName || (role === "admin" ? "School Administrator" : "User")}
                 </span>
                 <ChevronDown
                   size={14}

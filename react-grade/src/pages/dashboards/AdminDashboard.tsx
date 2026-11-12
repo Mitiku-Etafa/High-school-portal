@@ -66,20 +66,18 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.19, 1, 0.22, 1] } }
 } as any;
 
-// 12-Month Overview Trend Data matching reference UI
-const REVENUE_12_MONTHS = [
-  { month: "Jan", revenue: 420000, registrations: 120 },
-  { month: "Feb", revenue: 480000, registrations: 140 },
-  { month: "Mar", revenue: 510000, registrations: 95 },
-  { month: "Apr", revenue: 390000, registrations: 80 },
-  { month: "May", revenue: 580000, registrations: 110 },
-  { month: "Jun", revenue: 640000, registrations: 165 },
-  { month: "Jul", revenue: 430000, registrations: 70 },
-  { month: "Aug", revenue: 780000, registrations: 240 },
-  { month: "Sep", revenue: 890000, registrations: 310 },
-  { month: "Oct", revenue: 520000, registrations: 145 },
-  { month: "Nov", revenue: 490000, registrations: 125 },
-  { month: "Dec", revenue: 610000, registrations: 180 },
+// Student Attendance & Term Trends for High School Portal
+const SCHOOL_ATTENDANCE_TREND = [
+  { month: "Sep", attendance: 98, newStudents: 32 },
+  { month: "Oct", attendance: 97, newStudents: 14 },
+  { month: "Nov", attendance: 96, newStudents: 8 },
+  { month: "Dec", attendance: 95, newStudents: 5 },
+  { month: "Jan", attendance: 98, newStudents: 12 },
+  { month: "Feb", attendance: 97, newStudents: 9 },
+  { month: "Mar", attendance: 96, newStudents: 4 },
+  { month: "Apr", attendance: 95, newStudents: 6 },
+  { month: "May", attendance: 98, newStudents: 11 },
+  { month: "Jun", attendance: 99, newStudents: 16 },
 ];
 
 // 1. Grade 12 vs Other Grades Performance Trajectory Data (Addressing "Why are Grade 12 results declining?")
@@ -426,7 +424,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 1. Welcome Back Hero Banner matching reference UI */}
+      {/* 1. Welcome Back Hero Banner */}
       <motion.div
         variants={itemVariants}
         className="rounded-3xl bg-[#0088cc] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden"
@@ -436,114 +434,129 @@ export default function AdminDashboard() {
             Welcome back!
           </h1>
           <p className="text-blue-100 text-sm sm:text-base font-normal mt-2">
-            Here's your platform overview for today.
+            Here's your school platform overview for today.
           </p>
         </div>
       </motion.div>
 
-      {/* 2. Primary KPI Stats (4 Cards matching reference UI) */}
+      {/* 2. Primary KPI Stats (High School Metrics in the Modern Style) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <AdminStat
-          icon={<School />}
-          label="Total Organizations"
+          icon={<Users />}
+          label="Total Student Body"
           value={stats.totalStudents.toLocaleString()}
           detail="32 Sections • Grades 9–12"
-          badge="0% from last month"
+          badge="+4.2% YoY"
           color="indigo"
           onClick={() => navigate("/dashboard/users")}
         />
         <AdminStat
-          icon={<Users />}
-          label="Total Members"
+          icon={<UserCheck />}
+          label="Faculty & Allocation"
           value={stats.totalTeachers.toString()}
           detail="100% Core Subjects Covered"
-          badge="0% from last month"
+          badge="Avg 22 Periods/Wk"
           color="emerald"
           onClick={() => navigate("/dashboard/admin/teacher-assignment")}
         />
         <AdminStat
-          icon={<DollarSign />}
-          label="Monthly Revenue"
-          value="0 ETB"
-          detail={`${stats.feeCollectionRate}% via Telebirr / CBE`}
-          badge="0% from last month"
+          icon={<GraduationCap />}
+          label="Grade 12 Pass Readiness"
+          value="76.4%"
+          detail="Target: 85.0% Pass Benchmark"
+          badge="-3.2% vs Midterm"
           color="purple"
-          onClick={() => navigate("/dashboard/fees")}
+          onClick={() => setDecisionTab("subjects")}
         />
         <AdminStat
-          icon={<Activity />}
-          label="Monthly Registrations"
-          value="76.4%"
-          detail="Target: 85.0% Pass Rate"
-          badge="0% from last month"
+          icon={<DollarSign />}
+          label="Tuition & Resource Fund"
+          value={`ETB ${(stats.feeTotalETB / 1000000).toFixed(2)}M`}
+          detail={`${stats.feeCollectionRate}% via Telebirr / CBE`}
+          badge="Ledger Verified"
           color="amber"
-          onClick={() => setDecisionTab("subjects")}
+          onClick={() => navigate("/dashboard/fees")}
         />
       </div>
 
-      {/* 3. 12-Month Overview Charts Section matching reference UI */}
+      {/* 3. Academic & Attendance Trends Section (Modern Style) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Revenue Trend Card */}
+        {/* Academic Performance Trajectory Card */}
         <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <span className="text-[#0088cc] font-bold text-base">📈</span>
-              <h3 className="text-base font-bold text-slate-900">
-                Revenue Trend (Last 12 Months)
-              </h3>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 leading-tight">
+                  Academic Performance Trajectory
+                </h3>
+                <p className="text-[11px] text-slate-400 font-medium">
+                  Grade 12 National candidate readiness vs Grades 9–11
+                </p>
+              </div>
             </div>
-            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
-              ↗ 0% from last month
+            <span className="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">
+              Grade 12 Focus
             </span>
           </div>
 
-          <div className="h-[230px] w-full">
+          <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={REVENUE_12_MONTHS}>
+              <AreaChart data={GRADE_TREND_DATA}>
                 <defs>
-                  <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0088cc" stopOpacity={0.25}/>
+                  <linearGradient id="g12Grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="g10Grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0088cc" stopOpacity={0.2}/>
                     <stop offset="95%" stopColor="#0088cc" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} dy={8} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} tickFormatter={(v) => `${(v/1000)}k`} />
+                <XAxis dataKey="term" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 10, fontWeight: 600 }} dy={8} />
+                <YAxis domain={[50, 100]} axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} />
                 <Tooltip
-                  formatter={(val: any) => [`ETB ${Number(val).toLocaleString()}`, "Revenue"]}
+                  formatter={(val: any, name: any) => [`${val}%`, name === "grade12" ? "Grade 12" : "Grade 10"]}
                   contentStyle={{ borderRadius: "14px", border: "1px solid #E2E8F0", boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#0088cc" strokeWidth={2.5} fill="url(#revGrad)" />
+                <Area type="monotone" dataKey="grade12" name="grade12" stroke="#f43f5e" strokeWidth={2.5} fill="url(#g12Grad)" />
+                <Area type="monotone" dataKey="grade10" name="grade10" stroke="#0088cc" strokeWidth={2} fill="url(#g10Grad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </motion.div>
 
-        {/* Registrations Trend Card */}
+        {/* Student Attendance & Active Enrollment Trends Card */}
         <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <span className="text-emerald-500 font-bold text-base">👥</span>
-              <h3 className="text-base font-bold text-slate-900">
-                Registrations (Last 12 Months)
-              </h3>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 leading-tight">
+                  Student Attendance Trends
+                </h3>
+                <p className="text-[11px] text-slate-400 font-medium">
+                  Average monthly student presence across all sections
+                </p>
+              </div>
             </div>
             <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
-              ↗ 0% from last month
+              98% Present Avg
             </span>
           </div>
 
-          <div className="h-[230px] w-full">
+          <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={REVENUE_12_MONTHS}>
+              <BarChart data={SCHOOL_ATTENDANCE_TREND}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} dy={8} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} />
+                <YAxis domain={[80, 100]} axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} />
                 <Tooltip
-                  formatter={(val: any) => [`${val} registrations`, "Monthly Registrations"]}
+                  formatter={(val: any) => [`${val}%`, "Attendance Rate"]}
                   contentStyle={{ borderRadius: "14px", border: "1px solid #E2E8F0", boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}
                 />
-                <Bar dataKey="registrations" fill="#10B981" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="attendance" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
