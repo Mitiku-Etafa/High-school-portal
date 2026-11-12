@@ -22,31 +22,36 @@ const ATTENDANCE_DATA = [
 
 export default function Attendance() {
   return (
-    <div className="space-y-8 h-full flex flex-col">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200 pb-8">
-         <div>
-          <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
-            Attendance
+    <div className="space-y-6 h-full flex flex-col">
+      {/* Page Header */}
+      <div className="page-header">
+        <div>
+          <div className="portal-breadcrumb flex items-center gap-1.5 mb-1">
+            <span>Student Life</span>
+            <span>•</span>
+            <span className="current">Attendance Record</span>
+          </div>
+          <h1 className="page-title">
+            Attendance Tracking
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-1">My Attendance</p>
+          <p className="page-subtitle">Track presence rate, period logs, and unexcused absence clearances</p>
         </div>
-        <div className="flex gap-4">
-          <div className="bg-indigo-600 text-white px-6 py-3 rounded-2xl flex flex-col items-end shadow-lg shadow-indigo-100">
-            <span className="text-[10px] uppercase font-bold opacity-70">Overall Rate</span>
-            <span className="text-2xl font-black leading-none">94.2%</span>
+        <div className="flex items-center gap-3">
+          <div className="bg-white border border-slate-100 shadow-sm px-4 py-2 rounded-xl flex items-center gap-3">
+            <span className="text-[11px] font-bold uppercase text-slate-400">Term Rate</span>
+            <span className="text-xl font-black text-[#0088cc]">94.2%</span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
         {/* Chart View */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 p-8 rounded-2xl shadow-sm flex flex-col h-full">
-          <div className="flex justify-between items-center mb-12">
-            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Attendance by Subject</h4>
+        <div className="lg:col-span-8 bg-white border border-slate-100 p-6 rounded-2xl shadow-sm flex flex-col h-full">
+          <div className="flex justify-between items-center mb-8">
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Attendance by Subject</h4>
             <div className="flex gap-4 text-[10px] font-bold uppercase">
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-red-500 rounded"></div> Needs Improvement (&lt;75%)</div>
-              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-indigo-600 rounded"></div> Good</div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-[#0088cc] rounded"></div> Good</div>
             </div>
           </div>
           <div className="flex-1 min-h-[350px]">
@@ -73,7 +78,7 @@ export default function Attendance() {
                 />
                 <Bar dataKey="percentage" barSize={32} radius={[0, 4, 4, 0]}>
                   {ATTENDANCE_DATA.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.percentage < 75 ? "#ef4444" : "#4f46e5"} />
+                    <Cell key={`cell-${index}`} fill={entry.percentage < 75 ? "#ef4444" : "#0088cc"} />
                   ))}
                 </Bar>
               </BarChart>

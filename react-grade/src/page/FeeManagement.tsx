@@ -1,24 +1,14 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   CreditCard,
   Receipt,
-  FileText,
-  ChevronRight,
-  AlertCircle,
   CheckCircle2,
-  Download,
-  Printer,
   Search,
-  Filter,
-  ArrowLeft,
-  DollarSign,
-  Building,
-  Smartphone,
-  ShieldCheck,
-  X,
   Clock,
-  Sparkles
+  Smartphone,
+  AlertCircle,
+  X
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useAuth } from "../context/AuthContext";
@@ -51,10 +41,10 @@ const INITIAL_TRANSACTIONS: FeeTransaction[] = [
   },
   {
     id: "2026-FEE-002",
-    name: "Tuition Fee - Installment 1 (Term I)",
+    name: "Semester I Tuition - Installment 1",
     category: "Tuition",
-    amount: 6000,
-    paidDate: "Oct 15, 2026 • 02:15 PM",
+    amount: 4500,
+    paidDate: "Oct 12, 2026 • 02:15 PM",
     paymentMethod: "Telebirr",
     referenceNumber: "TB-PAY-991204",
     status: "Completed",
@@ -62,32 +52,32 @@ const INITIAL_TRANSACTIONS: FeeTransaction[] = [
   },
   {
     id: "2026-FEE-003",
-    name: "Tuition Fee - Installment 2 (Term II)",
-    category: "Tuition",
-    amount: 4000,
-    dueDate: "Nov 15, 2026",
-    status: "Pending",
-    term: "Semester II"
-  },
-  {
-    id: "2026-FEE-004",
-    name: "Science Laboratory & Practical Materials",
+    name: "Laboratory & STEM Materials Fee",
     category: "Materials",
-    amount: 1500,
-    paidDate: "Oct 20, 2026 • 11:00 AM",
-    paymentMethod: "Cash Voucher",
-    referenceNumber: "VCH-2026-042",
+    amount: 1200,
+    paidDate: "Oct 15, 2026 • 09:00 AM",
+    paymentMethod: "Telebirr",
+    referenceNumber: "TB-PAY-441092",
     status: "Completed",
     term: "Semester I"
   },
   {
-    id: "2026-FEE-005",
-    name: "School Bus Transportation (Route 12)",
-    category: "Transport",
-    amount: 1500,
-    dueDate: "Nov 10, 2026",
+    id: "2026-FEE-004",
+    name: "Semester I Tuition - Installment 2",
+    category: "Tuition",
+    amount: 4500,
+    dueDate: "Nov 15, 2026",
     status: "Pending",
-    term: "Semester II"
+    term: "Semester I"
+  },
+  {
+    id: "2026-FEE-005",
+    name: "National Examination Registration Fee",
+    category: "Examination",
+    amount: 800,
+    dueDate: "Dec 01, 2026",
+    status: "Pending",
+    term: "Semester I"
   }
 ];
 
@@ -96,59 +86,64 @@ export default function FeeManagement() {
   const { user, profile } = useAuth();
 
   const [transactions, setTransactions] = useState<FeeTransaction[]>(INITIAL_TRANSACTIONS);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [searchQuery, setSearchQuery] = useState("");
   const [selectedReceipt, setSelectedReceipt] = useState<FeeTransaction | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isPayModalOpen, setIsPayModalOpen] = useState<boolean>(false);
+  const [paymentAmount, setPaymentAmount] = useState<number>(4500);
+  const [paymentMethod, setPaymentMethod] = useState<"Telebirr" | "CBE Birr" | "Chapa" | "Bank Transfer">("Telebirr");
+  const [payerPhone, setPayerPhone] = useState<string>("0911223344");
+  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
 
-  // Fetch Live Database Fee Transactions
   useEffect(() => {
     fetch("/api/fees")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Network error fetching fees");
+        return res.json();
+      })
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
           const mapped: FeeTransaction[] = data.map((item: any, idx: number) => ({
-            id: item.transactionId || `2026-FEE-00${idx + 1}`,
-            name: `${item.type ? item.type.charAt(0).toUpperCase() + item.type.slice(1) : "Tuition"} Fee Payment`,
-            category: (item.type === "tuition" ? "Tuition" : item.type === "hostel" ? "Facility" : "Registration") as FeeTransaction["category"],
+            id: item.transactionId || `2026-FEE-DB-${idx + 1}`,
+            name: `${item.type ? item.type.toUpperCase() : "ACADEMIC"} FEE - ${item.status || "Pending"}`,
+            category: "Tuition",
             amount: Number(item.amount) || 0,
-            paidDate: item.paidAt || "Oct 15, 2026 • 10:00 AM",
-            paymentMethod: "Telebirr",
-            referenceNumber: item.transactionId || `TB-PAY-${item.id}`,
-            status: item.status === "paid" ? "Completed" : item.status === "pending" ? "Pending" : "Overdue",
+            dueDate: item.dueDate || undefined,
+            paidDate: item.paidAt ? new Date(item.paidAt).toLocaleDateString() : undefined,
+            paymentMethod: "Online Gateway",
+            referenceNumber: item.transactionId || `TXN-${item.id}`,
+            status: item.status === "paid" ? "Completed" : "Pending",
             term: "Semester I"
           }));
-          setTransactions(mapped);
+          setTransactions((prev) => {
+            const existingIds = new Set(mapped.map((m) => m.id));
+            const uniquePrev = prev.filter((p) => !existingIds.has(p.id));
+            return [...mapped, ...uniquePrev];
+          });
         }
       })
-      .catch((err) => console.warn("Failed to fetch fees from DB:", err));
+      .catch((err) => {
+        console.warn("Using default simulated fee schedule:", err);
+      });
   }, []);
 
-  // Payment Modal State
-  const [isPayModalOpen, setIsPayModalOpen] = useState(false);
-  const [paymentAmount, setPaymentAmount] = useState<number>(4000);
-  const [paymentMethod, setPaymentMethod] = useState<"Telebirr" | "CBE Birr" | "Chapa" | "Bank Transfer">("Telebirr");
-  const [payerPhone, setPayerPhone] = useState("+251-911-000-000");
-  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
-
-  const studentName = user?.displayName || profile?.displayName || "Jane Doe";
-  const studentId = profile?.studentId || "STU-2024-001";
-  const gradeLevel = profile?.gradeLevel || 10;
-  const section = profile?.section || "10A";
-
-  // Financial Computations
   const totalDue = useMemo(() => {
-    return transactions.reduce((sum, t) => sum + t.amount, 0);
+    return transactions.reduce((acc, curr) => acc + curr.amount, 0);
   }, [transactions]);
 
   const paidAmount = useMemo(() => {
     return transactions
       .filter((t) => t.status === "Completed")
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((acc, curr) => acc + curr.amount, 0);
   }, [transactions]);
 
   const outstandingBalance = totalDue - paidAmount;
 
-  // Filtered transactions
+  const studentName = profile?.displayName || user?.displayName || "Student User";
+  const studentId = "HS-2023-1042";
+  const gradeLevel = profile?.gradeLevel || 10;
+  const section = profile?.section || "10A";
+
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
       const matchesCategory = selectedCategory === "All" || t.category === selectedCategory;
@@ -164,11 +159,9 @@ export default function FeeManagement() {
     e.preventDefault();
     if (paymentAmount <= 0) return;
 
-    // Find first pending item to clear or create payment record
     const pendingItem = transactions.find((t) => t.status === "Pending");
     const txnRef = `${paymentMethod.slice(0, 3).toUpperCase()}-TXN-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    // Persist Payment to MySQL Database
     fetch("/api/fees", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -198,7 +191,6 @@ export default function FeeManagement() {
         )
       );
     } else {
-      // Add a custom paid tuition record
       const newTxn: FeeTransaction = {
         id: `2026-FEE-${Math.floor(100 + Math.random() * 900)}`,
         name: `Supplementary Tuition Payment`,
@@ -208,77 +200,60 @@ export default function FeeManagement() {
         paymentMethod,
         referenceNumber: txnRef,
         status: "Completed",
-        term: "Semester II"
+        term: "Semester I"
       };
       setTransactions((prev) => [newTxn, ...prev]);
     }
 
-    setPaymentSuccess(`Payment of ETB ${paymentAmount.toLocaleString()} via ${paymentMethod} verified! Reference: ${txnRef}`);
+    setPaymentSuccess(`Payment of ETB ${paymentAmount.toLocaleString()} completed successfully via ${paymentMethod}! Receipt is ready.`);
     setIsPayModalOpen(false);
-    setTimeout(() => setPaymentSuccess(null), 5000);
-  };
-
-  const handlePrintReceipt = () => {
-    window.print();
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto p-4 sm:p-6 md:p-8 font-sans">
-      {/* 1. HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Clean Page Header (No Welcome Box) */}
+      <div className="page-header">
         <div>
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition mb-2 cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Student Dashboard</span>
-          </button>
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
-              <CreditCard size={22} />
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                School Fees & Bursary Clearance
-              </h1>
-              <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5">
-                {studentName} • ID: {studentId} • Grade {gradeLevel} ({section})
-              </p>
-            </div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
+            <span>Finance</span>
+            <span>•</span>
+            <span className="text-[#0088cc]">Tuition & Clearance</span>
           </div>
+          <h1 className="page-title">School Fees & Bursary Clearance</h1>
+          <p className="page-subtitle">
+            {studentName} • ID: {studentId} • Grade {gradeLevel} ({section})
+          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setIsPayModalOpen(true)}
-            className="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
+            className="btn-primary"
           >
-            <CreditCard size={16} />
+            <CreditCard size={15} />
             <span>Pay Tuition Online</span>
           </button>
         </div>
       </div>
 
-      {/* Notification Banner */}
       {paymentSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between animate-fadeIn">
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-emerald-600" />
+            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
             <span>{paymentSuccess}</span>
           </div>
-          <button onClick={() => setPaymentSuccess(null)} className="text-emerald-600 hover:text-emerald-900 font-bold">
+          <button onClick={() => setPaymentSuccess(null)} className="text-emerald-600 hover:text-emerald-900 font-bold px-1">
             ✕
           </button>
         </div>
       )}
 
-      {/* 2. THREE PRIMARY FINANCIAL METRIC CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      {/* Financial Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="page-card flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Academic Due</span>
-            <h3 className="text-3xl font-black text-slate-900 mt-1">ETB {totalDue.toLocaleString()}</h3>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Academic Due</span>
+            <h3 className="text-2xl font-black text-slate-900 mt-1">ETB {totalDue.toLocaleString()}</h3>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-3 border-t border-slate-100 pt-2 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-slate-400" />
@@ -286,10 +261,10 @@ export default function FeeManagement() {
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div className="page-card flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Paid So Far</span>
-            <h3 className="text-3xl font-black text-emerald-600 mt-1">ETB {paidAmount.toLocaleString()}</h3>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Paid to Date</span>
+            <h3 className="text-2xl font-black text-emerald-600 mt-1">ETB {paidAmount.toLocaleString()}</h3>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-3 border-t border-slate-100 pt-2 flex items-center gap-1.5">
             <CheckCircle2 size={13} className="text-emerald-500" />
@@ -297,53 +272,51 @@ export default function FeeManagement() {
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div className="page-card flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-rose-600">Pending Balance</span>
-            <h3 className="text-3xl font-black text-rose-600 mt-1">ETB {outstandingBalance.toLocaleString()}</h3>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">Pending Balance</span>
+            <h3 className="text-2xl font-black text-rose-600 mt-1">ETB {outstandingBalance.toLocaleString()}</h3>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-3 border-t border-slate-100 pt-2 flex items-center gap-1.5">
             <Clock size={13} className="text-amber-500" />
-            <span>Installment 2 Due Nov 15th</span>
+            <span>Next Installment Due Nov 15th</span>
           </p>
         </div>
       </div>
 
-      {/* 3. MAIN CONTENT: TRANSACTION LEDGER & PAYMENT INFO */}
-      <div className="grid grid-cols-12 gap-7 items-start">
-        {/* Left (8 cols): Transaction Ledger */}
-        <div className="col-span-12 lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Main Ledger Content */}
+      <div className="grid grid-cols-12 gap-6 items-start">
+        {/* Transaction Ledger Table */}
+        <div className="col-span-12 lg:col-span-8 page-card !p-0 overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-slate-900 tracking-tight">Payment Ledger & Receipts</h3>
-              <p className="text-xs text-slate-500">Official fee invoice history and receipt statements</p>
+              <h3 className="text-base font-bold text-slate-900">Payment Ledger & Receipts</h3>
+              <p className="text-xs text-slate-400">Official fee invoice history and receipts</p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative w-full sm:w-48">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Filter fees..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500"
-                />
-              </div>
+            <div className="relative w-full sm:w-60">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search invoices..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200/80 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0088cc]/20 focus:border-[#0088cc]"
+              />
             </div>
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="px-6 py-2.5 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-xs font-bold">
+          <div className="px-5 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
             {["All", "Tuition", "Registration", "Materials", "Transport"].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  "px-3 py-1 rounded-xl transition cursor-pointer whitespace-nowrap",
+                  "px-3 py-1 rounded-lg transition cursor-pointer whitespace-nowrap text-xs",
                   selectedCategory === cat
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#0088cc] text-white shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                 )}
               >
                 {cat}
@@ -358,24 +331,24 @@ export default function FeeManagement() {
                 key={item.id}
                 onClick={() => item.status === "Completed" && setSelectedReceipt(item)}
                 className={cn(
-                  "p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors",
-                  item.status === "Completed" ? "hover:bg-slate-50/80 cursor-pointer group" : "bg-white"
+                  "p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors",
+                  item.status === "Completed" ? "hover:bg-slate-50 cursor-pointer group" : "bg-white"
                 )}
               >
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-3.5">
                   <div
                     className={cn(
-                      "w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0",
+                      "w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0",
                       item.status === "Completed"
-                        ? "bg-emerald-50 text-emerald-600 border border-emerald-200/80"
-                        : "bg-amber-50 text-amber-600 border border-amber-200/80"
+                        ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
+                        : "bg-amber-50 text-amber-600 border border-amber-100"
                     )}
                   >
-                    <Receipt size={20} />
+                    <Receipt size={18} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors">
+                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#0088cc] transition-colors">
                         {item.name}
                       </h4>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
@@ -383,145 +356,122 @@ export default function FeeManagement() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-500 mt-1">
-                      Invoice ID: <span className="font-mono text-slate-700">{item.id}</span>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Invoice: <span className="font-mono text-slate-700">{item.id}</span>
                       {item.paidDate && ` • Paid: ${item.paidDate} via ${item.paymentMethod}`}
                       {item.dueDate && ` • Due by ${item.dueDate}`}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-4 pl-16 sm:pl-0">
+                <div className="flex items-center justify-between sm:justify-end gap-3 pl-14 sm:pl-0">
                   <div className="text-left sm:text-right">
-                    <span className="text-base font-black text-slate-900 block">
+                    <span className="text-sm font-bold text-slate-900 block">
                       ETB {item.amount.toLocaleString()}
                     </span>
                     <span
                       className={cn(
-                        "text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full inline-block mt-0.5",
+                        "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full inline-block mt-0.5",
                         item.status === "Completed"
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-amber-100 text-amber-700"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                          : "bg-amber-50 text-amber-700 border border-amber-100"
                       )}
                     >
                       {item.status}
                     </span>
                   </div>
-
-                  {item.status === "Completed" ? (
-                    <button
-                      className="px-3 py-1.5 rounded-xl border border-slate-200 group-hover:border-indigo-300 group-hover:bg-white text-xs font-bold text-indigo-600 flex items-center gap-1 shadow-2xs"
-                    >
-                      <span>Receipt</span>
-                      <ChevronRight size={13} />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setPaymentAmount(item.amount);
-                        setIsPayModalOpen(true);
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer"
-                    >
-                      Pay
-                    </button>
-                  )}
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right (4 cols): Quick Pay & Clearance Status */}
-        <div className="col-span-12 lg:col-span-4 space-y-6">
-          <div className="bg-slate-950 p-6 sm:p-7 rounded-3xl text-white shadow-xl relative overflow-hidden border border-slate-800">
-            <div className="absolute top-0 right-0 w-44 h-44 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 space-y-4">
-              <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-indigo-300">
-                <CreditCard size={24} />
-              </div>
-
-              <div>
-                <h4 className="text-xl font-black text-white tracking-tight">Pay Fees Instantly</h4>
-                <p className="text-xs text-slate-300 leading-relaxed mt-1">
-                  Supports instant clearance via Telebirr, CBE Birr, or Bank Transfer. Receipts are generated immediately.
-                </p>
-              </div>
-
-              <div className="bg-white/5 rounded-2xl p-3 border border-white/10 text-xs space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Student Account:</span>
-                  <span className="font-bold text-white">{studentName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Current Balance:</span>
-                  <span className="font-bold text-rose-400">ETB {outstandingBalance.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setIsPayModalOpen(true)}
-                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-indigo-600/30 cursor-pointer active:scale-95"
-              >
-                Proceed to Checkout
-              </button>
+        {/* Right (4 cols): Quick Pay Info Card */}
+        <div className="col-span-12 lg:col-span-4 space-y-4">
+          <div className="page-card space-y-4">
+            <div className="w-10 h-10 bg-sky-50 text-[#0088cc] border border-sky-100 rounded-xl flex items-center justify-center">
+              <CreditCard size={20} />
             </div>
+
+            <div>
+              <h4 className="text-base font-bold text-slate-900">Instant Online Payment</h4>
+              <p className="text-xs text-slate-500 leading-relaxed mt-1">
+                Direct settlement via Telebirr, CBE Birr, or Bank Transfer. Verified receipt generated instantly.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Student Account:</span>
+                <span className="font-bold text-slate-800">{studentName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Outstanding:</span>
+                <span className="font-bold text-rose-600">ETB {outstandingBalance.toLocaleString()}</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setIsPayModalOpen(true)}
+              className="btn-primary w-full justify-center py-2.5"
+            >
+              Proceed to Pay
+            </button>
           </div>
 
-          <div className="bg-amber-50 rounded-3xl border border-amber-200/80 p-5 space-y-2">
+          <div className="page-card !bg-amber-50/50 !border-amber-200/80 space-y-2">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-amber-600" />
+              <AlertCircle size={15} className="text-amber-600" />
               <h5 className="text-xs font-bold uppercase tracking-wider text-amber-800">Exam Hall Ticket Clearance</h5>
             </div>
             <p className="text-xs text-amber-900 leading-relaxed">
-              Full examination admission tickets require at least 50% semester tuition clearance. Your current standing: <strong className="text-emerald-700">Eligible for Midterm Exams</strong>.
+              Examination hall tickets require at least 50% tuition clearance. Your current status: <strong className="text-emerald-700 font-bold">Eligible for Midterms</strong>.
             </p>
           </div>
         </div>
       </div>
 
-      {/* 4. MODAL: MAKE PAYMENT */}
+      {/* Payment Modal */}
       {isPayModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100 animate-fadeIn">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-                  <CreditCard size={20} />
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden border border-slate-100">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0088cc] border border-sky-100 flex items-center justify-center font-bold">
+                  <CreditCard size={18} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 tracking-tight">Pay School Fees</h3>
-                  <p className="text-xs text-slate-500">Student: {studentName} ({studentId})</p>
+                  <h3 className="text-sm font-bold text-slate-900">Pay School Fees</h3>
+                  <p className="text-[11px] text-slate-400">{studentName} ({studentId})</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsPayModalOpen(false)}
-                className="p-2 hover:bg-slate-200/60 rounded-xl transition cursor-pointer"
+                className="p-1.5 hover:bg-slate-200/60 rounded-lg transition cursor-pointer"
               >
-                <X size={18} className="text-slate-500" />
+                <X size={16} className="text-slate-400" />
               </button>
             </div>
 
-            <form onSubmit={handleMakePayment} className="p-6 space-y-5">
+            <form onSubmit={handleMakePayment} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                   Select Payment Gateway
                 </label>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   {(["Telebirr", "CBE Birr", "Chapa", "Bank Transfer"] as const).map((method) => (
                     <button
                       key={method}
                       type="button"
                       onClick={() => setPaymentMethod(method)}
                       className={cn(
-                        "p-3 rounded-2xl border text-xs font-bold transition flex items-center gap-2 cursor-pointer",
+                        "p-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 cursor-pointer",
                         paymentMethod === method
-                          ? "border-indigo-600 bg-indigo-50 text-indigo-700 shadow-2xs"
+                          ? "border-[#0088cc] bg-sky-50 text-[#0088cc] shadow-xs"
                           : "border-slate-200 hover:bg-slate-50 text-slate-700"
                       )}
                     >
-                      <Smartphone size={14} className="text-indigo-600" />
+                      <Smartphone size={14} className="text-[#0088cc]" />
                       <span>{method}</span>
                     </button>
                   ))}
@@ -529,7 +479,7 @@ export default function FeeManagement() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   Payment Amount (ETB)
                 </label>
                 <input
@@ -539,12 +489,12 @@ export default function FeeManagement() {
                   required
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 text-sm focus:border-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:border-[#0088cc] focus:ring-2 focus:ring-[#0088cc]/20 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   Payer Phone Number / Account
                 </label>
                 <input
@@ -552,21 +502,21 @@ export default function FeeManagement() {
                   required
                   value={payerPhone}
                   onChange={(e) => setPayerPhone(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-700 text-xs focus:border-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-[#0088cc] focus:ring-2 focus:ring-[#0088cc]/20 outline-none"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3">
+              <div className="pt-2 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsPayModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                  className="btn-secondary text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md shadow-indigo-500/20 transition cursor-pointer active:scale-95"
+                  className="btn-primary text-xs"
                 >
                   Confirm & Pay ETB {paymentAmount.toLocaleString()}
                 </button>
@@ -576,7 +526,7 @@ export default function FeeManagement() {
         </div>
       )}
 
-      {/* 5. MODAL: OFFICIAL ERCA & SCHOOL BURSAR RECEIPT VIEWER */}
+      {/* Official Receipt Viewer Modal */}
       <OfficialFeeReceiptModal
         receipt={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}
@@ -585,6 +535,6 @@ export default function FeeManagement() {
         gradeLevel={gradeLevel}
         section={section}
       />
-          </div>
+    </div>
   );
 }

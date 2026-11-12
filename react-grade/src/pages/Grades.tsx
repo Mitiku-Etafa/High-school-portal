@@ -98,57 +98,62 @@ export default function Grades() {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200 pb-8">
-         <div>
-          <h1 className="text-4xl font-black text-indigo-600 tracking-tightest">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="page-header">
+        <div>
+          <div className="portal-breadcrumb flex items-center gap-1.5 mb-1">
+            <span>Academics</span>
+            <span>•</span>
+            <span className="current">Grades & Records</span>
+          </div>
+          <h1 className="page-title">
             Result Report
           </h1>
-          <p className="text-slate-500 font-medium text-sm mt-1">My Grades</p>
+          <p className="page-subtitle">View and export verified academic marks and semester transcripts</p>
         </div>
-        <button className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold text-sm tracking-tight flex items-center gap-3 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 hover:-translate-y-0.5 active:translate-y-0">
-          <FileDown size={18} />
-          Download Report
+        <button className="btn btn-primary">
+          <FileDown size={16} />
+          <span>Download Report</span>
         </button>
       </div>
 
-      {/* Action Bar */}
-      <div className="flex flex-wrap items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex-1 min-w-[300px] relative group">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+      {/* Action / Search Bar */}
+      <div className="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+        <div className="flex-1 min-w-[260px] relative group">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0088cc] transition-colors" />
           <input 
             type="text"
-            placeholder="Search by subject..."
+            placeholder="Search by subject or course code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-50 border-none rounded-xl pl-12 pr-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
+            className="w-full bg-slate-50 border border-slate-200/80 rounded-xl pl-10 pr-4 py-2.5 text-xs focus:ring-1 focus:ring-[#0088cc] focus:border-[#0088cc] focus:bg-white transition-all outline-none"
           />
         </div>
-        <div className="flex gap-2 p-1 bg-slate-100 rounded-xl">
-          <FilterTab active>Current</FilterTab>
+        <div className="flex gap-1 p-1 bg-slate-100 rounded-xl">
+          <FilterTab active>Current Term</FilterTab>
           <FilterTab>Archives</FilterTab>
         </div>
       </div>
 
       {/* Grades Table Container */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <table className="w-full text-left">
-          <thead className="bg-slate-50/80 backdrop-blur-sm sticky top-0 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+          <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider border-b border-slate-100">
             <tr>
-              <th className="px-8 py-5">Subject Code</th>
-              <th className="px-6 py-5">Subject Name</th>
-              <th className="px-6 py-5 text-center">Semester</th>
-              <th className="px-6 py-5 text-center">Score (Out of 100)</th>
-              <th className="px-6 py-5 text-right">Result</th>
-              <th className="px-8 py-5 text-right">Status</th>
+              <th className="px-6 py-4">Subject Code</th>
+              <th className="px-6 py-4">Subject Name</th>
+              <th className="px-6 py-4 text-center">Semester</th>
+              <th className="px-6 py-4 text-center">Score (Out of 100)</th>
+              <th className="px-6 py-4 text-right">Result</th>
+              <th className="px-6 py-4 text-right">Status</th>
             </tr>
           </thead>
-          <tbody className="text-sm divide-y divide-slate-100">
+          <tbody className="text-xs divide-y divide-slate-100">
             {loading ? (
               [...Array(5)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td colSpan={6} className="px-8 py-6 h-16 bg-slate-50/20"></td>
+                  <td colSpan={6} className="px-6 py-5 h-14 bg-slate-50/20"></td>
                 </tr>
               ))
             ) : filteredGrades.length > 0 ? (
@@ -157,7 +162,7 @@ export default function Grades() {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="px-8 py-20 text-center text-slate-400 font-medium italic">
+                <td colSpan={6} className="px-6 py-16 text-center text-slate-400 font-medium italic">
                    No result records available.
                 </td>
               </tr>
@@ -174,33 +179,33 @@ function GradeRow({ grade }: { grade: any, key?: React.Key }) {
   const isPass = score >= 60;
 
   return (
-    <tr className="group hover:bg-indigo-50/30 transition-all cursor-pointer">
-      <td className="px-8 py-5 font-bold text-indigo-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-2">
+    <tr className="group hover:bg-slate-50 transition-all cursor-pointer">
+      <td className="px-6 py-4 font-bold text-[#0088cc] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1.5">
         {grade.courseId || "MATH-10"}
-        <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+        <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 transition-opacity" />
       </td>
-      <td className="px-6 py-5 font-medium text-slate-700">
+      <td className="px-6 py-4 font-semibold text-slate-800">
         {grade.courseName || "Grade 10 Mathematics"}
       </td>
-      <td className="px-6 py-5 text-center text-slate-400 font-bold text-[11px]">
+      <td className="px-6 py-4 text-center text-slate-400 font-bold text-[11px]">
         {grade.semester || "Semester 1"}
       </td>
-      <td className="px-6 py-5 text-center">
+      <td className="px-6 py-4 text-center">
         <span className="font-bold text-slate-900">{score}</span>
         <span className="text-[10px] text-slate-400 font-bold ml-1">/ 100</span>
       </td>
-      <td className="px-6 py-5 text-right">
+      <td className="px-6 py-4 text-right">
         <span className={cn(
-          "text-lg font-black",
+          "text-base font-black",
           isPass ? "text-emerald-600" : "text-rose-600"
         )}>
           {isPass ? "PASS" : "FAIL"}
         </span>
       </td>
-      <td className="px-8 py-5 text-right">
+      <td className="px-6 py-4 text-right">
         <span className={cn(
-          "px-2.5 py-1 text-[10px] font-bold rounded-lg uppercase tracking-wider",
-          grade.status === "approved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+          "px-2.5 py-1 text-[10px] font-bold rounded-md uppercase tracking-wider",
+          grade.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
         )}>
           {grade.status === "approved" ? "Verified" : "Pending"}
         </span>
@@ -212,9 +217,9 @@ function GradeRow({ grade }: { grade: any, key?: React.Key }) {
 function FilterTab({ children, active }: any) {
   return (
     <button className={cn(
-      "px-6 py-2 rounded-lg text-xs font-bold transition-all",
+      "px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
       active 
-        ? "bg-white text-indigo-700 shadow-sm" 
+        ? "bg-white text-slate-900 shadow-2xs" 
         : "text-slate-500 hover:text-slate-900"
     )}>
       {children}
