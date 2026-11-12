@@ -33,7 +33,8 @@ import {
   Filter,
   DollarSign,
   HeartHandshake,
-  Check
+  Check,
+  School
 } from "lucide-react";
 import {
   XAxis,
