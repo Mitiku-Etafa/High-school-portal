@@ -112,6 +112,21 @@ export default function ParentDashboard() {
       animate="show"
       className="space-y-8 max-w-7xl mx-auto font-sans"
     >
+      {/* Welcome Back Hero Banner matching reference UI */}
+      <motion.div
+        variants={item}
+        className="rounded-3xl bg-[#0088cc] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden"
+      >
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+            Welcome back!
+          </h1>
+          <p className="text-blue-100 text-sm sm:text-base font-normal mt-2">
+            Here's your ward's platform overview for today.
+          </p>
+        </div>
+      </motion.div>
+
       {/* 1. Header / Breadcrumbs & Dependent Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[var(--border)]">
         <div>
@@ -385,19 +400,26 @@ export default function ParentDashboard() {
 }
 
 function ParentVital({ label, value, sub, icon, color = "indigo" }: any) {
-  const iconColor =
-    color === "green" ? "green" :
-    color === "amber" ? "amber" : "indigo";
+  const iconBg =
+    color === "green" ? "bg-emerald-50 text-emerald-600" :
+    color === "amber" ? "bg-amber-50 text-amber-600" : "bg-sky-50 text-[#0088cc]";
 
   return (
-    <div className="stat-card p-4 sm:p-5 flex flex-col justify-between">
-      <div className={cn("icon-chip mb-2", iconColor)}>
-        {icon}
+    <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+          {label}
+        </p>
+        <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 -mt-1 -mr-1", iconBg)}>
+          {React.cloneElement(icon, { size: 18, strokeWidth: 2.2 })}
+        </div>
       </div>
-      <div>
-        <p className="label">{label}</p>
-        <p className="value text-xl sm:text-2xl mt-0.5">{value}</p>
-        <p className="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">{sub}</p>
+      <div className="mt-3">
+        <p className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{value}</p>
+        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+          <span className="text-emerald-500 font-bold">↗</span>
+          <span className="truncate">{sub}</span>
+        </div>
       </div>
     </div>
   );

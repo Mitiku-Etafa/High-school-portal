@@ -436,19 +436,20 @@ export default function Layout() {
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        <div className="flex items-center justify-between mb-6 px-2 flex-shrink-0">
+        <div className="flex items-center justify-between mb-8 px-2 flex-shrink-0">
           <div
-            className="flex items-center gap-2.5 group cursor-pointer"
+            className="flex flex-col cursor-pointer group"
             onClick={() => {
               navigate("/");
               setSidebarOpen(false);
             }}
           >
-            <div className="w-8 h-8 bg-indigo-600 rounded-xl flex flex-col items-center justify-center gap-0.5 shadow-md shadow-indigo-600/25">
-              <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-5"></div>
-              <div className="w-4 h-[2px] bg-white rounded-full transition-all group-hover:w-3"></div>
-            </div>
-            <span className="font-black tracking-tight text-xl text-slate-900">EDUPORTAL</span>
+            <span className="font-black tracking-tight text-2xl text-[#0088cc] group-hover:text-[#0074b7] transition-colors leading-none">
+              OMMS
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 mt-1 uppercase tracking-wider">
+              {role === "admin" ? "Super Admin" : roleLabel}
+            </span>
           </div>
 
           <button
@@ -518,10 +519,10 @@ export default function Layout() {
                 className={({ isActive }) => {
                   const active = isActive || isCurrentActive;
                   return cn(
-                    "nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-medium tracking-tight transition-all duration-150 select-none cursor-pointer",
+                    "nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold tracking-tight transition-all duration-150 select-none cursor-pointer",
                     active
-                      ? "active !bg-indigo-600 !text-white font-semibold shadow-md shadow-indigo-600/25"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "active !bg-[#0088cc] !text-white font-bold shadow-md shadow-sky-600/20"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   );
                 }}
               >
@@ -553,101 +554,60 @@ export default function Layout() {
           })}
         </nav>
 
-        {/* Sidebar Bottom Account Card */}
-        <div className="flex flex-col gap-2 pt-4 mt-auto border-t border-slate-100 flex-shrink-0">
-          <button
-            onClick={() => setAccountOpen(!accountOpen)}
-            className="w-full px-3.5 py-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-200/60 transition-all text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-xs shadow-xs">
-                {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || "U"}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold leading-tight truncate text-slate-900">
-                  {profile?.displayName || "User"}
-                </p>
-                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">
-                  {role} • Active
-                </p>
-              </div>
-              <ChevronDown
-                size={14}
-                className={cn("text-slate-400 transition-transform", accountOpen && "rotate-180")}
-              />
+        {/* Sidebar Bottom Account Profile & Sign Out */}
+        <div className="pt-4 mt-auto border-t border-slate-100 flex-shrink-0 space-y-3">
+          <div className="flex items-center gap-2.5 px-1">
+            <div className="w-8 h-8 rounded-full bg-sky-100 text-[#0088cc] font-black text-xs flex items-center justify-center shrink-0">
+              {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || (role === "admin" ? "S" : "U")}
             </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold leading-tight truncate text-slate-900">
+                {profile?.displayName || (role === "admin" ? "Super Admin" : "User")}
+              </p>
+              <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+                {role === "admin" ? "Super Admin" : roleLabel}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 text-rose-500 hover:text-rose-600 text-xs font-bold px-1.5 py-1 transition-colors cursor-pointer"
+          >
+            <LogOut size={14} className="rotate-180" />
+            <span>Sign out</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col bg-slate-50/50 min-w-0 overflow-x-hidden">
-        {/* Sleek Upgraded Header */}
-        <header className="h-18 sm:h-20 bg-[rgba(255,255,255,0.75)] backdrop-blur-[20px] border-b border-[rgba(148,163,184,0.15)] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-          {/* Left: Hamburger & Greeting */}
-          <div className="flex items-center gap-3 min-w-0">
+      <main className="flex-1 flex flex-col bg-[#f4f6fa] min-w-0 overflow-x-hidden">
+        {/* Sleek Reference Header */}
+        <header className="h-16 bg-white border-b border-slate-100 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+          {/* Left / Search Bar */}
+          <div className="flex items-center gap-3 flex-1 max-w-xl">
             <button
               onClick={() => setSidebarOpen(true)}
               title="Open Navigation"
               className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              <Menu size={22} />
+              <Menu size={20} />
             </button>
 
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
-              {React.createElement(greeting.icon, { size: 20 })}
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
-                  {greeting.text}, <span className="text-indigo-600">{firstName}</span>
-                </h1>
-                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-bold text-[9px] uppercase tracking-wider border border-emerald-100">
-                  {roleLabel}
-                </span>
-              </div>
-              <p className="text-[11px] font-medium text-slate-400 mt-0.5 flex items-center gap-1.5 truncate">
-                <span className="hover:text-slate-600 cursor-pointer" onClick={() => navigate("/")}>
-                  EduPortal
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="text-slate-500 font-semibold">Admas International School</span>
-                <span className="hidden md:inline text-slate-300">•</span>
-                <span className="hidden md:inline text-indigo-600 font-semibold">Term 1 (2026/27)</span>
-              </p>
+            {/* Reference Search Input */}
+            <div
+              onClick={() => setSearchOpen(true)}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl text-xs text-slate-500 transition-all cursor-pointer shadow-2xs"
+            >
+              <Search size={15} className="text-slate-400 shrink-0" />
+              <span className="truncate text-slate-400 font-normal">
+                Search data, organizations, members...
+              </span>
             </div>
           </div>
 
-          {/* Right: Quick Search, Date Badge, Notification, and User Profile */}
+          {/* Right: Notifications & User Profile */}
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-            {/* Quick Search Bar trigger */}
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="hidden md:flex items-center gap-2.5 bg-slate-100/70 hover:bg-slate-100/90 border border-slate-200/70 rounded-2xl px-3.5 py-2 text-xs text-slate-500 hover:text-slate-700 transition-all w-52 lg:w-64 cursor-pointer shadow-xs group"
-            >
-              <Search size={14} className="text-slate-400 group-hover:text-indigo-600 transition-colors shrink-0" />
-              <span className="flex-1 text-left font-medium truncate text-[11px]">Quick jump or search...</span>
-              <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[9px] font-mono font-bold bg-white px-1.5 py-0.5 rounded-md border border-slate-200 text-slate-400 shadow-2xs">
-                <Command size={9} /> K
-              </kbd>
-            </button>
-
-            {/* Mobile Search Button */}
-            <button
-              onClick={() => setSearchOpen(true)}
-              title="Search"
-              className="md:hidden p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <Search size={19} />
-            </button>
-
-            {/* Date Pill (Desktop) */}
-            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-100/60 border border-slate-200/60 text-[11px] font-bold text-slate-600">
-              <Calendar size={13} className="text-indigo-600" />
-              <span>{new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-            </div>
-
             {/* Notification Bell & Dropdown */}
             <div className="relative">
               <button
@@ -656,14 +616,12 @@ export default function Layout() {
                   setNotificationsOpen((prev) => !prev);
                   setAccountOpen(false);
                 }}
-                className="relative p-2.5 text-slate-600 hover:text-indigo-600 bg-white border border-slate-200/80 hover:border-indigo-200 rounded-2xl transition-all shadow-xs cursor-pointer hover:scale-105 active:scale-95"
+                className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
               >
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white rounded-full text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
-                    {unreadCount}
-                  </span>
-                )}
                 <Bell size={18} />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                )}
               </button>
 
               <AnimatePresence>
@@ -791,21 +749,18 @@ export default function Layout() {
             <div className="relative">
               <button
                 onClick={() => setAccountOpen(!accountOpen)}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl shadow-xs transition-all cursor-pointer active:scale-95"
+                className="flex items-center gap-2.5 py-1 px-1.5 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
-                  {profile?.displayName?.[0] || user?.email?.[0]?.toUpperCase() || "U"}
+                <div className="px-2.5 py-1 rounded-lg bg-[#e0e7ff] text-[#4f46e5] font-black text-xs flex items-center justify-center">
+                  {profile?.displayName
+                    ? profile.displayName.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase()
+                    : (role === "admin" ? "SA" : "US")}
                 </div>
-                <div className="hidden sm:block text-left">
-                  <p className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[95px]">
-                    {profile?.displayName?.split(" ")[0] || "Account"}
-                  </p>
-                  <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">
-                    {role || "User"}
-                  </span>
-                </div>
+                <span className="hidden sm:inline text-xs font-bold text-slate-800">
+                  {profile?.displayName || (role === "admin" ? "Super Admin" : "User")}
+                </span>
                 <ChevronDown
-                  size={13}
+                  size={14}
                   className={cn("text-slate-400 transition-transform hidden sm:block", accountOpen && "rotate-180")}
                 />
               </button>

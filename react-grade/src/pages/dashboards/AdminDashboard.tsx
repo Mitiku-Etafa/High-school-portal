@@ -65,6 +65,22 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.19, 1, 0.22, 1] } }
 } as any;
 
+// 12-Month Overview Trend Data matching reference UI
+const REVENUE_12_MONTHS = [
+  { month: "Jan", revenue: 420000, registrations: 120 },
+  { month: "Feb", revenue: 480000, registrations: 140 },
+  { month: "Mar", revenue: 510000, registrations: 95 },
+  { month: "Apr", revenue: 390000, registrations: 80 },
+  { month: "May", revenue: 580000, registrations: 110 },
+  { month: "Jun", revenue: 640000, registrations: 165 },
+  { month: "Jul", revenue: 430000, registrations: 70 },
+  { month: "Aug", revenue: 780000, registrations: 240 },
+  { month: "Sep", revenue: 890000, registrations: 310 },
+  { month: "Oct", revenue: 520000, registrations: 145 },
+  { month: "Nov", revenue: 490000, registrations: 125 },
+  { month: "Dec", revenue: 610000, registrations: 180 },
+];
+
 // 1. Grade 12 vs Other Grades Performance Trajectory Data (Addressing "Why are Grade 12 results declining?")
 const GRADE_TREND_DATA = [
   { term: "Term 1 (Quiz 1)", grade9: 82, grade10: 84, grade11: 79, grade12: 86 },
@@ -409,87 +425,128 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Strategic Decision & Early-Warning Executive Banner */}
+      {/* 1. Welcome Back Hero Banner matching reference UI */}
       <motion.div
         variants={itemVariants}
-        className="hero-banner-tinted flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden"
+        className="rounded-3xl bg-[#0088cc] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden"
       >
-        <div className="space-y-2 relative z-10">
-          <div className="alert-pill-warning inline-flex items-center gap-2 w-fit">
-            <span className="w-2 h-2 rounded-full bg-[#BE123C] animate-pulse" />
-            <span>Strategic Alert: Grade 12 Readiness Trajectory Lagging</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] mt-2">
-            How Are We Making Decisions Today?
-          </h2>
-          <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
-            Physics (58%) & Mathematics (64%) show severe passing bottlenecks in Grade 12 Natural Science. Two teachers are 2–3 weeks behind the national syllabus schedule.
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+            Welcome back!
+          </h1>
+          <p className="text-blue-100 text-sm sm:text-base font-normal mt-2">
+            Here's your platform overview for today.
           </p>
-        </div>
-
-        <div className="flex items-center gap-3 relative z-10 shrink-0">
-          <button
-            onClick={() => setDecisionTab("trajectory")}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50 shadow-xs cursor-pointer transition-all"
-          >
-            Analyze Trajectory
-          </button>
-          <button
-            onClick={() => {
-              const lagger = syllabusList.find(s => s.status === "Critical Lag") || syllabusList[0];
-              setSelectedRemedial(lagger);
-              setRemedialModalOpen(true);
-            }}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer transition-all"
-          >
-            <span>Dispatch Remedial Support</span>
-            <ArrowRight size={16} />
-          </button>
         </div>
       </motion.div>
 
-      {/* Primary KPI Stats */}
+      {/* 2. Primary KPI Stats (4 Cards matching reference UI) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <AdminStat
-          icon={<Users />}
-          label="Total Student Body"
+          icon={<School />}
+          label="Total Organizations"
           value={stats.totalStudents.toLocaleString()}
           detail="32 Sections • Grades 9–12"
-          badge="+4.2% YoY"
-          badgeType="ok"
+          badge="0% from last month"
           color="indigo"
           onClick={() => navigate("/dashboard/users")}
         />
         <AdminStat
-          icon={<UserCheck />}
-          label="Faculty & Allocation"
+          icon={<Users />}
+          label="Total Members"
           value={stats.totalTeachers.toString()}
           detail="100% Core Subjects Covered"
-          badge="Avg 22 Periods/Wk"
-          badgeType="info"
+          badge="0% from last month"
           color="emerald"
           onClick={() => navigate("/dashboard/admin/teacher-assignment")}
         />
         <AdminStat
-          icon={<GraduationCap />}
-          label="Grade 12 Pass Rate Readiness"
-          value="76.4%"
-          detail="Target: 85.0% National Pass"
-          badge="-3.2% vs Midterm"
-          badgeType="urgent"
-          color="amber"
-          onClick={() => setDecisionTab("subjects")}
-        />
-        <AdminStat
           icon={<DollarSign />}
-          label="Term Tuition & Resource Fund"
-          value={`ETB ${(stats.feeTotalETB / 1000000).toFixed(2)}M`}
+          label="Monthly Revenue"
+          value="0 ETB"
           detail={`${stats.feeCollectionRate}% via Telebirr / CBE`}
-          badge="ETB Ledger"
-          badgeType="ok"
+          badge="0% from last month"
           color="purple"
           onClick={() => navigate("/dashboard/fees")}
         />
+        <AdminStat
+          icon={<Activity />}
+          label="Monthly Registrations"
+          value="76.4%"
+          detail="Target: 85.0% Pass Rate"
+          badge="0% from last month"
+          color="amber"
+          onClick={() => setDecisionTab("subjects")}
+        />
+      </div>
+
+      {/* 3. 12-Month Overview Charts Section matching reference UI */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Revenue Trend Card */}
+        <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <span className="text-[#0088cc] font-bold text-base">📈</span>
+              <h3 className="text-base font-bold text-slate-900">
+                Revenue Trend (Last 12 Months)
+              </h3>
+            </div>
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+              ↗ 0% from last month
+            </span>
+          </div>
+
+          <div className="h-[230px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={REVENUE_12_MONTHS}>
+                <defs>
+                  <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0088cc" stopOpacity={0.25}/>
+                    <stop offset="95%" stopColor="#0088cc" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} dy={8} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} tickFormatter={(v) => `${(v/1000)}k`} />
+                <Tooltip
+                  formatter={(val: any) => [`ETB ${Number(val).toLocaleString()}`, "Revenue"]}
+                  contentStyle={{ borderRadius: "14px", border: "1px solid #E2E8F0", boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}
+                />
+                <Area type="monotone" dataKey="revenue" stroke="#0088cc" strokeWidth={2.5} fill="url(#revGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </motion.div>
+
+        {/* Registrations Trend Card */}
+        <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <span className="text-emerald-500 font-bold text-base">👥</span>
+              <h3 className="text-base font-bold text-slate-900">
+                Registrations (Last 12 Months)
+              </h3>
+            </div>
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+              ↗ 0% from last month
+            </span>
+          </div>
+
+          <div className="h-[230px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={REVENUE_12_MONTHS}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }} dy={8} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748B", fontSize: 11 }} />
+                <Tooltip
+                  formatter={(val: any) => [`${val} registrations`, "Monthly Registrations"]}
+                  contentStyle={{ borderRadius: "14px", border: "1px solid #E2E8F0", boxShadow: "0 10px 25px rgba(0,0,0,0.08)" }}
+                />
+                <Bar dataKey="registrations" fill="#10B981" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </motion.div>
       </div>
 
       {/* Principal's Interactive Decision Cockpit */}
@@ -1335,33 +1392,32 @@ function AdminStat({ icon, label, value, detail, badge, badgeType = "info", colo
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="stat-card group cursor-pointer flex flex-col justify-between"
+      className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 hover:border-slate-200 transition-all cursor-pointer group flex flex-col justify-between"
     >
-      <div className="flex items-center justify-between mb-4">
-        <div className={cn("icon-chip", color)}>
-          {React.cloneElement(icon, { size: 22, strokeWidth: 2 })}
-        </div>
-        <ArrowUpRight size={18} className="text-slate-300 group-hover:text-slate-600 transition-colors" />
-      </div>
-      <div>
-        <p className="label">{label}</p>
-        <h4 className="value">{value}</h4>
-        <div className="mt-2.5 flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-slate-500 truncate">{detail}</span>
-          {badge && (
-            <span
-              className={cn(
-                "badge shrink-0 ml-1.5",
-                badgeType === "urgent"
-                  ? "badge-danger animate-pulse"
-                  : badgeType === "ok"
-                  ? "badge-success"
-                  : "badge-info"
-              )}
-            >
-              {badge}
-            </span>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+          {label}
+        </p>
+        <div
+          className={cn(
+            "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 -mt-1 -mr-1",
+            color === "indigo" ? "bg-sky-50 text-[#0088cc]" :
+            color === "emerald" ? "bg-emerald-50 text-emerald-600" :
+            color === "purple" ? "bg-purple-50 text-purple-600" :
+            "bg-amber-50 text-amber-600"
           )}
+        >
+          {React.cloneElement(icon, { size: 20, strokeWidth: 2.2 })}
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          {value}
+        </h4>
+        <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+          <span className="text-emerald-500 font-bold">↗</span>
+          <span>{badge || "0% from last month"}</span>
         </div>
       </div>
     </motion.div>

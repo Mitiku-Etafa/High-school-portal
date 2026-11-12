@@ -1011,33 +1011,32 @@ function HeroQuickLink({ icon, label, path }: { icon: React.ReactNode; label: st
 }
 
 function KPIStatCard({ label, value, badge, sublabel, trend, color, icon, onClick }: any) {
-  const iconColor =
-    color === "blue" ? "indigo" :
-    color === "emerald" ? "green" :
-    color === "violet" ? "purple" :
-    color === "amber" ? "amber" : "indigo";
+  const iconBg =
+    color === "blue" ? "bg-sky-50 text-[#0088cc]" :
+    color === "emerald" ? "bg-emerald-50 text-emerald-600" :
+    color === "violet" ? "bg-purple-50 text-purple-600" :
+    color === "amber" ? "bg-amber-50 text-amber-600" : "bg-sky-50 text-[#0088cc]";
 
   return (
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="stat-card group cursor-pointer flex flex-col justify-between"
+      className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-slate-200 transition-all cursor-pointer group flex flex-col justify-between"
     >
-      <div className="flex items-center justify-between mb-3">
-        <div className={cn("icon-chip", iconColor)}>
-          {React.cloneElement(icon, { size: 20, strokeWidth: 2.2 })}
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+          {label}
+        </p>
+        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 -mt-1 -mr-1", iconBg)}>
+          {React.cloneElement(icon, { size: 18, strokeWidth: 2.2 })}
         </div>
-        <span className="badge badge-info">
-          {badge}
-        </span>
       </div>
 
-      <div>
-        <p className="label">{label}</p>
-        <h4 className="value text-2xl">{value}</h4>
-        <p className="text-xs text-slate-500 font-medium mt-1">{sublabel}</p>
-        <div className="mt-2.5 pt-2 border-t border-[var(--border)] text-[11px] font-bold text-emerald-600">
-          {trend}
+      <div className="mt-4">
+        <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{value}</h4>
+        <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+          <span className="text-emerald-500 font-bold">↗</span>
+          <span className="truncate">{trend || sublabel}</span>
         </div>
       </div>
     </motion.div>

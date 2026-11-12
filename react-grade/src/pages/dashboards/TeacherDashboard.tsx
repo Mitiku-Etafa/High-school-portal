@@ -382,47 +382,44 @@ export default function TeacherDashboard() {
       animate="show"
       className="space-y-8 p-1 sm:p-2 font-sans"
     >
-      {/* Teacher Hero Banner */}
-      <div className="hero-banner flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="space-y-2 relative z-10">
-          <div className="alert-pill inline-flex items-center gap-2 w-fit">
-            <Sparkles size={13} className="text-amber-400" />
-            <span>Term 1 • Academic Year 2026/27 • Week 7</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-2">
-            Welcome back, <span className="text-indigo-400">{teacherName}</span>
+      {/* Teacher Hero Banner matching reference UI */}
+      <motion.div
+        variants={itemVariants}
+        className="rounded-3xl bg-[#0088cc] p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden"
+      >
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+            Welcome back!
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-white">{department}</span>
-            <span className="opacity-40">•</span>
-            <span>{teacherEmail}</span>
+          <p className="text-blue-100 text-sm sm:text-base font-normal mt-2">
+            Here's your teaching platform overview for today.
           </p>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap relative z-10">
           <button
             onClick={() => navigate("/dashboard/attendance-management")}
-            className="btn btn-primary"
+            className="px-4 py-2.5 rounded-xl bg-white text-[#0088cc] font-bold text-xs shadow-xs hover:bg-blue-50 transition-colors flex items-center gap-2 cursor-pointer"
           >
             <CheckSquare size={16} />
             <span>Take Attendance</span>
           </button>
           <button
             onClick={() => navigate("/dashboard/teacher/grades")}
-            className="btn btn-secondary !bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+            className="px-4 py-2.5 rounded-xl bg-white/15 text-white border border-white/20 font-bold text-xs hover:bg-white/25 transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Award size={16} />
             <span>Enter Marks</span>
           </button>
           <button
             onClick={() => navigate("/dashboard/teacher/announcements")}
-            className="btn btn-secondary !bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+            className="px-4 py-2.5 rounded-xl bg-white/15 text-white border border-white/20 font-bold text-xs hover:bg-white/25 transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Megaphone size={16} />
             <span>Post Notice</span>
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -1001,25 +998,32 @@ export default function TeacherDashboard() {
 }
 
 function TeacherStatCard({ label, value, sub, icon, color = "indigo", onClick }: any) {
-  const iconColor =
-    color === "blue" ? "indigo" :
-    color === "emerald" ? "green" :
-    color === "violet" ? "purple" :
-    color === "rose" ? "amber" : "indigo";
+  const iconBg =
+    color === "blue" ? "bg-sky-50 text-[#0088cc]" :
+    color === "emerald" ? "bg-emerald-50 text-emerald-600" :
+    color === "violet" ? "bg-purple-50 text-purple-600" :
+    color === "rose" ? "bg-rose-50 text-rose-600" : "bg-sky-50 text-[#0088cc]";
 
   return (
     <motion.div
       variants={itemVariants}
       onClick={onClick}
-      className="stat-card group cursor-pointer flex flex-col justify-between"
+      className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-slate-200 transition-all cursor-pointer group flex flex-col justify-between"
     >
-      <div className={cn("icon-chip mb-3", iconColor)}>
-        {icon}
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+          {label}
+        </p>
+        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 -mt-1 -mr-1", iconBg)}>
+          {React.cloneElement(icon, { size: 18, strokeWidth: 2.2 })}
+        </div>
       </div>
-      <div>
-        <p className="label">{label}</p>
-        <h4 className="value text-2xl sm:text-3xl">{value}</h4>
-        <p className="text-[11px] font-semibold text-slate-500 mt-1 truncate">{sub}</p>
+      <div className="mt-4">
+        <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{value}</h4>
+        <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+          <span className="text-emerald-500 font-bold">↗</span>
+          <span className="truncate">{sub}</span>
+        </div>
       </div>
     </motion.div>
   );

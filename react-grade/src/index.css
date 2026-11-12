@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /* ==========================================================
-   EduPortal – Bright White Professional Admin Theme
+   OMMS Modern SaaS Dashboard Theme
    ========================================================== */
 
 :root {
   /* Backgrounds */
-  --bg-page:        #ffffff;   /* bright white page */
+  --bg-page:        #f4f6fa;   /* subtle modern grey-blue page */
   --bg-surface:     #ffffff;   /* cards, header, sidebar */
   --bg-subtle:      #f8fafc;   /* hover rows, inputs, chips */
-  --bg-hero:        #0f172a;   /* dark feature banner (kept for contrast) */
+  --bg-hero:        #0088cc;   /* vibrant electric blue hero banner */
 
   /* Text */
   --text-strong:    #0f172a;   /* headings, key numbers */
@@ -18,23 +18,23 @@
   --text-faint:     #94a3b8;   /* placeholders, icons */
 
   /* Brand */
-  --primary:        #4f46e5;
-  --primary-hover:  #4338ca;
-  --primary-soft:   #eef2ff;
-  --accent:         #2563eb;
+  --primary:        #0088cc;
+  --primary-hover:  #0074b7;
+  --primary-soft:   #e0f2fe;
+  --accent:         #0088cc;
 
   /* Status */
-  --success:        #059669;  --success-soft: #ecfdf5;
-  --warning:        #d97706;  --warning-soft: #fffbeb;
-  --danger:         #e11d48;  --danger-soft:  #fff1f2;
+  --success:        #10b981;  --success-soft: #ecfdf5;
+  --warning:        #f59e0b;  --warning-soft: #fffbeb;
+  --danger:         #ef4444;  --danger-soft:  #fef2f2;
   --info:           #0284c7;  --info-soft:    #f0f9ff;
 
   /* Lines & depth */
-  --border:         #e2e8f0;
-  --border-strong:  #cbd5e1;
-  --shadow-sm:      0 1px 2px rgba(15, 23, 42, .05);
-  --shadow-md:      0 4px 12px rgba(15, 23, 42, .06);
-  --shadow-lg:      0 12px 32px rgba(15, 23, 42, .10);
+  --border:         #edf0f5;
+  --border-strong:  #e2e8f0;
+  --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md:      0 4px 16px rgba(0, 0, 0, 0.05);
+  --shadow-lg:      0 12px 32px rgba(0, 0, 0, 0.08);
 
   /* Shape */
   --radius-sm: 8px;
@@ -110,15 +110,15 @@ a.link:hover, .brand-link:hover {
   background-color: #f1f5f9;
   color: #0f172a;
 }
-/* Active state: high contrast vibrant indigo with crystal-clear pure white text */
+/* Active state: vibrant blue with crystal-clear pure white text */
 .sidebar a.active,
 .sidebar a.active:hover,
 .sidebar .nav-item.active,
 .sidebar .nav-item.active:hover {
-  background-color: #4f46e5 !important;
+  background-color: #0088cc !important;
   color: #ffffff !important;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 136, 204, 0.25);
 }
 .sidebar a.active span,
 .sidebar a.active:hover span,
@@ -222,26 +222,26 @@ a.link:hover, .brand-link:hover {
 
 /* ---------- Hero / alert banner ---------- */
 .hero-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  color: #e2e8f0;
-  border-radius: var(--radius-xl);
-  padding: 40px;
-  box-shadow: var(--shadow-lg);
+  background: #0088cc;
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 32px 36px;
+  box-shadow: 0 4px 20px rgba(0, 136, 204, 0.16);
 }
 .hero-banner h1,
-.hero-banner h2 { color: #fff; }
-.hero-banner p  { color: #cbd5e1; }
+.hero-banner h2 { color: #ffffff; }
+.hero-banner p  { color: rgba(255, 255, 255, 0.9); }
 
 .hero-banner-tinted {
-  background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%);
-  border: 1px solid #E0E7FF;
-  border-radius: var(--radius-xl);
+  background: #0088cc;
+  border: none;
+  border-radius: 24px;
   padding: 32px 36px;
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.04);
+  box-shadow: 0 4px 20px rgba(0, 136, 204, 0.16);
 }
 .hero-banner-tinted h1,
-.hero-banner-tinted h2 { color: #0F172A; }
-.hero-banner-tinted p  { color: #475569; }
+.hero-banner-tinted h2 { color: #ffffff; }
+.hero-banner-tinted p  { color: rgba(255, 255, 255, 0.9); }
 
 .alert-pill {
   background: rgba(225, 29, 72, .18);
@@ -269,14 +269,14 @@ a.link:hover, .brand-link:hover {
 .card, .stat-card {
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   padding: 24px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: box-shadow .2s, border-color .2s;
 }
 .card:hover, .stat-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 .stat-card .label {
   color: var(--text-muted);
