@@ -31,10 +31,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
+    if (token && token !== "null" && token !== "undefined") {
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       checkAuth();
     } else {
+      localStorage.removeItem("token");
+      delete axios.defaults.headers.common["Authorization"];
       setLoading(false);
     }
   }, []);

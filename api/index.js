@@ -6,7 +6,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
 });
 
 // app.ts
-import dotenv2 from "dotenv";
+import dotenv3 from "dotenv";
 import express from "express";
 import cors from "cors";
 
@@ -2419,6 +2419,7 @@ router16.post("/", async (req, res) => {
 var schedule_default = router16;
 
 // backend/routes/auth.ts
+import dotenv2 from "dotenv";
 import { Router as Router17 } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -2736,8 +2737,9 @@ async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink,
 
 // backend/routes/auth.ts
 import { Op as Op5 } from "sequelize";
+dotenv2.config();
 var router17 = Router17();
-var JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+var getJwtSecret = () => process.env.JWT_SECRET || "your-secret-key-change-in-production";
 var settingsTableSyncPromise = null;
 var ensureSettingsTable = () => {
   if (!settingsTableSyncPromise) {
@@ -2794,18 +2796,22 @@ function resolveBaseUrl(req) {
 var verifyAdmin = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      return res.status(401).json({ error: "Unauthorized" });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "Missing authorization token. Please log out and sign in again." });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
+    if (!token || token === "null" || token === "undefined") {
+      return res.status(401).json({ error: "Session token is missing. Please log out and sign in again." });
+    }
+    const decoded = jwt.verify(token, getJwtSecret());
     if (decoded.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
     }
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ error: "Unauthorized" });
+    console.warn("verifyAdmin failed:", error?.message || error);
+    res.status(401).json({ error: "Your session has expired or is invalid. Please log out and sign in again." });
   }
 };
 var createAndSendActivationLink = async (req, email, name, role, userId, identifier) => {
@@ -3152,7 +3158,7 @@ router17.post("/register", verifyAdmin, async (req, res) => {
         return res.status(400).json({ error: "Invalid role" });
     }
     await deleteAuthCode("verif_code", cleanEmail);
-    const token = jwt.sign({ userId, role, email: cleanEmail }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: cleanEmail }, getJwtSecret(), { expiresIn: "7d" });
     res.json({
       user: {
         id: userId,
@@ -3249,7 +3255,7 @@ router17.post("/login", async (req, res) => {
     if (!passwordMatch) {
       return res.status(401).json({ error: "Invalid credentials. Incorrect password." });
     }
-    const token = jwt.sign({ userId, role, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: user.email }, getJwtSecret(), { expiresIn: "7d" });
     res.json({
       user: {
         id: userId,
@@ -3388,7 +3394,10 @@ router17.get("/me", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET);
+    if (!token || token === "null" || token === "undefined") {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const decoded = jwt.verify(token, getJwtSecret());
     let user = null;
     switch (decoded.role) {
       case "admin":
@@ -3427,7 +3436,7 @@ var auth_default = router17;
 import { Router as Router18 } from "express";
 import jwt2 from "jsonwebtoken";
 var router18 = Router18();
-var JWT_SECRET2 = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+var JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 var inMemoryAnnouncements = [];
 var inMemoryIdCounter = 1;
 var initializeInMemoryData = () => {
@@ -3510,7 +3519,7 @@ var verifyAuth = (req, res, next) => {
       return res.status(401).json({ error: "Unauthorized - no token" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt2.verify(token, JWT_SECRET2);
+    const decoded = jwt2.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {
@@ -4412,7 +4421,7 @@ router29.get("/course/:courseId", async (req, res) => {
 var resources_default = router29;
 
 // app.ts
-dotenv2.config();
+dotenv3.config();
 var app = express();
 app.use(cors());
 app.use(express.json());

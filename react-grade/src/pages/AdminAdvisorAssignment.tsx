@@ -24,6 +24,7 @@ export default function AdminAdvisorAssignment() {
   const loadData = async () => {
     try {
       const token = localStorage.getItem("token");
+      if (!token || token === "null" || token === "undefined") return;
       const [teachersRes, studentsRes] = await Promise.all([
         axios.get("/api/auth/teachers", {
           headers: { Authorization: `Bearer ${token}` },

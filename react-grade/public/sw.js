@@ -1,5 +1,5 @@
 // GradePortal Service Worker - Offline Shell & Study Resource Cache
-const CACHE_NAME = 'gradeportal-cache-v1';
+const CACHE_NAME = 'gradeportal-cache-v2';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -32,13 +32,13 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests and never intercept backend API requests
+  // Only handle same-origin GET requests and never intercept backend API requests
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
 
-  // Skip API requests, extensions, sockjs, vite hot-reload
   if (
+    url.origin !== self.location.origin ||
     url.pathname.startsWith('/api') ||
     url.protocol.startsWith('chrome-extension') ||
     url.pathname.includes('/@vite/') ||
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: Stale-While-Revalidate
+  // Static assets: Stale-While-Revalidate (always return a valid Response)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
@@ -75,10 +75,9 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(() => cachedResponse || new Response('', { status: 503, statusText: 'Service Unavailable' }));
 
       return cachedResponse || fetchPromise;
     })
   );
 });
-

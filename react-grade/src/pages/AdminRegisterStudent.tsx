@@ -34,6 +34,11 @@ export default function AdminRegisterStudent() {
 
     try {
       const token = localStorage.getItem("token");
+      if (!token || token === "null" || token === "undefined") {
+        setError("Your admin session is missing or expired. Please sign out and sign in again.");
+        setLoading(false);
+        return;
+      }
       const res = await axios.post(
         "/api/auth/admin/register-student",
         {
@@ -141,7 +146,7 @@ export default function AdminRegisterStudent() {
           <div className="space-y-3">
             <label className="text-sm font-black text-slate-700 uppercase tracking-wider">Grade Level *</label>
             <select
-            title="select grade level"
+              title="select grade level"
               value={year}
               onChange={(e) => setYear(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-4 text-sm font-semibold focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all outline-none appearance-none"

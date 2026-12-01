@@ -40,6 +40,11 @@ export default function AdminCreateTeacher() {
 
     try {
       const token = localStorage.getItem("token");
+      if (!token || token === "null" || token === "undefined") {
+        setError("Your admin session is missing or expired. Please sign out and sign in again.");
+        setLoading(false);
+        return;
+      }
       const res = await axios.post(
         "/api/auth/admin/create-teacher",
         {
@@ -85,7 +90,7 @@ export default function AdminCreateTeacher() {
         </Link>
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm"
@@ -116,8 +121,8 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Full Name *</label>
               <div className="relative group">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Ms. John Smith"
@@ -131,8 +136,8 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Teacher ID *</label>
               <div className="relative group">
                 <Key className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={teacherId}
                   onChange={(e) => setTeacherId(e.target.value)}
                   placeholder="e.g. T-1001"
@@ -148,8 +153,8 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Email Address *</label>
               <div className="relative group">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="teacher@school.edu"
@@ -163,8 +168,8 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Phone Number *</label>
               <div className="relative group">
                 <PhoneCall className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
-                  type="tel" 
+                <input
+                  type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+251 911 223344"
@@ -180,7 +185,7 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Temporary Password *</label>
               <div className="relative group">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
+                <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -202,7 +207,7 @@ export default function AdminCreateTeacher() {
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Confirm Password *</label>
               <div className="relative group">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
-                <input 
+                <input
                   type={showConfirmPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -227,8 +232,8 @@ export default function AdminCreateTeacher() {
             </div>
           )}
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl py-4 font-bold text-base shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group disabled:opacity-70"
           >

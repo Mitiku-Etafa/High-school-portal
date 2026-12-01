@@ -31,6 +31,11 @@ export default function AdminRegisterParent() {
 
     try {
       const token = localStorage.getItem("token");
+      if (!token || token === "null" || token === "undefined") {
+        setError("Your admin session is missing or expired. Please sign out and sign in again.");
+        setLoading(false);
+        return;
+      }
       const res = await axios.post(
         "/api/auth/admin/register-parent",
         {

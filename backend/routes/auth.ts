@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import { Router } from "express";
 import { Admin, Teacher, Student, Parent, SystemSetting } from "../models";
 import bcrypt from "bcryptjs";
@@ -6,7 +9,7 @@ import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeChangePasswor
 import { Op } from "sequelize";
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+const getJwtSecret = () => process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
 interface VerificationCodeRecord {
   code: string;
@@ -86,12 +89,16 @@ function resolveBaseUrl(req: any): string {
 const verifyAdmin = async (req: any, res: any, next: any) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      return res.status(401).json({ error: "Unauthorized" });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "Missing authorization token. Please log out and sign in again." });
     }
 
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    if (!token || token === "null" || token === "undefined") {
+      return res.status(401).json({ error: "Session token is missing. Please log out and sign in again." });
+    }
+
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     if (decoded.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -99,8 +106,9 @@ const verifyAdmin = async (req: any, res: any, next: any) => {
 
     req.user = decoded;
     next();
-  } catch (error) {
-    res.status(401).json({ error: "Unauthorized" });
+  } catch (error: any) {
+    console.warn("verifyAdmin failed:", error?.message || error);
+    res.status(401).json({ error: "Your session has expired or is invalid. Please log out and sign in again." });
   }
 };
 
@@ -554,7 +562,7 @@ router.post("/register", verifyAdmin, async (req, res) => {
     await deleteAuthCode("verif_code", cleanEmail);
 
     // Generate JWT
-    const token = jwt.sign({ userId, role, email: cleanEmail }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: cleanEmail }, getJwtSecret(), { expiresIn: "7d" });
 
     res.json({ 
       user: { 
@@ -670,7 +678,7 @@ router.post("/login", async (req, res) => {
     }
 
     // Generate JWT
-    const token = jwt.sign({ userId, role, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ userId, role, email: user.email }, getJwtSecret(), { expiresIn: "7d" });
 
     res.json({ 
       user: { 
@@ -844,7 +852,10 @@ router.get("/me", async (req, res) => {
     }
 
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    if (!token || token === "null" || token === "undefined") {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     
     let user: any = null;
     switch (decoded.role) {
