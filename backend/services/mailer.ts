@@ -6,7 +6,7 @@ interface SendCodeOptions {
   name?: string;
 }
 
-export async function sendVerificationEmail({ to, code, name }: SendCodeOptions): Promise<{ success: boolean; devCode?: string; message: string }> {
+export async function sendVerificationEmail({ to, code, name }: SendCodeOptions): Promise<{ success: boolean; emailSent: boolean; devCode?: string; message: string }> {
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
   const smtpUser = process.env.SMTP_USER;
@@ -82,12 +82,14 @@ export async function sendVerificationEmail({ to, code, name }: SendCodeOptions)
 
       return {
         success: true,
+        emailSent: true,
         message: `Verification code sent to ${to}`,
       };
     } catch (err: any) {
       console.error("Failed to send real SMTP email, falling back to local verification:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         message: `Email sending failed via SMTP, verification code generated for ${to}`,
       };
@@ -97,12 +99,13 @@ export async function sendVerificationEmail({ to, code, name }: SendCodeOptions)
   // Development fallback when no SMTP configured in .env
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     message: `Verification code logged for ${to} (Configure SMTP in .env for live email delivery)`,
   };
 }
 
-export async function sendPasswordResetEmail({ to, code, name }: SendCodeOptions): Promise<{ success: boolean; devCode?: string; message: string }> {
+export async function sendPasswordResetEmail({ to, code, name }: SendCodeOptions): Promise<{ success: boolean; emailSent: boolean; devCode?: string; message: string }> {
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
   const smtpUser = process.env.SMTP_USER;
@@ -177,12 +180,14 @@ export async function sendPasswordResetEmail({ to, code, name }: SendCodeOptions
 
       return {
         success: true,
+        emailSent: true,
         message: `Password reset code sent to ${to}`,
       };
     } catch (err: any) {
       console.error("Failed to send SMTP reset email, falling back to local logging:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         message: `Email sending failed via SMTP, reset code generated for ${to}`,
       };
@@ -191,6 +196,7 @@ export async function sendPasswordResetEmail({ to, code, name }: SendCodeOptions
 
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     message: `Reset code logged for ${to} (Configure SMTP in .env for live email delivery)`,
   };
@@ -205,7 +211,7 @@ interface WelcomeEmailOptions {
   identifier?: string;
 }
 
-export async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink, identifier }: WelcomeEmailOptions): Promise<{ success: boolean; devCode?: string; resetLink: string; message: string }> {
+export async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink, identifier }: WelcomeEmailOptions): Promise<{ success: boolean; emailSent: boolean; devCode?: string; resetLink: string; message: string }> {
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
   const smtpUser = process.env.SMTP_USER;
@@ -316,6 +322,7 @@ export async function sendWelcomeChangePasswordEmail({ to, name, role, code, res
 
       return {
         success: true,
+        emailSent: true,
         resetLink,
         message: `Welcome and password setup link dispatched to ${to}`,
       };
@@ -323,15 +330,17 @@ export async function sendWelcomeChangePasswordEmail({ to, name, role, code, res
       console.error("Failed to send welcome email via SMTP, falling back to local link logging:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         resetLink,
-        message: `Welcome email logged for ${to}`,
+        message: `Email sending failed via SMTP, welcome link logged for ${to}`,
       };
     }
   }
 
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     resetLink,
     message: `Account created. Welcome & change password link logged for ${to}`,

@@ -2495,12 +2495,14 @@ async function sendVerificationEmail({ to, code, name }) {
       });
       return {
         success: true,
+        emailSent: true,
         message: `Verification code sent to ${to}`
       };
     } catch (err) {
       console.error("Failed to send real SMTP email, falling back to local verification:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         message: `Email sending failed via SMTP, verification code generated for ${to}`
       };
@@ -2508,6 +2510,7 @@ async function sendVerificationEmail({ to, code, name }) {
   }
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     message: `Verification code logged for ${to} (Configure SMTP in .env for live email delivery)`
   };
@@ -2582,12 +2585,14 @@ async function sendPasswordResetEmail({ to, code, name }) {
       });
       return {
         success: true,
+        emailSent: true,
         message: `Password reset code sent to ${to}`
       };
     } catch (err) {
       console.error("Failed to send SMTP reset email, falling back to local logging:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         message: `Email sending failed via SMTP, reset code generated for ${to}`
       };
@@ -2595,6 +2600,7 @@ async function sendPasswordResetEmail({ to, code, name }) {
   }
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     message: `Reset code logged for ${to} (Configure SMTP in .env for live email delivery)`
   };
@@ -2704,6 +2710,7 @@ async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink,
       });
       return {
         success: true,
+        emailSent: true,
         resetLink,
         message: `Welcome and password setup link dispatched to ${to}`
       };
@@ -2711,14 +2718,16 @@ async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink,
       console.error("Failed to send welcome email via SMTP, falling back to local link logging:", err?.message || err);
       return {
         success: true,
+        emailSent: false,
         devCode: code,
         resetLink,
-        message: `Welcome email logged for ${to}`
+        message: `Email sending failed via SMTP, welcome link logged for ${to}`
       };
     }
   }
   return {
     success: true,
+    emailSent: false,
     devCode: code,
     resetLink,
     message: `Account created. Welcome & change password link logged for ${to}`
@@ -2729,8 +2738,59 @@ async function sendWelcomeChangePasswordEmail({ to, name, role, code, resetLink,
 import { Op as Op5 } from "sequelize";
 var router17 = Router17();
 var JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
-var verificationCodes = /* @__PURE__ */ new Map();
-var resetCodes = /* @__PURE__ */ new Map();
+var settingsTableSyncPromise = null;
+var ensureSettingsTable = () => {
+  if (!settingsTableSyncPromise) {
+    settingsTableSyncPromise = SystemSetting.sync().catch((err) => {
+      settingsTableSyncPromise = null;
+      throw err;
+    });
+  }
+  return settingsTableSyncPromise;
+};
+async function setAuthCode(prefix, email, record) {
+  await ensureSettingsTable();
+  await SystemSetting.upsert({
+    key: `${prefix}:${email}`,
+    value: record,
+    description: `Auth ${prefix} token`
+  });
+}
+async function getAuthCode(prefix, email) {
+  await ensureSettingsTable();
+  const row = await SystemSetting.findByPk(`${prefix}:${email}`);
+  if (!row) return null;
+  const raw = row.value;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  return raw || null;
+}
+async function deleteAuthCode(prefix, email) {
+  await ensureSettingsTable();
+  await SystemSetting.destroy({ where: { key: `${prefix}:${email}` } });
+}
+function resolveBaseUrl(req) {
+  const candidates = [req.get("origin"), req.get("referer"), process.env.CLIENT_URL];
+  for (const candidate of candidates) {
+    if (candidate) {
+      try {
+        return new URL(candidate).origin;
+      } catch {
+      }
+    }
+  }
+  const host = req.get("x-forwarded-host") || req.get("host");
+  if (host) {
+    const proto = req.get("x-forwarded-proto") || req.protocol || "https";
+    return `${proto}://${host}`;
+  }
+  return `http://localhost:${process.env.PORT || 3e3}`;
+}
 var verifyAdmin = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -2752,15 +2812,14 @@ var createAndSendActivationLink = async (req, email, name, role, userId, identif
   const cleanEmail = email.trim().toLowerCase();
   const code = Math.floor(1e5 + Math.random() * 9e5).toString();
   const expiresAt = Date.now() + 48 * 60 * 60 * 1e3;
-  resetCodes.set(cleanEmail, {
+  await setAuthCode("reset_code", cleanEmail, {
     code,
     expiresAt,
     role,
     userId,
     displayName: name
   });
-  const origin = req.get("origin") || req.get("referer") || process.env.CLIENT_URL || `http://localhost:${process.env.PORT || 3e3}`;
-  const baseUrl = origin.replace(/\/$/, "");
+  const baseUrl = resolveBaseUrl(req);
   const resetLink = `${baseUrl}/reset-password?email=${encodeURIComponent(cleanEmail)}&code=${code}`;
   const mailResult = await sendWelcomeChangePasswordEmail({
     to: cleanEmail,
@@ -2794,7 +2853,8 @@ router17.post("/admin/create-teacher", verifyAdmin, async (req, res) => {
     });
     const activation = await createAndSendActivationLink(req, email, fullName, "teacher", userId, teacherId);
     res.json({
-      message: `Teacher account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent ? `Teacher account created successfully. Verification and change-password link sent to ${email}` : `Teacher account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       teacher: {
         id: userId,
         email,
@@ -2897,7 +2957,8 @@ router17.post("/admin/register-student", verifyAdmin, async (req, res) => {
     });
     const activation = await createAndSendActivationLink(req, email, displayName, "student", userId, studentId);
     res.json({
-      message: `Student account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent ? `Student account created successfully. Verification and change-password link sent to ${email}` : `Student account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       student: {
         id: userId,
         email,
@@ -2939,7 +3000,8 @@ router17.post("/admin/register-parent", verifyAdmin, async (req, res) => {
     });
     const activation = await createAndSendActivationLink(req, email, displayName, "parent", userId, studentId);
     res.json({
-      message: `Parent account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent ? `Parent account created successfully. Verification and change-password link sent to ${email}` : `Parent account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       parent: {
         id: userId,
         email,
@@ -2970,7 +3032,7 @@ router17.post("/send-verification-code", verifyAdmin, async (req, res) => {
     }
     const code = Math.floor(1e5 + Math.random() * 9e5).toString();
     const expiresAt = Date.now() + 10 * 60 * 1e3;
-    verificationCodes.set(cleanEmail, {
+    await setAuthCode("verif_code", cleanEmail, {
       code,
       expiresAt,
       verified: false,
@@ -2982,8 +3044,9 @@ router17.post("/send-verification-code", verifyAdmin, async (req, res) => {
       name: displayName
     });
     res.json({
-      message: `Confirmation code sent to ${cleanEmail}`,
+      message: mailResult.emailSent ? `Confirmation code sent to ${cleanEmail}` : `Confirmation code generated for ${cleanEmail} (email delivery fallback)`,
       email: cleanEmail,
+      emailSent: mailResult.emailSent,
       devCode: mailResult.devCode
     });
   } catch (error) {
@@ -2998,19 +3061,19 @@ router17.post("/verify-code", async (req, res) => {
       return res.status(400).json({ error: "Email and confirmation code are required" });
     }
     const cleanEmail = email.trim().toLowerCase();
-    const record = verificationCodes.get(cleanEmail);
+    const record = await getAuthCode("verif_code", cleanEmail);
     if (!record) {
       return res.status(400).json({ error: "No confirmation code requested for this email. Please click Resend Code." });
     }
     if (Date.now() > record.expiresAt) {
-      verificationCodes.delete(cleanEmail);
+      await deleteAuthCode("verif_code", cleanEmail);
       return res.status(400).json({ error: "Confirmation code has expired. Please request a new code." });
     }
     if (record.code !== code.trim()) {
       return res.status(400).json({ error: "Invalid confirmation code. Please check your email and try again." });
     }
     record.verified = true;
-    verificationCodes.set(cleanEmail, record);
+    await setAuthCode("verif_code", cleanEmail, record);
     res.json({
       verified: true,
       message: "Email address successfully verified!"
@@ -3034,7 +3097,7 @@ router17.post("/register", verifyAdmin, async (req, res) => {
     if (existingAdmin || existingTeacher || existingStudent || existingParent) {
       return res.status(400).json({ error: "User with this email already exists" });
     }
-    const record = verificationCodes.get(cleanEmail);
+    const record = await getAuthCode("verif_code", cleanEmail);
     if (verificationCode) {
       if (!record || record.code !== verificationCode.trim()) {
         return res.status(400).json({ error: "Invalid email confirmation code. Please verify the code sent to your email." });
@@ -3088,7 +3151,7 @@ router17.post("/register", verifyAdmin, async (req, res) => {
       default:
         return res.status(400).json({ error: "Invalid role" });
     }
-    verificationCodes.delete(cleanEmail);
+    await deleteAuthCode("verif_code", cleanEmail);
     const token = jwt.sign({ userId, role, email: cleanEmail }, JWT_SECRET, { expiresIn: "7d" });
     res.json({
       user: {
@@ -3249,7 +3312,7 @@ router17.post("/forgot-password", async (req, res) => {
     }
     const code = Math.floor(1e5 + Math.random() * 9e5).toString();
     const expiresAt = Date.now() + 15 * 60 * 1e3;
-    resetCodes.set(cleanEmail, {
+    await setAuthCode("reset_code", cleanEmail, {
       code,
       expiresAt,
       role,
@@ -3262,8 +3325,9 @@ router17.post("/forgot-password", async (req, res) => {
       name: user.displayName
     });
     res.json({
-      message: `Password reset instructions and verification code sent to ${cleanEmail}`,
+      message: mailResult.emailSent ? `Password reset instructions and verification code sent to ${cleanEmail}` : `Reset code generated for ${cleanEmail} (email delivery fallback)`,
       email: cleanEmail,
+      emailSent: mailResult.emailSent,
       devCode: mailResult.devCode
     });
   } catch (error) {
@@ -3281,12 +3345,12 @@ router17.post("/reset-password", async (req, res) => {
       return res.status(400).json({ error: "Password must be at least 6 characters long." });
     }
     const cleanEmail = email.trim().toLowerCase();
-    const record = resetCodes.get(cleanEmail);
+    const record = await getAuthCode("reset_code", cleanEmail);
     if (!record) {
       return res.status(400).json({ error: "No password reset request found for this email. Please request a new code." });
     }
     if (Date.now() > record.expiresAt) {
-      resetCodes.delete(cleanEmail);
+      await deleteAuthCode("reset_code", cleanEmail);
       return res.status(400).json({ error: "Reset code has expired. Please request a new code." });
     }
     if (record.code !== code.trim()) {
@@ -3307,7 +3371,7 @@ router17.post("/reset-password", async (req, res) => {
         await Parent.update({ password: hashedPassword }, { where: { userId: record.userId } });
         break;
     }
-    resetCodes.delete(cleanEmail);
+    await deleteAuthCode("reset_code", cleanEmail);
     res.json({
       success: true,
       message: "Your password has been successfully reset. You can now log in with your new credentials."

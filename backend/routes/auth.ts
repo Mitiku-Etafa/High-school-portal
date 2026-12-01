@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Admin, Teacher, Student, Parent } from "../models";
+import { Admin, Teacher, Student, Parent, SystemSetting } from "../models";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeChangePasswordEmail } from "../services/mailer";
@@ -8,11 +8,79 @@ import { Op } from "sequelize";
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
-// Verification code store: email -> { code, expiresAt, verified, displayName }
-const verificationCodes = new Map<string, { code: string; expiresAt: number; verified: boolean; displayName?: string }>();
+interface VerificationCodeRecord {
+  code: string;
+  expiresAt: number;
+  verified: boolean;
+  displayName?: string;
+}
 
-// Password reset code store: email -> { code, expiresAt, role, userId, displayName }
-const resetCodes = new Map<string, { code: string; expiresAt: number; role: string; userId: string; displayName?: string }>();
+interface ResetCodeRecord {
+  code: string;
+  expiresAt: number;
+  role: string;
+  userId: string;
+  displayName?: string;
+}
+
+let settingsTableSyncPromise: Promise<any> | null = null;
+const ensureSettingsTable = () => {
+  if (!settingsTableSyncPromise) {
+    settingsTableSyncPromise = SystemSetting.sync().catch((err: any) => {
+      settingsTableSyncPromise = null;
+      throw err;
+    });
+  }
+  return settingsTableSyncPromise;
+};
+
+async function setAuthCode<T>(prefix: string, email: string, record: T): Promise<void> {
+  await ensureSettingsTable();
+  await SystemSetting.upsert({
+    key: `${prefix}:${email}`,
+    value: record as any,
+    description: `Auth ${prefix} token`,
+  });
+}
+
+async function getAuthCode<T>(prefix: string, email: string): Promise<T | null> {
+  await ensureSettingsTable();
+  const row = await SystemSetting.findByPk(`${prefix}:${email}`);
+  if (!row) return null;
+  const raw = row.value;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+  return (raw as T) || null;
+}
+
+async function deleteAuthCode(prefix: string, email: string): Promise<void> {
+  await ensureSettingsTable();
+  await SystemSetting.destroy({ where: { key: `${prefix}:${email}` } });
+}
+
+function resolveBaseUrl(req: any): string {
+  const candidates = [req.get("origin"), req.get("referer"), process.env.CLIENT_URL];
+  for (const candidate of candidates) {
+    if (candidate) {
+      try {
+        return new URL(candidate).origin;
+      } catch {
+        // Ignore malformed URL and try next candidate
+      }
+    }
+  }
+  const host = req.get("x-forwarded-host") || req.get("host");
+  if (host) {
+    const proto = req.get("x-forwarded-proto") || req.protocol || "https";
+    return `${proto}://${host}`;
+  }
+  return `http://localhost:${process.env.PORT || 3000}`;
+}
 
 // Verify admin middleware
 const verifyAdmin = async (req: any, res: any, next: any) => {
@@ -42,7 +110,7 @@ const createAndSendActivationLink = async (req: any, email: string, name: string
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   const expiresAt = Date.now() + 48 * 60 * 60 * 1000; // 48 hours for new registration activation
 
-  resetCodes.set(cleanEmail, {
+  await setAuthCode<ResetCodeRecord>("reset_code", cleanEmail, {
     code,
     expiresAt,
     role,
@@ -50,8 +118,7 @@ const createAndSendActivationLink = async (req: any, email: string, name: string
     displayName: name,
   });
 
-  const origin = req.get("origin") || req.get("referer") || process.env.CLIENT_URL || `http://localhost:${process.env.PORT || 3000}`;
-  const baseUrl = origin.replace(/\/$/, "");
+  const baseUrl = resolveBaseUrl(req);
   const resetLink = `${baseUrl}/reset-password?email=${encodeURIComponent(cleanEmail)}&code=${code}`;
 
   const mailResult = await sendWelcomeChangePasswordEmail({
@@ -99,7 +166,10 @@ router.post("/admin/create-teacher", verifyAdmin, async (req, res) => {
     const activation = await createAndSendActivationLink(req, email, fullName, "teacher", userId, teacherId);
 
     res.json({ 
-      message: `Teacher account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent
+        ? `Teacher account created successfully. Verification and change-password link sent to ${email}`
+        : `Teacher account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       teacher: {
         id: userId,
         email,
@@ -234,7 +304,10 @@ router.post("/admin/register-student", verifyAdmin, async (req, res) => {
     const activation = await createAndSendActivationLink(req, email, displayName, "student", userId, studentId);
 
     res.json({ 
-      message: `Student account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent
+        ? `Student account created successfully. Verification and change-password link sent to ${email}`
+        : `Student account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       student: {
         id: userId,
         email,
@@ -290,7 +363,10 @@ router.post("/admin/register-parent", verifyAdmin, async (req, res) => {
     const activation = await createAndSendActivationLink(req, email, displayName, "parent", userId, studentId);
 
     res.json({ 
-      message: `Parent account created successfully. Verification and change-password link sent to ${email}`,
+      message: activation.mailResult.emailSent
+        ? `Parent account created successfully. Verification and change-password link sent to ${email}`
+        : `Parent account created successfully. Email delivery fallback active for ${email}`,
+      emailSent: activation.mailResult.emailSent,
       parent: {
         id: userId,
         email,
@@ -330,7 +406,7 @@ router.post("/send-verification-code", verifyAdmin, async (req, res) => {
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
 
-    verificationCodes.set(cleanEmail, {
+    await setAuthCode<VerificationCodeRecord>("verif_code", cleanEmail, {
       code,
       expiresAt,
       verified: false,
@@ -344,8 +420,11 @@ router.post("/send-verification-code", verifyAdmin, async (req, res) => {
     });
 
     res.json({
-      message: `Confirmation code sent to ${cleanEmail}`,
+      message: mailResult.emailSent
+        ? `Confirmation code sent to ${cleanEmail}`
+        : `Confirmation code generated for ${cleanEmail} (email delivery fallback)`,
       email: cleanEmail,
+      emailSent: mailResult.emailSent,
       devCode: mailResult.devCode,
     });
   } catch (error) {
@@ -363,14 +442,14 @@ router.post("/verify-code", async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const record = verificationCodes.get(cleanEmail);
+    const record = await getAuthCode<VerificationCodeRecord>("verif_code", cleanEmail);
 
     if (!record) {
       return res.status(400).json({ error: "No confirmation code requested for this email. Please click Resend Code." });
     }
 
     if (Date.now() > record.expiresAt) {
-      verificationCodes.delete(cleanEmail);
+      await deleteAuthCode("verif_code", cleanEmail);
       return res.status(400).json({ error: "Confirmation code has expired. Please request a new code." });
     }
 
@@ -379,7 +458,7 @@ router.post("/verify-code", async (req, res) => {
     }
 
     record.verified = true;
-    verificationCodes.set(cleanEmail, record);
+    await setAuthCode<VerificationCodeRecord>("verif_code", cleanEmail, record);
 
     res.json({
       verified: true,
@@ -413,7 +492,7 @@ router.post("/register", verifyAdmin, async (req, res) => {
     }
 
     // Verify confirmation code if required
-    const record = verificationCodes.get(cleanEmail);
+    const record = await getAuthCode<VerificationCodeRecord>("verif_code", cleanEmail);
     if (verificationCode) {
       if (!record || record.code !== verificationCode.trim()) {
         return res.status(400).json({ error: "Invalid email confirmation code. Please verify the code sent to your email." });
@@ -472,7 +551,7 @@ router.post("/register", verifyAdmin, async (req, res) => {
     }
 
     // Clear verification code after successful registration
-    verificationCodes.delete(cleanEmail);
+    await deleteAuthCode("verif_code", cleanEmail);
 
     // Generate JWT
     const token = jwt.sign({ userId, role, email: cleanEmail }, JWT_SECRET, { expiresIn: "7d" });
@@ -668,7 +747,7 @@ router.post("/forgot-password", async (req, res) => {
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = Date.now() + 15 * 60 * 1000; // 15 mins
 
-    resetCodes.set(cleanEmail, {
+    await setAuthCode<ResetCodeRecord>("reset_code", cleanEmail, {
       code,
       expiresAt,
       role,
@@ -683,8 +762,11 @@ router.post("/forgot-password", async (req, res) => {
     });
 
     res.json({
-      message: `Password reset instructions and verification code sent to ${cleanEmail}`,
+      message: mailResult.emailSent
+        ? `Password reset instructions and verification code sent to ${cleanEmail}`
+        : `Reset code generated for ${cleanEmail} (email delivery fallback)`,
       email: cleanEmail,
+      emailSent: mailResult.emailSent,
       devCode: mailResult.devCode,
     });
   } catch (error) {
@@ -706,14 +788,14 @@ router.post("/reset-password", async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const record = resetCodes.get(cleanEmail);
+    const record = await getAuthCode<ResetCodeRecord>("reset_code", cleanEmail);
 
     if (!record) {
       return res.status(400).json({ error: "No password reset request found for this email. Please request a new code." });
     }
 
     if (Date.now() > record.expiresAt) {
-      resetCodes.delete(cleanEmail);
+      await deleteAuthCode("reset_code", cleanEmail);
       return res.status(400).json({ error: "Reset code has expired. Please request a new code." });
     }
 
@@ -741,7 +823,7 @@ router.post("/reset-password", async (req, res) => {
     }
 
     // Clean up reset code
-    resetCodes.delete(cleanEmail);
+    await deleteAuthCode("reset_code", cleanEmail);
 
     res.json({
       success: true,

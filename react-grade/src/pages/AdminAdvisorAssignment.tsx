@@ -25,10 +25,10 @@ export default function AdminAdvisorAssignment() {
     try {
       const token = localStorage.getItem("token");
       const [teachersRes, studentsRes] = await Promise.all([
-        axios.get("http://localhost:5000/auth/teachers", {
+        axios.get("/api/auth/teachers", {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get("http://localhost:5000/auth/students", {
+        axios.get("/api/auth/students", {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -52,7 +52,7 @@ export default function AdminAdvisorAssignment() {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:5000/auth/assign-advisor",
+        "/api/auth/assign-advisor",
         {
           teacherId: selectedTeacher,
           year: selectedYear,
@@ -76,7 +76,7 @@ export default function AdminAdvisorAssignment() {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.get(
-        `http://localhost:5000/auth/advisor-credentials/${teacher.userId}`,
+        `/api/auth/advisor-credentials/${teacher.userId}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           responseType: "blob",

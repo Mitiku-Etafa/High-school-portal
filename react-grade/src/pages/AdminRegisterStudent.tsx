@@ -14,6 +14,7 @@ export default function AdminRegisterStudent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -29,11 +30,12 @@ export default function AdminRegisterStudent() {
     setLoading(true);
     setError("");
     setSuccess(false);
+    setSuccessMessage("");
 
     try {
       const token = localStorage.getItem("token");
-      await axios.post(
-        "http://localhost:5000/auth/admin/register-student",
+      const res = await axios.post(
+        "/api/auth/admin/register-student",
         {
           email,
           password,
@@ -47,9 +49,10 @@ export default function AdminRegisterStudent() {
         }
       );
       setSuccess(true);
+      setSuccessMessage(res.data?.message || "Student registered! Redirecting to User Management...");
       setTimeout(() => {
         navigate("/dashboard/users");
-      }, 2000);
+      }, 2500);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to register student");
     } finally {
@@ -88,7 +91,7 @@ export default function AdminRegisterStudent() {
               <CheckCircle2 size={24} className="text-emerald-600" />
               <h3 className="text-xl font-black text-emerald-700">Student Registered!</h3>
             </div>
-            <p className="text-emerald-600 text-sm">Redirecting to User Management...</p>
+            <p className="text-emerald-600 text-sm">{successMessage || "Redirecting to User Management..."}</p>
           </div>
         )}
 

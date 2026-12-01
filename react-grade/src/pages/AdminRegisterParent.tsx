@@ -13,6 +13,7 @@ export default function AdminRegisterParent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -26,11 +27,12 @@ export default function AdminRegisterParent() {
     setLoading(true);
     setError("");
     setSuccess(false);
+    setSuccessMessage("");
 
     try {
       const token = localStorage.getItem("token");
-      await axios.post(
-        "http://localhost:5000/auth/admin/register-parent",
+      const res = await axios.post(
+        "/api/auth/admin/register-parent",
         {
           email,
           password,
@@ -43,9 +45,10 @@ export default function AdminRegisterParent() {
         }
       );
       setSuccess(true);
+      setSuccessMessage(res.data?.message || "Parent registered! Redirecting to User Management...");
       setTimeout(() => {
         navigate("/dashboard/users");
-      }, 2000);
+      }, 2500);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to register parent");
     } finally {
@@ -84,7 +87,7 @@ export default function AdminRegisterParent() {
               <CheckCircle2 size={24} className="text-emerald-600" />
               <h3 className="text-xl font-black text-emerald-700">Parent Registered!</h3>
             </div>
-            <p className="text-emerald-600 text-sm">Redirecting to User Management...</p>
+            <p className="text-emerald-600 text-sm">{successMessage || "Redirecting to User Management..."}</p>
           </div>
         )}
 

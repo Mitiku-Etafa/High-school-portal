@@ -15,6 +15,7 @@ export default function AdminCreateTeacher() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -23,6 +24,7 @@ export default function AdminCreateTeacher() {
     setLoading(true);
     setError("");
     setSuccess(false);
+    setSuccessMessage("");
 
     if (password !== confirmPassword) {
       setError("Passwords do not match");
@@ -38,8 +40,8 @@ export default function AdminCreateTeacher() {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.post(
-        "http://localhost:5000/auth/admin/create-teacher",
+      const res = await axios.post(
+        "/api/auth/admin/create-teacher",
         {
           fullName,
           email,
@@ -55,6 +57,7 @@ export default function AdminCreateTeacher() {
       );
 
       setSuccess(true);
+      setSuccessMessage(res.data?.message || "Notification sent. Redirecting to User Management...");
       setFullName("");
       setEmail("");
       setTeacherId("");
@@ -64,7 +67,7 @@ export default function AdminCreateTeacher() {
 
       setTimeout(() => {
         navigate("/dashboard/users");
-      }, 2000);
+      }, 2500);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to create teacher account");
     } finally {
@@ -103,7 +106,7 @@ export default function AdminCreateTeacher() {
               <CheckCircle2 size={24} className="text-emerald-600" />
               <h3 className="text-xl font-black text-emerald-700">Teacher Account Created!</h3>
             </div>
-            <p className="text-emerald-600 text-sm">Notification sent. Redirecting to User Management...</p>
+            <p className="text-emerald-600 text-sm">{successMessage || "Notification sent. Redirecting to User Management..."}</p>
           </div>
         )}
 
