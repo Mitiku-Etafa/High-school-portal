@@ -3,87 +3,44 @@ import { useAuth } from "../context/AuthContext";
 import { FileDown, Search, ChevronRight } from "lucide-react";
 import { cn } from "../lib/utils";
 
-const MOCK_GRADES = [
-  {
-    id: 1,
-    courseId: "MATH-10",
-    courseName: "Grade 10 Mathematics",
-    semester: "Semester 1",
-    score: 88,
-    status: "approved"
-  },
-  {
-    id: 2,
-    courseId: "ENG-10",
-    courseName: "Grade 10 English",
-    semester: "Semester 1",
-    score: 74,
-    status: "approved"
-  },
-  {
-    id: 3,
-    courseId: "PHY-10",
-    courseName: "Grade 10 Physics",
-    semester: "Semester 1",
-    score: 85,
-    status: "approved"
-  },
-  {
-    id: 4,
-    courseId: "CHEM-10",
-    courseName: "Grade 10 Chemistry",
-    semester: "Semester 1",
-    score: 78,
-    status: "pending"
-  },
-  {
-    id: 5,
-    courseId: "BIO-10",
-    courseName: "Grade 10 Biology",
-    semester: "Semester 1",
-    score: 95,
-    status: "approved"
-  },
-  {
-    id: 6,
-    courseId: "HIST-10",
-    courseName: "Grade 10 History",
-    semester: "Semester 1",
-    score: 82,
-    status: "approved"
-  },
-  {
-    id: 7,
-    courseId: "GEO-10",
-    courseName: "Grade 10 Geography",
-    semester: "Semester 1",
-    score: 86,
-    status: "approved"
-  },
-  {
-    id: 8,
-    courseId: "CIV-10",
-    courseName: "Grade 10 Civics",
-    semester: "Semester 1",
-    score: 90,
-    status: "approved"
-  }
-];
-
 export default function Grades() {
   const { user, role } = useAuth();
   const [grades, setGrades] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [termFilter, setTermFilter] = useState<"current" | "all">("all");
 
   useEffect(() => {
     async function fetchGrades() {
       if (!user) return;
       setLoading(true);
       try {
-        setGrades(MOCK_GRADES);
+        let endpoint = "/api/grade-reports";
+        if (role === "student") {
+          endpoint = `/api/grade-reports/student/${user.id}`;
+        } else if (role === "teacher") {
+          endpoint = `/api/grade-reports/teacher/${user.id}`;
+        } else if (role === "parent") {
+          const parentRes = await fetch(`/api/analytics/parent-stats/${user.id}`);
+          if (parentRes.ok) {
+            const pData = await parentRes.json();
+            const combined = (pData.children || []).flatMap((c: any) =>
+              (c.gradeReports || []).map((r: any) => ({ ...r, studentName: c.displayName }))
+            );
+            setGrades(combined);
+            return;
+          }
+        }
+        const res = await fetch(endpoint);
+        if (res.ok) {
+          const data = await res.json();
+          setGrades(Array.isArray(data) ? data : []);
+        } else {
+          setGrades([]);
+        }
       } catch (error) {
         console.error("Error fetching grades:", error);
+        setGrades([]);
       } finally {
         setLoading(false);
       }
@@ -92,14 +49,23 @@ export default function Grades() {
     fetchGrades();
   }, [user, role]);
 
-  const filteredGrades = grades.filter(g => 
-    g.courseId?.toLowerCase().includes(search.toLowerCase()) || 
-    g.courseName?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredGrades = grades.filter((g) => {
+    const code = (g.courseCode || g.courseId || "").toLowerCase();
+    const name = (g.courseName || "").toLowerCase();
+    const matchesSearch = code.includes(search.toLowerCase()) || name.includes(search.toLowerCase());
+    if (!matchesSearch) return false;
+    if (termFilter === "current") {
+      return !g.semester || g.semester.toLowerCase().includes("1") || g.semester.toLowerCase().includes("current");
+    }
+    return true;
+  });
+
+  const handlePrintReport = () => {
+    window.print();
+  };
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="page-header">
         <div>
           <div className="portal-breadcrumb flex items-center gap-1.5 mb-1">
@@ -107,22 +73,19 @@ export default function Grades() {
             <span>•</span>
             <span className="current">Grades & Records</span>
           </div>
-          <h1 className="page-title">
-            Result Report
-          </h1>
-          <p className="page-subtitle">View and export verified academic marks and semester transcripts</p>
+          <h1 className="page-title">Result Report</h1>
+          <p className="page-subtitle">Real-time academic marks and semester records from the database</p>
         </div>
-        <button className="btn btn-primary">
+        <button onClick={handlePrintReport} className="btn btn-primary">
           <FileDown size={16} />
           <span>Download Report</span>
         </button>
       </div>
 
-      {/* Action / Search Bar */}
       <div className="flex flex-wrap items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
         <div className="flex-1 min-w-[260px] relative group">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0088cc] transition-colors" />
-          <input 
+          <input
             type="text"
             placeholder="Search by subject or course code..."
             value={search}
@@ -131,12 +94,11 @@ export default function Grades() {
           />
         </div>
         <div className="flex gap-1 p-1 bg-slate-100 rounded-xl">
-          <FilterTab active>Current Term</FilterTab>
-          <FilterTab>Archives</FilterTab>
+          <FilterTab active={termFilter === "all"} onClick={() => setTermFilter("all")}>All Terms</FilterTab>
+          <FilterTab active={termFilter === "current"} onClick={() => setTermFilter("current")}>Term 1</FilterTab>
         </div>
       </div>
 
-      {/* Grades Table Container */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <table className="w-full text-left">
           <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider border-b border-slate-100">
@@ -151,19 +113,17 @@ export default function Grades() {
           </thead>
           <tbody className="text-xs divide-y divide-slate-100">
             {loading ? (
-              [...Array(5)].map((_, i) => (
+              [...Array(4)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   <td colSpan={6} className="px-6 py-5 h-14 bg-slate-50/20"></td>
                 </tr>
               ))
             ) : filteredGrades.length > 0 ? (
-              filteredGrades.map((grade) => (
-                <GradeRow key={grade.id} grade={grade} />
-              ))
+              filteredGrades.map((grade) => <GradeRow key={grade.id} grade={grade} />)
             ) : (
               <tr>
-                <td colSpan={6} className="px-6 py-16 text-center text-slate-400 font-medium italic">
-                   No result records available.
+                <td colSpan={6} className="px-6 py-16 text-center text-slate-400 font-medium">
+                  No grade records found in the database yet.
                 </td>
               </tr>
             )}
@@ -174,54 +134,57 @@ export default function Grades() {
   );
 }
 
-function GradeRow({ grade }: { grade: any, key?: React.Key }) {
-  const score = grade.score || 92;
-  const isPass = score >= 60;
+function GradeRow({ grade }: { grade: any }) {
+  const score = Number(grade.score) || 0;
+  const isPass = score >= 50;
 
   return (
-    <tr className="group hover:bg-slate-50 transition-all cursor-pointer">
-      <td className="px-6 py-4 font-bold text-[#0088cc] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1.5">
-        {grade.courseId || "MATH-10"}
+    <tr className="group hover:bg-slate-50 transition-all">
+      <td className="px-6 py-4 font-bold text-[#0088cc] inline-flex items-center gap-1.5">
+        {grade.courseCode || grade.courseId || "SUBJ"}
         <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 transition-opacity" />
       </td>
       <td className="px-6 py-4 font-semibold text-slate-800">
-        {grade.courseName || "Grade 10 Mathematics"}
+        {grade.courseName || "Course"}
+        {grade.studentName && <span className="block text-[11px] text-slate-400 font-normal">{grade.studentName}</span>}
       </td>
       <td className="px-6 py-4 text-center text-slate-400 font-bold text-[11px]">
-        {grade.semester || "Semester 1"}
+        {grade.semester || "Term 1"}
       </td>
       <td className="px-6 py-4 text-center">
         <span className="font-bold text-slate-900">{score}</span>
         <span className="text-[10px] text-slate-400 font-bold ml-1">/ 100</span>
       </td>
       <td className="px-6 py-4 text-right">
-        <span className={cn(
-          "text-base font-black",
-          isPass ? "text-emerald-600" : "text-rose-600"
-        )}>
+        <span className={cn("text-base font-black", isPass ? "text-emerald-600" : "text-rose-600")}>
           {isPass ? "PASS" : "FAIL"}
         </span>
       </td>
       <td className="px-6 py-4 text-right">
         <span className={cn(
           "px-2.5 py-1 text-[10px] font-bold rounded-md uppercase tracking-wider",
-          grade.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+          grade.status === "approved"
+            ? "bg-emerald-50 text-emerald-700"
+            : grade.status === "rejected"
+            ? "bg-rose-50 text-rose-700"
+            : "bg-amber-50 text-amber-700"
         )}>
-          {grade.status === "approved" ? "Verified" : "Pending"}
+          {grade.status === "approved" ? "Verified" : grade.status || "Pending"}
         </span>
       </td>
     </tr>
   );
 }
 
-function FilterTab({ children, active }: any) {
+function FilterTab({ children, active, onClick }: any) {
   return (
-    <button className={cn(
-      "px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
-      active 
-        ? "bg-white text-slate-900 shadow-2xs" 
-        : "text-slate-500 hover:text-slate-900"
-    )}>
+    <button
+      onClick={onClick}
+      className={cn(
+        "px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+        active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+      )}
+    >
       {children}
     </button>
   );

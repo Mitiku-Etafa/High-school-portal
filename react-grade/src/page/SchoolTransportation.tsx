@@ -233,8 +233,8 @@ export default function SchoolTransportation() {
   const isAdmin = role === "admin";
   const isStudentOrParent = role === "student" || role === "parent";
 
-  const [routes, setRoutes] = useState<BusRoute[]>(fallbackRoutes);
-  const [assignments, setAssignments] = useState<BusAssignment[]>(fallbackAssignments);
+  const [routes, setRoutes] = useState<BusRoute[]>([]);
+  const [assignments, setAssignments] = useState<BusAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>("routes");
   const [studentTab, setStudentTab] = useState<"pass" | "routes" | "safety">("pass");
@@ -318,23 +318,23 @@ export default function SchoolTransportation() {
 
       if (routesRes.ok) {
         const data = await routesRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const cleanedRoutes: BusRoute[] = data.map((r: any) => ({
-            ...r,
-            stops: normalizeStops(r.stops).length > 0 ? normalizeStops(r.stops) : fallbackRoutes[0].stops,
-          }));
-          setRoutes(cleanedRoutes);
-        }
+        const cleanedRoutes: BusRoute[] = Array.isArray(data)
+          ? data.map((r: any) => ({
+              ...r,
+              stops: normalizeStops(r.stops),
+            }))
+          : [];
+        setRoutes(cleanedRoutes);
       }
 
       if (assignmentsRes.ok) {
         const data = await assignmentsRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setAssignments(data);
-        }
+        setAssignments(Array.isArray(data) ? data : []);
       }
     } catch (err) {
-      console.warn("Using fallback transportation data:", err);
+      console.error("Failed to fetch transportation data:", err);
+      setRoutes([]);
+      setAssignments([]);
     } finally {
       setLoading(false);
     }
@@ -532,25 +532,33 @@ export default function SchoolTransportation() {
   };
 
   // Student assigned route data
-  const studentName = user?.displayName || user?.name || "Abebe Mekonnen";
-  const studentId = user?.studentId || "ST-2024-8842";
-  const studentSection = user?.section || "Grade 10B • Natural Science";
+  const studentName = user?.displayName || user?.name || "Student";
+  const studentId = user?.studentId || user?.id || "";
+  const studentSection = user?.section || (user?.gradeLevel ? `Grade ${user.gradeLevel}` : "Enrolled Student");
 
   const myAssignment = assignments.find(
-    (a) => a.studentName.toLowerCase() === studentName.toLowerCase() || a.id === studentId
+    (a) =>
+      a.studentName.toLowerCase() === studentName.toLowerCase() ||
+      a.id === studentId ||
+      (a as any).studentId === studentId
   );
-  const matchedRoute = (myAssignment ? routes.find((r) => r.id === myAssignment.routeId) : null) || routes[0] || fallbackRoutes[0];
+  const matchedRoute = myAssignment ? routes.find((r) => r.id === myAssignment.routeId) || null : null;
 
-  const assignedRoute: BusRoute = {
-    ...matchedRoute,
-    stops: normalizeStops(matchedRoute?.stops).length > 0
-      ? normalizeStops(matchedRoute?.stops)
-      : fallbackRoutes[0].stops,
-  };
+  const assignedRoute: BusRoute | null = matchedRoute
+    ? {
+        ...matchedRoute,
+        stops: normalizeStops(matchedRoute.stops),
+      }
+    : null;
 
   const totalRoutes = routes.filter(r => r.status === "Active").length;
   const totalStudents = assignments.length;
-  const totalFeeCollected = assignments.filter(a => a.feePaid).length * (routes[0]?.fee || 1500);
+  const totalFeeCollected = assignments
+    .filter(a => a.feePaid)
+    .reduce((sum, a) => {
+      const r = routes.find(rt => rt.id === a.routeId);
+      return sum + (r?.fee || 0);
+    }, 0);
   const totalPendingFees = assignments.filter(a => !a.feePaid).length;
 
   return (
@@ -586,8 +594,12 @@ export default function SchoolTransportation() {
               <span className="text-blue-600 font-bold">Transportation & Bus Tracker</span>
             </div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold w-fit">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Bus #14 • Departs Gate C at 03:30 PM • On Time</span>
+              <span className={cn("w-2 h-2 rounded-full", assignedRoute ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
+              <span>
+                {assignedRoute
+                  ? `${assignedRoute.routeNumber} • ${assignedRoute.stops?.[assignedRoute.stops.length - 1]?.arrivalTime || "Scheduled"} • ${assignedRoute.status}`
+                  : `${routes.length} Active Route${routes.length === 1 ? "" : "s"}`}
+              </span>
             </div>
           </div>
 
@@ -648,6 +660,28 @@ export default function SchoolTransportation() {
 
           {/* TAB 1: MY BUS PASS & LIVE SCHEDULE */}
           {studentTab === "pass" && (
+            !assignedRoute ? (
+              <div className="bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                  <Bus size={28} />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-slate-900">No Bus Assignment Found</h3>
+                  <p className="text-sm text-slate-500 max-w-md mx-auto">
+                    {loading
+                      ? "Loading your transportation assignment..."
+                      : "You are not currently assigned to an active school bus route in the database."}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setStudentTab("routes")}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all cursor-pointer"
+                >
+                  <MapPin size={15} />
+                  <span>View All School Routes ({routes.length})</span>
+                </button>
+              </div>
+            ) : (
             <div className="space-y-6">
               {/* Bus Pass Credential Card */}
               <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800 relative overflow-hidden">
@@ -656,17 +690,14 @@ export default function SchoolTransportation() {
                     <div className="flex items-center gap-2.5 mb-2">
                       <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black uppercase tracking-wider border border-emerald-500/30 flex items-center gap-1.5">
                         <CheckCircle2 size={13} />
-                        Active Passenger Pass • 2026/27
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold">
-                        Term II Verified
+                        {assignedRoute.status} Passenger Pass
                       </span>
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-black text-white">
                       {assignedRoute.name}
                     </h2>
                     <p className="text-slate-300 text-sm mt-1">
-                      Assigned to <span className="font-bold text-white">{studentName}</span> ({studentId}) • {studentSection}
+                      Assigned to <span className="font-bold text-white">{studentName}</span> ({studentId || "—"}) • {studentSection}
                     </p>
                   </div>
 
@@ -677,7 +708,7 @@ export default function SchoolTransportation() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black uppercase text-slate-400">Boarding Token</p>
-                      <p className="font-mono text-xs font-bold text-emerald-400">PASS-ST-2024-8842</p>
+                      <p className="font-mono text-xs font-bold text-emerald-400">PASS-{studentId || assignedRoute.routeNumber}</p>
                       <p className="text-[10px] text-slate-400 mt-0.5">Scan upon gate arrival</p>
                     </div>
                   </div>
@@ -690,8 +721,8 @@ export default function SchoolTransportation() {
                       <Bus size={14} className="text-blue-400" />
                       <span>Fleet Vehicle</span>
                     </div>
-                    <p className="text-lg font-black text-white">Bus #14</p>
-                    <p className="text-xs text-slate-400">Toyota Coaster • Plate ET-3-A4821</p>
+                    <p className="text-lg font-black text-white">{assignedRoute.routeNumber}</p>
+                    <p className="text-xs text-slate-400">{assignedRoute.currentStudents}/{assignedRoute.capacity} seats assigned</p>
                   </div>
 
                   <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
@@ -699,17 +730,17 @@ export default function SchoolTransportation() {
                       <MapPin size={14} className="text-emerald-400" />
                       <span>Morning Pick-up Stop</span>
                     </div>
-                    <p className="text-lg font-black text-white">06:50 AM</p>
-                    <p className="text-xs text-slate-400">Bole Medhanealem (Edna Mall)</p>
+                    <p className="text-lg font-black text-white">{assignedRoute.stops?.[0]?.arrivalTime || "Scheduled"}</p>
+                    <p className="text-xs text-slate-400">{myAssignment?.stopName || assignedRoute.stops?.[0]?.name || "Assigned stop"}</p>
                   </div>
 
                   <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
                     <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase mb-1">
                       <Clock size={14} className="text-amber-400" />
-                      <span>Afternoon Departure</span>
+                      <span>School Arrival / Terminal</span>
                     </div>
-                    <p className="text-lg font-black text-white">03:30 PM</p>
-                    <p className="text-xs text-slate-400">Campus Gate C (South Terminal)</p>
+                    <p className="text-lg font-black text-white">{assignedRoute.stops?.[assignedRoute.stops.length - 1]?.arrivalTime || "Scheduled"}</p>
+                    <p className="text-xs text-slate-400">{assignedRoute.stops?.[assignedRoute.stops.length - 1]?.name || "Campus Terminal"}</p>
                   </div>
 
                   <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
@@ -717,8 +748,10 @@ export default function SchoolTransportation() {
                       <DollarSign size={14} className="text-emerald-400" />
                       <span>Bus Fee Status</span>
                     </div>
-                    <p className="text-lg font-black text-emerald-400">1,500 ETB • Paid</p>
-                    <p className="text-xs text-slate-400">Receipt #BP-9041 • Term II</p>
+                    <p className={cn("text-lg font-black", myAssignment?.feePaid ? "text-emerald-400" : "text-amber-300")}>
+                      {assignedRoute.fee.toLocaleString()} ETB • {myAssignment?.feePaid ? "Paid" : "Pending"}
+                    </p>
+                    <p className="text-xs text-slate-400">{myAssignment?.assignmentDate ? `Assigned ${myAssignment.assignmentDate}` : "Active route"}</p>
                   </div>
                 </div>
 
@@ -763,7 +796,7 @@ export default function SchoolTransportation() {
                   <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                     <div>
                       <h3 className="text-lg font-black text-slate-900">Today's Stop Sequence & Schedule</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Route 12 corridor across Bole and CMC</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{assignedRoute.name}</p>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
                       {assignedRoute.stops?.length || 0} Total Stops
@@ -772,7 +805,7 @@ export default function SchoolTransportation() {
 
                   <div className="space-y-4">
                     {Array.isArray(assignedRoute.stops) && assignedRoute.stops.map((stop, index) => {
-                      const isStudentStop = (stop.name || "").includes("Bole Medhanealem") || index === 2;
+                      const isStudentStop = myAssignment?.stopName ? stop.name.toLowerCase() === myAssignment.stopName.toLowerCase() : false;
                       const isCampus = (stop.name || "").includes("Campus") || index === assignedRoute.stops.length - 1;
                       return (
                         <div
@@ -819,7 +852,7 @@ export default function SchoolTransportation() {
 
                           <div className="text-right shrink-0">
                             <span className="font-black text-sm text-slate-900 block">{stop.arrivalTime}</span>
-                            <span className="text-[10px] font-semibold text-emerald-600">On Time</span>
+                            <span className="text-[10px] font-semibold text-emerald-600">{assignedRoute.status}</span>
                           </div>
                         </div>
                       );
@@ -878,6 +911,7 @@ export default function SchoolTransportation() {
                 </div>
               </div>
             </div>
+            )
           )}
 
           {/* TAB 2: ALL SCHOOL ROUTES DIRECTORY */}

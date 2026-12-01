@@ -143,18 +143,18 @@ export default function TeacherAnnouncements() {
 
   const senderId = user?.id || "teacher-1";
 
-  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string; grade?: string }[]>(MOCK_STUDENTS);
+  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string; grade?: string }[]>([]);
 
   useEffect(() => {
     if (user?.id) {
       fetchAnnouncements();
       axios.get("/api/students")
         .then(res => {
-          if (Array.isArray(res.data) && res.data.length > 0) {
+          if (Array.isArray(res.data)) {
             setAvailableStudents(res.data.map((s: any) => ({
               id: s.userId || s.id,
               name: s.displayName || s.name,
-              grade: s.year || s.gradeLevel || "Grade 10"
+              grade: s.year || s.gradeLevel || "Assigned"
             })));
           }
         })
@@ -168,8 +168,8 @@ export default function TeacherAnnouncements() {
       const { data } = await axios.get(`/api/announcements/sender/${senderId}`);
       setAnnouncements(Array.isArray(data) ? data : []);
     } catch (error: any) {
-      console.warn("API unavailable, using fallback:", error?.message || error);
-      setAnnouncements(getFallbackAnnouncements(senderId));
+      console.warn("Failed to fetch teacher announcements:", error?.message || error);
+      setAnnouncements([]);
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,16 @@
 import { Router } from "express";
-import { AttendanceModel } from "../models/Attendance";
+import { Attendance, AttendanceModel } from "../models/Attendance";
 
 const router = Router();
+
+router.get("/", async (req, res) => {
+  try {
+    const attendance = await Attendance.findAll({ order: [["date", "DESC"]] });
+    res.json(attendance);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch attendance" });
+  }
+});
 
 router.get("/student/:studentId", async (req, res) => {
   try {

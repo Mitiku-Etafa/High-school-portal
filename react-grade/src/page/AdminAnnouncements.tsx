@@ -157,13 +157,13 @@ export default function AdminAnnouncements() {
 
   const isAdmin = role === "admin";
 
-  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string }[]>(MOCK_STUDENTS);
+  const [availableStudents, setAvailableStudents] = useState<{ id: string; name: string }[]>([]);
 
   useEffect(() => {
     fetchAnnouncements();
     axios.get("/api/students")
       .then(res => {
-        if (Array.isArray(res.data) && res.data.length > 0) {
+        if (Array.isArray(res.data)) {
           setAvailableStudents(res.data.map((s: any) => ({
             id: s.userId || s.id,
             name: `${s.displayName || s.name} (${s.studentId || s.userId})`
@@ -179,8 +179,8 @@ export default function AdminAnnouncements() {
       const { data } = await axios.get("/api/announcements");
       setAnnouncements(Array.isArray(data) ? data : []);
     } catch (error: any) {
-      console.warn("API unavailable, using fallback:", error?.message || error);
-      setAnnouncements(getFallbackAnnouncements());
+      console.warn("Failed to fetch announcements:", error?.message || error);
+      setAnnouncements([]);
     } finally {
       setLoading(false);
     }

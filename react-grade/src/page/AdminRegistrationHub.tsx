@@ -25,10 +25,10 @@ export default function AdminRegistrationHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
   const [stats, setStats] = useState({
-    totalStudents: 842,
-    registeredParents: 620,
-    totalTeachers: 42,
-    activeAdmins: 5,
+    totalStudents: 0,
+    registeredParents: 0,
+    totalTeachers: 0,
+    activeAdmins: 0,
   });
 
   useEffect(() => {
@@ -37,15 +37,15 @@ export default function AdminRegistrationHub() {
         const response = await fetch("/api/analytics/overview");
         if (response.ok) {
           const data = await response.json();
-          setStats((prev) => ({
-            ...prev,
-            totalStudents: data.totalStudents || prev.totalStudents,
-            totalTeachers: data.totalTeachers || prev.totalTeachers,
-            registeredParents: data.registeredParents || prev.registeredParents,
-          }));
+          setStats({
+            totalStudents: data.totalStudents ?? 0,
+            totalTeachers: data.totalTeachers ?? 0,
+            registeredParents: data.registeredParents ?? 0,
+            activeAdmins: data.activeAdmins ?? 0,
+          });
         }
       } catch (err) {
-        // Fallback to initial stats
+        console.warn("Failed to load registration hub stats:", err);
       }
     };
     fetchStats();

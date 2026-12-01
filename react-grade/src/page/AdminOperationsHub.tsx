@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   School,
@@ -23,12 +23,28 @@ export default function AdminOperationsHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
 
-  const [stats] = useState({
-    libraryBooks: 4250,
-    activeBuses: 12,
-    feeCollectionRate: "94.2%",
-    dailyRiders: 480,
+  const [stats, setStats] = useState({
+    libraryBooks: 0,
+    activeBuses: 0,
+    feeCollectionRate: "0%",
+    dailyRiders: 0,
   });
+
+  useEffect(() => {
+    fetch("/api/analytics/overview")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setStats({
+            libraryBooks: data.libraryBooks ?? 0,
+            activeBuses: data.activeBuses ?? 0,
+            feeCollectionRate: `${data.feeCollectionRate ?? 0}%`,
+            dailyRiders: data.dailyRiders ?? 0,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const operationsModules = [
     {

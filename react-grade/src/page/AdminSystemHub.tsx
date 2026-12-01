@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   Settings,
@@ -27,12 +27,28 @@ export default function AdminSystemHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPlace, setSelectedPlace] = useState<string>("all");
 
-  const [stats] = useState({
-    activeUsers: 954,
-    auditEvents: 3420,
-    systemUptime: "99.98%",
-    pendingLinks: 5,
+  const [stats, setStats] = useState({
+    activeUsers: 0,
+    auditEvents: 0,
+    systemUptime: "Online",
+    pendingLinks: 0,
   });
+
+  useEffect(() => {
+    fetch("/api/analytics/overview")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setStats({
+            activeUsers: data.activeUsers ?? 0,
+            auditEvents: data.auditEvents ?? 0,
+            systemUptime: "Online",
+            pendingLinks: data.pendingLinks ?? 0,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const systemModules = [
     // Place 1: Identity & Access Management

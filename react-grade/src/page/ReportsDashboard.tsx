@@ -149,9 +149,9 @@ const reportColumns: Record<ReportType, ColumnDef[]> = {
     { key: "section", label: "Section", sortable: true, render: (v) => <span className="px-4 py-2 rounded-xl text-xs font-black border-2 whitespace-nowrap bg-slate-50 text-slate-700 border-slate-300">Section {v}</span> },
     { key: "term", label: "Academic Semester", sortable: true, render: (v) => <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-700 border border-slate-300 whitespace-nowrap">{v}</span> },
     { key: "category", label: "Fee Category", sortable: true, render: (v) => <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-700 border border-slate-300 whitespace-nowrap">{v}</span> },
-    { key: "amount", label: "Total Amount", sortable: true, render: (v) => <span className="flex items-center gap-1.5 text-slate-900 font-black text-base whitespace-nowrap">ETB {v.replace('$', '')}.00</span> },
+    { key: "amount", label: "Total Amount", sortable: true, render: (v) => <span className="flex items-center gap-1.5 text-slate-900 font-black text-base whitespace-nowrap">ETB {String(v || 0).replace('$', '')}</span> },
     { key: "method", label: "Payment Method", render: (v) => v && v !== '-' ? <span className="text-xs font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-300 whitespace-nowrap">{v}</span> : <span className="text-slate-400">Not available</span> },
-    { key: "date", label: "Payment Completed Date", render: (v) => v !== '-' ? <span className="flex items-center gap-2 text-slate-700 whitespace-nowrap"><Calendar size={14} />{v}</span> : <span className="text-slate-400">Pending payment</span> },
+    { key: "date", label: "Payment Completed Date", render: (v) => v && v !== '-' ? <span className="flex items-center gap-2 text-slate-700 whitespace-nowrap"><Calendar size={14} />{v}</span> : <span className="text-slate-400">Pending payment</span> },
     { key: "status", label: "Payment Status", render: (v) => <StatusBadge status={v} type="fee" /> },
   ],
 };
@@ -197,90 +197,6 @@ const reportFilters: Record<ReportType, FilterConfig[]> = {
     { key: "status", label: "Payment", type: "select", options: [{ value: "", label: "All" }, { value: "Paid", label: "Paid" }, { value: "Pending", label: "Pending" }, { value: "Overdue", label: "Overdue" }] },
     { key: "term", label: "Semester / Term", type: "select", options: [{ value: "", label: "All Terms" }, { value: "Semester 1", label: "1st Semester" }, { value: "Semester 2", label: "2nd Semester" }, { value: "Annual", label: "Annual" }] },
     { key: "category", label: "Category", type: "select", options: [{ value: "", label: "All Categories" }, { value: "Tuition (ክፍያ)", label: "Tuition" }, { value: "Exam (ፈተና)", label: "Exam Fee" }, { value: "Library (ቤተመጻሕፍት)", label: "Library" }, { value: "Transport (ትራንስፖርት)", label: "Transport" }, { value: "Registration (ምዝገባ)", label: "Registration" }, { value: "Laboratory (ላቦራቶሪ)", label: "Laboratory" }] },
-  ],
-};
-
-const sampleData: Record<ReportType, any[]> = {
-  students: [
-    { id: 1001, name: "John Doe", grade: "10", stream: "Natural Science (ፍጣመ)", section: "A", email: "john.doe@school.edu", enrollmentDate: "2024-09-01", status: "Active", age: 16, gender: "Male" },
-    { id: 1002, name: "Jane Smith", grade: "11", stream: "Social Science (ስሜት)", section: "B", email: "jane.smith@school.edu", enrollmentDate: "2023-09-01", status: "Active", age: 17, gender: "Female" },
-    { id: 1003, name: "Bob Johnson", grade: "12", stream: "Commerce (ንግድ)", section: "C", email: "bob.johnson@school.edu", enrollmentDate: "2022-09-01", status: "Active", age: 18, gender: "Male" },
-    { id: 1004, name: "Alice Williams", grade: "10", stream: "Natural Science (ፍጣመ)", section: "B", email: "alice.w@school.edu", enrollmentDate: "2024-09-01", status: "Active", age: 16, gender: "Female" },
-    { id: 1005, name: "Charlie Brown", grade: "9", stream: "Natural Science (ፍጣመ)", section: "A", email: "charlie.b@school.edu", enrollmentDate: "2025-09-01", status: "Active", age: 15, gender: "Male" },
-    { id: 1006, name: "Diana Ross", grade: "12", stream: "Natural Science (ፍጣመ)", section: "A", email: "diana.r@school.edu", enrollmentDate: "2022-09-01", status: "Active", age: 18, gender: "Female" },
-    { id: 1007, name: "Edward Kim", grade: "11", stream: "Commerce (ንግድ)", section: "D", email: "edward.k@school.edu", enrollmentDate: "2023-09-01", status: "Inactive", age: 17, gender: "Male" },
-    { id: 1008, name: "Fiona Green", grade: "10", stream: "Social Science (ስሜት)", section: "C", email: "fiona.g@school.edu", enrollmentDate: "2024-09-01", status: "Active", age: 16, gender: "Female" },
-    { id: 1009, name: "Mulugeta Tadesse", grade: "11", stream: "Natural Science (ፍጣመ)", section: "A", email: "mulugeta.t@school.edu", enrollmentDate: "2023-09-01", status: "Active", age: 17, gender: "Male" },
-    { id: 1010, name: "Selamawit Bekele", grade: "12", stream: "Social Science (ስሜት)", section: "B", email: "selamawit.b@school.edu", enrollmentDate: "2022-09-01", status: "Active", age: 18, gender: "Female" },
-    { id: 1011, name: "Yared Kebede", grade: "9", stream: "Commerce (ንግድ)", section: "D", email: "yared.k@school.edu", enrollmentDate: "2025-09-01", status: "Active", age: 15, gender: "Male" },
-    { id: 1012, name: "Tsion Abebe", grade: "10", stream: "Natural Science (ፍጣመ)", section: "D", email: "tsion.a@school.edu", enrollmentDate: "2024-09-01", status: "Active", age: 16, gender: "Female" },
-  ],
-  teachers: [
-    { id: 2001, name: "Mr. David Wilson", subject: "Mathematics", classes: "10A, 11B, 12A", email: "david.w@school.edu", experience: 8, status: "Active", qualification: "M.Sc. Math" },
-    { id: 2002, name: "Ms. Sarah Brown", subject: "English", classes: "10B, 11C, 12A", email: "sarah.b@school.edu", experience: 5, status: "Active", qualification: "B.A. English" },
-    { id: 2003, name: "Dr. Michael Chen", subject: "Physics", classes: "11A, 12A, 12B", email: "michael.c@school.edu", experience: 12, status: "Active", qualification: "Ph.D. Physics" },
-    { id: 2004, name: "Mrs. Emma Davis", subject: "Chemistry", classes: "10A, 10B, 11A", email: "emma.d@school.edu", experience: 6, status: "Active", qualification: "M.Sc. Chemistry" },
-    { id: 2005, name: "Mr. James Taylor", subject: "History", classes: "9A, 10C, 11B", email: "james.t@school.edu", experience: 15, status: "Inactive", qualification: "M.A. History" },
-    { id: 2006, name: "Ms. Lisa Anderson", subject: "Biology", classes: "10A, 11A, 12B", email: "lisa.a@school.edu", experience: 4, status: "Active", qualification: "B.Sc. Biology" },
-    { id: 2007, name: "Ato Tesfaye Mengistu", subject: "Economics", classes: "11C, 12C, 12D", email: "tesfaye.m@school.edu", experience: 10, status: "Active", qualification: "M.A. Economics" },
-    { id: 2008, name: "W/o Aster Hailu", subject: "Amharic", classes: "9A, 10B, 11A", email: "aster.h@school.edu", experience: 7, status: "Active", qualification: "B.A. Amharic" },
-  ],
-  attendance: [
-    { id: 3001, student: "John Doe", stream: "Natural Science (ፍጣመ)", section: "A", grade: "10", date: "2026-06-04", checkIn: "08:15 AM", checkOut: "03:30 PM", status: "Present" },
-    { id: 3002, student: "Jane Smith", stream: "Social Science (ስሜት)", section: "B", grade: "11", date: "2026-06-04", checkIn: "—", checkOut: "—", status: "Absent" },
-    { id: 3003, student: "Bob Johnson", stream: "Commerce (ንግድ)", section: "C", grade: "12", date: "2026-06-04", checkIn: "09:12 AM", checkOut: "03:30 PM", status: "Late" },
-    { id: 3004, student: "Alice Williams", stream: "Natural Science (ፍጣመ)", section: "B", grade: "10", date: "2026-06-04", checkIn: "08:05 AM", checkOut: "03:30 PM", status: "Present" },
-    { id: 3005, student: "Charlie Brown", stream: "Natural Science (ፍጣመ)", section: "A", grade: "9", date: "2026-06-04", checkIn: "08:20 AM", checkOut: "03:30 PM", status: "Present" },
-    { id: 3006, student: "Diana Ross", stream: "Natural Science (ፍጣመ)", section: "A", grade: "12", date: "2026-06-04", checkIn: "—", checkOut: "—", status: "Absent" },
-    { id: 3007, student: "Fiona Green", stream: "Social Science (ስሜት)", section: "C", grade: "10", date: "2026-06-04", checkIn: "08:50 AM", checkOut: "03:30 PM", status: "Late" },
-    { id: 3008, student: "Edward Kim", stream: "Commerce (ንግድ)", section: "D", grade: "11", date: "2026-06-04", checkIn: "08:10 AM", checkOut: "03:30 PM", status: "Present" },
-    { id: 3009, student: "Mulugeta Tadesse", stream: "Natural Science (ፍጣመ)", section: "A", grade: "11", date: "2026-06-04", checkIn: "08:12 AM", checkOut: "03:30 PM", status: "Present" },
-    { id: 3010, student: "Selamawit Bekele", stream: "Social Science (ስሜት)", section: "B", grade: "12", date: "2026-06-04", checkIn: "—", checkOut: "—", status: "Absent" },
-  ],
-  grades: [
-    { id: 4001, student: "John Doe", stream: "Natural Science (ፍጣመ)", section: "A", grade: "10", subject: "Mathematics", score: 85, letterGrade: "A", term: "Semester 1", date: "2026-03-15", teacher: "Mr. David Wilson" },
-    { id: 4002, student: "Jane Smith", stream: "Social Science (ስሜት)", section: "B", grade: "11", subject: "English", score: 90, letterGrade: "A+", term: "Semester 1", date: "2026-03-15", teacher: "Ms. Sarah Brown" },
-    { id: 4003, student: "Bob Johnson", stream: "Commerce (ንግድ)", section: "C", grade: "12", subject: "Accounting", score: 72, letterGrade: "B", term: "Semester 1", date: "2026-03-15", teacher: "Ato Tesfaye Mengistu" },
-    { id: 4004, student: "Alice Williams", stream: "Natural Science (ፍጣመ)", section: "B", grade: "10", subject: "Physics", score: 94, letterGrade: "A+", term: "Semester 1", date: "2026-03-15", teacher: "Dr. Michael Chen" },
-    { id: 4005, student: "Charlie Brown", stream: "Natural Science (ፍጣመ)", section: "A", grade: "9", subject: "History", score: 58, letterGrade: "D", term: "Semester 1", date: "2026-03-15", teacher: "Mr. James Taylor" },
-    { id: 4006, student: "Diana Ross", stream: "Natural Science (ፍጣመ)", section: "A", grade: "12", subject: "Chemistry", score: 88, letterGrade: "A", term: "Semester 1", date: "2026-03-15", teacher: "Mrs. Emma Davis" },
-    { id: 4007, student: "John Doe", stream: "Natural Science (ፍጣመ)", section: "A", grade: "10", subject: "English", score: 76, letterGrade: "B", term: "Semester 1", date: "2026-03-15", teacher: "Ms. Sarah Brown" },
-    { id: 4008, student: "Jane Smith", stream: "Social Science (ስሜት)", section: "B", grade: "11", subject: "Mathematics", score: 81, letterGrade: "A", term: "Semester 2", date: "2026-05-20", teacher: "Mr. David Wilson" },
-    { id: 4009, student: "Fiona Green", stream: "Social Science (ስሜት)", section: "C", grade: "10", subject: "Literature", score: 96, letterGrade: "A+", term: "Semester 1", date: "2026-03-15", teacher: "Ms. Sarah Brown" },
-    { id: 4010, student: "Edward Kim", stream: "Commerce (ንግድ)", section: "D", grade: "11", subject: "Business", score: 35, letterGrade: "F", term: "Semester 1", date: "2026-03-15", teacher: "Ato Tesfaye Mengistu" },
-    { id: 4011, student: "Mulugeta Tadesse", stream: "Natural Science (ፍጣመ)", section: "A", grade: "11", subject: "Physics", score: 92, letterGrade: "A+", term: "Semester 1", date: "2026-03-15", teacher: "Dr. Michael Chen" },
-    { id: 4012, student: "Selamawit Bekele", stream: "Social Science (ስሜት)", section: "B", grade: "12", subject: "History", score: 87, letterGrade: "A", term: "Semester 1", date: "2026-03-15", teacher: "Mr. James Taylor" },
-  ],
-  audit: [
-    { id: 5001, user: "admin@school.edu", role: "admin", action: "Created student", timestamp: "2026-06-04 10:30:15", details: "Added student: Charlie Brown (9A)", ipAddress: "192.168.1.10" },
-    { id: 5002, user: "david.w@school.edu", role: "teacher", action: "Updated grade", timestamp: "2026-06-04 09:15:22", details: "Math grade updated for John Doe (Section A)", ipAddress: "192.168.1.45" },
-    { id: 5003, user: "admin@school.edu", role: "admin", action: "Changed password", timestamp: "2026-06-04 08:45:00", details: "Admin password reset", ipAddress: "192.168.1.10" },
-    { id: 5004, user: "sarah.b@school.edu", role: "teacher", action: "Marked attendance", timestamp: "2026-06-04 08:30:45", details: "Attendance marked for Section B, Grade 10", ipAddress: "192.168.1.46" },
-    { id: 5005, user: "parent.john@mail.com", role: "parent", action: "Viewed report", timestamp: "2026-06-03 20:15:00", details: "Viewed John Doe's Semester 1 report", ipAddress: "10.0.0.25" },
-    { id: 5006, user: "admin@school.edu", role: "admin", action: "Created exam", timestamp: "2026-06-03 14:20:30", details: "Scheduled Math exam for Section A", ipAddress: "192.168.1.10" },
-    { id: 5007, user: "diana.r@school.edu", role: "student", action: "Logged in", timestamp: "2026-06-04 08:00:10", details: "Student login successful (12A)", ipAddress: "192.168.1.120" },
-  ],
-  exams: [
-    { id: 6001, name: "Mid-Term Exam", subject: "Mathematics", stream: "Natural Science (ፍጣመ)", section: "A", grade: "10", date: "2026-06-15", duration: "2 hrs 30 min", totalMarks: 100, room: "Room 101" },
-    { id: 6002, name: "National Mock Exam", subject: "English", stream: "All Streams", section: "All", grade: "12", date: "2026-07-20", duration: "3 hrs", totalMarks: 100, room: "All Rooms" },
-    { id: 6003, name: "Mid-Term Exam", subject: "Physics", stream: "Natural Science (ፍጣመ)", section: "A", grade: "11", date: "2026-06-17", duration: "2 hrs", totalMarks: 80, room: "Lab 1" },
-    { id: 6004, name: "Quiz #3", subject: "Chemistry", stream: "Natural Science (ፍጣመ)", section: "B", grade: "10", date: "2026-06-10", duration: "45 min", totalMarks: 25, room: "Lab 2" },
-    { id: 6005, name: "Mid-Term Exam", subject: "History", stream: "Social Science (ስሜት)", section: "B", grade: "9", date: "2026-06-18", duration: "2 hrs", totalMarks: 80, room: "Room 204" },
-    { id: 6006, name: "Practical Exam", subject: "Biology", stream: "Natural Science (ፍጣመ)", section: "A", grade: "12", date: "2026-06-22", duration: "3 hrs", totalMarks: 50, room: "Bio Lab" },
-    { id: 6007, name: "Final Exam", subject: "Mathematics", stream: "All Streams", section: "All", grade: "10", date: "2026-07-25", duration: "3 hrs", totalMarks: 100, room: "All Rooms" },
-    { id: 6008, name: "Commerce Final", subject: "Economics", stream: "Commerce (ንግድ)", section: "C", grade: "12", date: "2026-07-18", duration: "2 hrs 30 min", totalMarks: 100, room: "Room 301" },
-  ],
-  fees: [
-    { id: 7001, student: "John Doe", section: "A", grade: "10", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Paid", date: "2026-01-15", method: "Bank Transfer" },
-    { id: 7002, student: "Jane Smith", section: "B", grade: "11", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Pending", date: "-", method: "-" },
-    { id: 7003, student: "Bob Johnson", section: "C", grade: "12", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Paid", date: "2026-01-20", method: "Cash" },
-    { id: 7004, student: "Alice Williams", section: "B", grade: "10", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Paid", date: "2026-01-10", method: "Bank Transfer" },
-    { id: 7005, student: "Charlie Brown", section: "A", grade: "9", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Overdue", date: "-", method: "-" },
-    { id: 7006, student: "Diana Ross", section: "A", grade: "12", term: "Semester 1", category: "Exam (ፈተና)", amount: "$75", status: "Paid", date: "2026-02-01", method: "CBE Chapa" },
-    { id: 7007, student: "John Doe", section: "A", grade: "10", term: "Semester 1", category: "Transport (ትራንስፖርት)", amount: "$120", status: "Paid", date: "2026-01-15", method: "Bank Transfer" },
-    { id: 7008, student: "Edward Kim", section: "D", grade: "11", term: "Semester 1", category: "Library (ቤተመጻሕፍት)", amount: "$50", status: "Pending", date: "-", method: "-" },
-    { id: 7009, student: "Fiona Green", section: "C", grade: "10", term: "Semester 1", category: "Tuition (ክፍያ)", amount: "$500", status: "Paid", date: "2026-01-18", method: "Chapa" },
-    { id: 7010, student: "Selamawit Bekele", section: "B", grade: "12", term: "Semester 1", category: "Registration (ምዝገባ)", amount: "$25", status: "Paid", date: "2026-01-05", method: "Cash" },
   ],
 };
 
@@ -465,7 +381,130 @@ function ReportView({
 
   const columns = reportColumns[reportId] || [];
   const filterConfigs = reportFilters[reportId] || [];
-  const data = sampleData[reportId] || [];
+  const [data, setData] = useState<any[]>([]);
+  const token = localStorage.getItem("token");
+
+  React.useEffect(() => {
+    const loadReport = async () => {
+      try {
+        const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+        const endpointMap: Record<ReportType, string> = {
+          students: "/api/students",
+          teachers: "/api/auth/teachers",
+          attendance: "/api/attendance",
+          grades: "/api/grade-reports",
+          audit: "/api/audit/recent",
+          exams: "/api/exams",
+          fees: "/api/fees",
+        };
+        const res = await fetch(endpointMap[reportId], { headers });
+        if (!res.ok) {
+          setData([]);
+          return;
+        }
+        const raw = await res.json();
+        const rows = Array.isArray(raw) ? raw : [];
+        const normalized = rows.map((row: any) => {
+          if (reportId === "students") {
+            return {
+              id: row.studentId || row.id,
+              name: row.displayName || row.email,
+              grade: String(row.gradeLevel || "—"),
+              stream: row.stream || "General",
+              section: row.section || "—",
+              age: row.age || "—",
+              gender: row.gender || "—",
+              email: row.email || "",
+              enrollmentDate: row.enrollmentDate || (row.createdAt ? new Date(row.createdAt).toISOString().split("T")[0] : "—"),
+              status: row.status || "Active",
+            };
+          }
+          if (reportId === "teachers") {
+            return {
+              id: row.id,
+              name: row.displayName || row.email,
+              subject: row.department || "Faculty",
+              qualification: row.qualification || "—",
+              classes: row.assignedClasses || "—",
+              experience: row.experience || 0,
+              email: row.email || "",
+              status: row.status || "Active",
+            };
+          }
+          if (reportId === "attendance") {
+            return {
+              id: row.id,
+              student: row.studentName || row.studentId || "—",
+              grade: String(row.gradeLevel || "—"),
+              stream: row.stream || "General",
+              section: row.section || "—",
+              date: row.date || "",
+              checkIn: row.checkIn || "—",
+              checkOut: row.checkOut || "—",
+              status: row.status || "Present",
+            };
+          }
+          if (reportId === "grades") {
+            return {
+              id: row.id,
+              student: row.studentName || row.studentId || "—",
+              grade: String(row.gradeLevel || "—"),
+              section: row.section || "—",
+              stream: row.stream || "General",
+              subject: row.subjectName || row.subjectCode || "—",
+              score: Math.round(Number(row.percentage || row.score || 0)),
+              letterGrade: row.letterGrade || "—",
+              term: row.semester || "—",
+              teacher: row.teacherName || "—",
+              date: row.submittedAt ? new Date(row.submittedAt).toISOString().split("T")[0] : "—",
+            };
+          }
+          if (reportId === "audit") {
+            return {
+              id: row.id,
+              user: row.userEmail || row.userId || "system",
+              role: row.role || "user",
+              action: row.action || "—",
+              details: row.details || "—",
+              timestamp: row.timestamp || row.createdAt || "—",
+              ipAddress: row.ipAddress || "—",
+            };
+          }
+          if (reportId === "exams") {
+            return {
+              id: row.id,
+              name: row.title || "Exam",
+              subject: row.courseId || "—",
+              grade: "All",
+              stream: "All",
+              section: "All",
+              date: row.date || "—",
+              duration: `${row.durationMinutes || 0} min`,
+              room: "Campus Hall",
+              totalMarks: row.totalMarks || 100,
+            };
+          }
+          return {
+            id: row.id,
+            student: row.studentName || row.studentId || "—",
+            grade: String(row.gradeLevel || "—"),
+            section: row.section || "—",
+            term: row.semester || "—",
+            category: row.feeType || row.category || "Tuition",
+            amount: String(row.amount || 0),
+            method: row.paymentMethod || "-",
+            date: row.paidDate || row.dueDate || "-",
+            status: row.status || "Pending",
+          };
+        });
+        setData(normalized);
+      } catch (err) {
+        console.error("Failed to load report:", err);
+        setData([]);
+      }
+    };
+    loadReport();
+  }, [reportId, token]);
 
   const filteredData = useMemo(() => {
     let result = [...data];

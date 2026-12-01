@@ -1,7 +1,40 @@
-import React from "react";
-import { Bell, AlertTriangle, Info, CheckCircle, Clock } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Bell, AlertTriangle, Info, Clock } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+
+interface AlertItem {
+  id: number;
+  title: string;
+  message: string;
+  type: "info" | "warning" | "error";
+  createdAt?: string;
+}
 
 export default function AlertsPage() {
+  const { role } = useAuth();
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAlerts = async () => {
+      try {
+        const res = await fetch(`/api/alerts?role=${encodeURIComponent(role || "student")}`);
+        if (res.ok) {
+          const data = await res.json();
+          setAlerts(Array.isArray(data) ? data : []);
+        } else {
+          setAlerts([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch alerts:", err);
+        setAlerts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAlerts();
+  }, [role]);
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-end border-b border-slate-200 pb-8">
@@ -9,38 +42,37 @@ export default function AlertsPage() {
           <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 mb-2">System Notifications</p>
           <h2 className="text-3xl font-black tracking-tight text-slate-900">Alert Center</h2>
         </div>
+        <span className="text-xs font-bold text-slate-500">
+          {alerts.length} alert{alerts.length === 1 ? "" : "s"}
+        </span>
       </div>
 
-      <div className="space-y-4">
-        <AlertCard 
-          icon={<AlertTriangle />} 
-          type="urgent" 
-          title="Security Protocol Breach: Unauthorized Login Attempt" 
-          desc="Our firewall detected multiple failed attempts on the admin portal from an unknown node in Eastern Europe."
-          time="12m ago"
-        />
-        <AlertCard 
-          icon={<Info />} 
-          type="info" 
-          title="Information: Term 1 Grade Entry Deadline" 
-          desc="Final grade entries for all high school classes will close in 72 hours. Automated reminders sent to teachers."
-          time="2h ago"
-        />
-        <AlertCard 
-          icon={<CheckCircle />} 
-          type="success" 
-          title="System Success: Automated Backup Core-01" 
-          desc="The nightly database snapshot was successfully moved to archival storage without any integrity issues."
-          time="6h ago"
-        />
-        <AlertCard 
-          icon={<Clock />} 
-          type="warning" 
-          title="Maintenance Alert: System Latency Expected" 
-          desc="Network routing updates scheduled for 02:00 UTC might cause intermittent connectivity issues for users."
-          time="12h ago"
-        />
-      </div>
+      {loading ? (
+        <div className="p-10 text-center text-slate-500 text-sm font-semibold">Loading system alerts...</div>
+      ) : alerts.length === 0 ? (
+        <div className="bg-white p-12 rounded-[32px] border border-slate-200 text-center space-y-2">
+          <Bell size={28} className="mx-auto text-slate-400" />
+          <h3 className="text-lg font-black text-slate-900">No Active System Alerts</h3>
+          <p className="text-sm text-slate-500">There are currently no alerts for your role in the database.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {alerts.map((item) => {
+            const cardType = item.type === "error" ? "urgent" : item.type;
+            const icon = item.type === "error" ? <AlertTriangle /> : item.type === "warning" ? <Clock /> : <Info />;
+            return (
+              <AlertCard
+                key={item.id}
+                icon={icon}
+                type={cardType}
+                title={item.title}
+                desc={item.message}
+                time={item.createdAt ? new Date(item.createdAt).toLocaleString() : "Recent"}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BookOpen, Users, Settings, Plus, GraduationCap, Clock, ChevronRight, X, Check, FileText, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { cn } from "../lib/utils";
 
 interface SubjectClass {
@@ -15,12 +16,88 @@ interface SubjectClass {
 
 export default function TeacherCourses() {
   const navigate = useNavigate();
-  const [subjects, setSubjects] = useState<SubjectClass[]>([
-    { title: "Grade 9 Mathematics", id: "MATH-9", students: 45, term: "Term 1 — 2025", color: "indigo", status: "Active", average: "78%" },
-    { title: "Grade 10 English", id: "ENG-10", students: 42, term: "Term 1 — 2025", color: "indigo", status: "Active", average: "82%" },
-    { title: "Grade 11 Physics", id: "PHY-11", students: 38, term: "Term 2 — 2026", color: "emerald", status: "Preparation", average: "N/A" },
-    { title: "Grade 12 Chemistry", id: "CHEM-12", students: 40, term: "Term 2 — 2026", color: "emerald", status: "Preparation", average: "N/A" }
-  ]);
+  const { user } = useAuth();
+  const token = localStorage.getItem("token");
+  const [subjects, setSubjects] = useState<SubjectClass[]>([]);
+  const [totalStudents, setTotalStudents] = useState<number>(0);
+  const [resourceCount, setResourceCount] = useState<number>(0);
+  const [pendingReports, setPendingReports] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadTeacherCourses = async () => {
+      if (!user?.id) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+        const [statsRes, schedRes, resRes] = await Promise.all([
+          fetch(`/api/analytics/teacher-stats/${user.id}`, { headers }),
+          fetch(`/api/schedule/teacher/${user.id}`, { headers }),
+          fetch("/api/resources", { headers }),
+        ]);
+
+        let stuCount = 0;
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          stuCount = Number(stats.totalStudents || 0);
+          setTotalStudents(stuCount);
+          setPendingReports(Number(stats.pendingGradeReports || 0));
+          if (Array.isArray(stats.courses) && stats.courses.length > 0) {
+            setSubjects(
+              stats.courses.map((c: any) => ({
+                title: c.subject || c.code || "Assigned Subject",
+                id: c.code || c.subject || "SUBJ",
+                students: Number(c.studentCount || 0),
+                term: "Current Academic Year",
+                color: "indigo",
+                status: "Active",
+                average: c.average ? `${c.average}%` : "N/A",
+              }))
+            );
+          }
+        }
+
+        if (schedRes.ok) {
+          const sched = await schedRes.json();
+          if (Array.isArray(sched) && sched.length > 0) {
+            setSubjects(prev => {
+              if (prev.length > 0) return prev;
+              const seen = new Set<string>();
+              const list: SubjectClass[] = [];
+              sched.forEach((s: any) => {
+                const code = s.courseId || "COURSE";
+                if (!seen.has(code)) {
+                  seen.add(code);
+                  list.push({
+                    title: code,
+                    id: code,
+                    students: stuCount,
+                    term: `${s.dayOfWeek || ""} ${s.startTime || ""}`.trim() || "Scheduled",
+                    color: "indigo",
+                    status: "Active",
+                    average: "N/A",
+                  });
+                }
+              });
+              return list;
+            });
+          }
+        }
+
+        if (resRes.ok) {
+          const rData = await resRes.json();
+          setResourceCount(Array.isArray(rData) ? rData.length : 0);
+        }
+      } catch (err) {
+        console.error("Failed to fetch teacher courses:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadTeacherCourses();
+  }, [user?.id, token]);
 
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isManageDrawerOpen, setIsManageDrawerOpen] = useState(false);
@@ -72,15 +149,25 @@ export default function TeacherCourses() {
       </div>
 
       {/* Grid of Courses */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {subjects.map(subject => (
-          <SubjectCard 
-            key={subject.id} 
-            subject={subject}
-            onClick={() => handleOpenManage(subject)} 
-          />
-        ))}
-      </div>
+      {loading ? (
+        <div className="p-10 text-center text-slate-500 text-sm font-semibold">Loading assigned classes...</div>
+      ) : subjects.length === 0 ? (
+        <div className="bg-white p-12 rounded-[32px] border border-slate-200 text-center space-y-2">
+          <BookOpen size={28} className="mx-auto text-slate-400" />
+          <h3 className="text-lg font-black text-slate-900">No Assigned Subjects Yet</h3>
+          <p className="text-sm text-slate-500">No subject assignments or class schedules were found for your teacher account in the database.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {subjects.map(subject => (
+            <SubjectCard 
+              key={subject.id} 
+              subject={subject}
+              onClick={() => handleOpenManage(subject)} 
+            />
+          ))}
+        </div>
+      )}
 
       {/* Premium Stats Banner */}
       <div className="bg-indigo-600 p-12 rounded-[60px] text-white flex flex-col md:flex-row items-center justify-between gap-12 relative overflow-hidden shadow-2xl shadow-indigo-200">
@@ -93,10 +180,10 @@ export default function TeacherCourses() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-4 relative z-10">
-          <TeacherMetric label="STUDENTS" value="165" />
-          <TeacherMetric label="CLASSES" value="4" />
-          <TeacherMetric label="RESOURCES" value="120" />
-          <TeacherMetric label="TEMPLATES" value="8" />
+          <TeacherMetric label="STUDENTS" value={String(totalStudents)} />
+          <TeacherMetric label="CLASSES" value={String(subjects.length)} />
+          <TeacherMetric label="RESOURCES" value={String(resourceCount)} />
+          <TeacherMetric label="PENDING GRADES" value={String(pendingReports)} />
         </div>
       </div>
 

@@ -1,29 +1,55 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Book, FileText, Video, Download, ExternalLink, Search, Plus, X, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { cn } from "../lib/utils";
 
 interface Resource {
+  id?: number;
   title: string;
   category: "Natural Sciences" | "Mathematics" | "Languages & Literature" | "Social Sciences";
   type: "PDF" | "DOCX" | "MP4" | "LINK";
   size: string;
   color: "indigo" | "emerald" | "amber";
+  url?: string;
 }
 
+const mapDbResource = (r: any): Resource => {
+  const typeMap: Record<string, Resource["type"]> = {
+    pdf: "PDF",
+    video: "MP4",
+    link: "LINK",
+    document: "DOCX",
+  };
+  const upperType = typeMap[String(r.type || "").toLowerCase()] || "PDF";
+  const colorMap: Record<Resource["type"], Resource["color"]> = {
+    PDF: "amber",
+    MP4: "emerald",
+    DOCX: "indigo",
+    LINK: "indigo",
+  };
+  const validCategories: Resource["category"][] = [
+    "Natural Sciences",
+    "Mathematics",
+    "Languages & Literature",
+    "Social Sciences",
+  ];
+  const category = validCategories.includes(r.courseId) ? r.courseId : "Natural Sciences";
+  return {
+    id: r.id,
+    title: r.title || "Untitled Resource",
+    category,
+    type: upperType,
+    size: r.uploadedAt || "DB Record",
+    color: colorMap[upperType],
+    url: r.url,
+  };
+};
+
 export default function CourseResources() {
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const [activeCategory, setActiveCategory] = useState<string>("All Subjects");
-  const [resources, setResources] = useState<Resource[]>([
-    { title: "Grade 11 Physics Formula Sheet", category: "Natural Sciences", type: "PDF", size: "2.1 MB", color: "amber" },
-    { title: "Grade 10 Mathematics - Quadratic Equations", category: "Mathematics", type: "PDF", size: "1.2 MB", color: "amber" },
-    { title: "Grade 9 Biology - Cell Structure Notes", category: "Natural Sciences", type: "DOCX", size: "0.8 MB", color: "indigo" },
-    { title: "Grade 12 Chemistry Lab Walkthrough", category: "Natural Sciences", type: "MP4", size: "185 MB", color: "emerald" },
-    { title: "Ethiopian Higher Education Entrance Exam Guide (Grade 12)", category: "Natural Sciences", type: "LINK", size: "N/A", color: "indigo" },
-    { title: "Grade 10 English - Essay Writing Rubric", category: "Languages & Literature", type: "DOCX", size: "1.5 MB", color: "indigo" },
-    { title: "Grade 11 History - Modern Ethiopia", category: "Social Sciences", type: "PDF", size: "3.4 MB", color: "amber" },
-    { title: "Grade 9 Geography - Map Reading Guide", category: "Social Sciences", type: "PDF", size: "2.8 MB", color: "amber" }
-  ]);
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -32,34 +58,65 @@ export default function CourseResources() {
   const [newSize, setNewSize] = useState("1.5 MB");
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
 
-  const handleUploadResource = (e: React.FormEvent) => {
+  useEffect(() => {
+    const loadResources = async () => {
+      try {
+        const res = await fetch("/api/resources");
+        if (res.ok) {
+          const data = await res.json();
+          setResources(Array.isArray(data) ? data.map(mapDbResource) : []);
+        } else {
+          setResources([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch resources:", err);
+        setResources([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadResources();
+  }, []);
+
+  const handleUploadResource = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitStatus("saving");
-    
-    const colorMap = {
-      PDF: "amber",
-      MP4: "emerald",
-      DOCX: "indigo",
-      LINK: "indigo"
-    } as const;
-
-    const newResource: Resource = {
-      title: newTitle,
-      category: newCategory,
-      type: newType,
-      size: newType === "LINK" ? "N/A" : newSize,
-      color: colorMap[newType]
+    const dbTypeMap: Record<Resource["type"], string> = {
+      PDF: "pdf",
+      MP4: "video",
+      DOCX: "document",
+      LINK: "link",
     };
 
-    setTimeout(() => {
-      setResources(prev => [newResource, ...prev]);
-      setSubmitStatus("success");
-      setTimeout(() => {
-        setIsModalOpen(false);
-        setNewTitle("");
+    try {
+      const res = await fetch("/api/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseId: newCategory,
+          teacherId: user?.id || "teacher",
+          title: newTitle,
+          type: dbTypeMap[newType],
+          url: "#",
+          uploadedAt: newType === "LINK" ? "LINK" : newSize,
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setResources(prev => [mapDbResource(created), ...prev]);
+        setSubmitStatus("success");
+        setTimeout(() => {
+          setIsModalOpen(false);
+          setNewTitle("");
+          setSubmitStatus(null);
+        }, 800);
+      } else {
         setSubmitStatus(null);
-      }, 1200);
-    }, 1000);
+      }
+    } catch (err) {
+      console.error("Failed to upload resource:", err);
+      setSubmitStatus(null);
+    }
   };
 
   const handleDownload = (title: string) => {

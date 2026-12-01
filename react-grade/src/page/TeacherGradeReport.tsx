@@ -62,12 +62,7 @@ export default function TeacherGradeReport() {
     outOf: 100,
     remarks: "",
   });
-  const [resultEntries, setResultEntries] = useState<ResultEntryItem[]>([
-    { studentId: "1", name: "Jonathan Smith", id: "2023-9941", score: "92", outOf: "100" },
-    { studentId: "2", name: "Sarah Connor", id: "2023-9942", score: "85", outOf: "100" },
-    { studentId: "3", name: "Michael Scott", id: "2023-9943", score: "45", outOf: "100" },
-    { studentId: "4", name: "Pam Beesly", id: "2023-9944", score: "78", outOf: "100" },
-  ]);
+  const [resultEntries, setResultEntries] = useState<ResultEntryItem[]>([]);
 
   useEffect(() => {
     if (user?.id) {
@@ -261,25 +256,24 @@ export default function TeacherGradeReport() {
                 </tr>
               </thead>
               <tbody>
-                {[...resultEntries,
-                  { studentId: "5", name: "Emily Rodriguez", id: "2023-9945", score: "71", outOf: "100" },
-                  { studentId: "6", name: "James Wilson", id: "2023-9946", score: "68", outOf: "100" },
-                  { studentId: "7", name: "Amanda Davis", id: "2023-9947", score: "95", outOf: "100" },
-                  { studentId: "8", name: "Christopher Lee", id: "2023-9948", score: "42", outOf: "100" },
-                  { studentId: "9", name: "Jessica Taylor", id: "2023-9949", score: "88", outOf: "100" },
-                  { studentId: "10", name: "Daniel Martinez", id: "2023-9950", score: "79", outOf: "100" },
-                  { studentId: "11", name: "Sophie Anderson", id: "2023-9951", score: "93", outOf: "100" },
-                  { studentId: "12", name: "Matthew Thomas", id: "2023-9952", score: "55", outOf: "100" },
-                ].map((entry, idx) => (
-                  <EntryRow
-                    key={entry.studentId + "-" + idx}
-                    name={entry.name}
-                    id={entry.id}
-                    score={entry.score}
-                    outOf={entry.outOf}
-                    rowIndex={idx}
-                  />
-                ))}
+                {resultEntries.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-6 py-8 text-center text-sm text-slate-500 font-medium">
+                      No staged grade entries. Use "Submit Student Result" above to record scores in the database.
+                    </td>
+                  </tr>
+                ) : (
+                  resultEntries.map((entry, idx) => (
+                    <EntryRow
+                      key={entry.studentId + "-" + idx}
+                      name={entry.name}
+                      id={entry.id}
+                      score={entry.score}
+                      outOf={entry.outOf}
+                      rowIndex={idx}
+                    />
+                  ))
+                )}
               </tbody>
             </table>
             </div>
@@ -290,7 +284,7 @@ export default function TeacherGradeReport() {
                 <span className="font-semibold">Scroll horizontally / vertically for all rows</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold">4 columns • 12 rows</span>
+                <span className="font-semibold">4 columns • {resultEntries.length} rows</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
               </div>
             </div>

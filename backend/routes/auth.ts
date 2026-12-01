@@ -881,10 +881,16 @@ router.get("/me", async (req, res) => {
       id: decoded.userId, 
       email: decoded.email, 
       role: decoded.role, 
-      displayName: user.displayName 
+      displayName: user.displayName,
+      studentId: user.studentId,
+      gradeLevel: user.gradeLevel || user.year,
+      department: user.department,
+      advisorName: user.advisorName,
+      academicStanding: user.academicStanding,
+      gpa: user.gpa,
     };
     
-    if (decoded.role === "student" && user.emergencyContact) {
+    if (user.emergencyContact) {
       userData.emergencyContact = user.emergencyContact;
     }
     

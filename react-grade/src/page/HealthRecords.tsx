@@ -88,7 +88,7 @@ const commonAllergies = ["Peanuts", "Dust", "Pollen", "Penicillin", "Milk", "Egg
 const commonImmunizations = ["BCG", "Polio", "Measles", "Tetanus", "Hepatitis B", "MMR"];
 
 export default function HealthRecords() {
-  const [records, setRecords] = useState<HealthRecord[]>(fallbackRecords);
+  const [records, setRecords] = useState<HealthRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewingRecord, setViewingRecord] = useState<HealthRecord | null>(null);
   const [isAddRecordOpen, setIsAddRecordOpen] = useState(false);
@@ -120,7 +120,7 @@ export default function HealthRecords() {
       const res = await fetch("/api/health-records");
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setRecords(data);
         }
       }

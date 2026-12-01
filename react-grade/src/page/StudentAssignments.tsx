@@ -43,55 +43,7 @@ interface Student {
 
 export default function StudentAssignments() {
   const { user, role } = useAuth();
-  const [assignments, setAssignments] = useState<Assignment[]>([
-    {
-      id: "a1",
-      courseId: "MATH-9",
-      teacherId: "teacher-1",
-      title: "Grade 9 Mathematics - Chapter 5 Exercises",
-      description: "Complete all odd-numbered problems from Chapter 5 review exercises. Show step-by-step solutions for quadratic factoring.",
-      dueDate: "2026-06-15",
-      maxPoints: 100,
-      status: "Pending"
-    },
-    {
-      id: "a2",
-      courseId: "ENG-10",
-      teacherId: "teacher-1",
-      title: "Grade 10 English - Essay Writing",
-      description: "Write a 500-word argumentative essay on the significance of environmental conservation in Ethiopian highlands.",
-      dueDate: "2026-06-10",
-      maxPoints: 50,
-      status: "Submitted",
-      submittedFile: "ENG10_Essay_Jonathan_Davis.docx",
-      submissionDate: "May 28, 2026, 11:30 AM",
-      studentNotes: "Submitted first draft with citations."
-    },
-    {
-      id: "a3",
-      courseId: "PHY-11",
-      teacherId: "teacher-1",
-      title: "Grade 11 Physics - Motion & Forces",
-      description: "Solve kinematics equations and prepare calculation sheet for velocity vs time experiments.",
-      dueDate: "2026-05-08",
-      maxPoints: 100,
-      status: "Graded",
-      grade: "98/100",
-      submittedFile: "PHY11_Kinematics_Lab.pdf",
-      submissionDate: "May 5, 2026, 04:15 PM",
-      studentNotes: "Lab figures verified with Mr. Davis."
-    },
-    {
-      id: "a4",
-      courseId: "CHEM-12",
-      teacherId: "teacher-1",
-      title: "Grade 12 Chemistry - Organic Reactions",
-      description: "Summarize synthesis pathways for benzene derivatives and submit hydrocarbon reaction tree.",
-      dueDate: "2026-05-02",
-      maxPoints: 100,
-      status: "Overdue"
-    }
-  ]);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -153,27 +105,23 @@ export default function StudentAssignments() {
 
   const fetchAssignments = async () => {
     try {
-      const subjectPromises = subjects.map((subj) =>
-        fetch(`/api/assignments/course/${subj.code}`).then((res) => (res.ok ? res.json() : []))
-      );
-      const allResults = await Promise.all(subjectPromises);
-      const flatResults = allResults.flat();
-      if (flatResults.length > 0) {
-        setAssignments((prev) => {
-          const merged = [...prev];
-          flatResults.forEach((item: Assignment) => {
-            if (!merged.find((m) => m.title === item.title)) {
-              merged.unshift({
+      const res = await fetch("/api/assignments");
+      if (res.ok) {
+        const data = await res.json();
+        setAssignments(
+          Array.isArray(data)
+            ? data.map((item: any) => ({
                 ...item,
-                status: "Pending"
-              });
-            }
-          });
-          return merged;
-        });
+                status: item.status || "Pending",
+              }))
+            : []
+        );
+      } else {
+        setAssignments([]);
       }
     } catch (e) {
       console.error(e);
+      setAssignments([]);
     }
   };
 

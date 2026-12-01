@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen,
@@ -17,6 +17,7 @@ import {
   FileText
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { useAuth } from "../context/AuthContext";
 
 interface SubjectDetail {
   id: string;
@@ -34,186 +35,102 @@ interface SubjectDetail {
   description: string;
 }
 
-const subjectsDatabase: SubjectDetail[] = [
-  // Grade 10 Subjects
-  {
-    id: "g10-math",
-    code: "MATH-10",
-    title: "Mathematics (Algebra & Coordinate Geometry)",
-    grade: 10,
-    track: "General",
-    teacher: "Mr. Johnson",
-    teacherEmail: "johnson@school.edu",
-    periodsPerWeek: 5,
-    creditHours: 4,
-    progress: 88,
-    color: "indigo",
-    units: [
-      { number: 1, title: "Relations and Functions", status: "Completed" },
-      { number: 2, title: "Polynomial Functions", status: "Completed" },
-      { number: 3, title: "Exponential and Logarithmic Functions", status: "Current" },
-      { number: 4, title: "Trigonometric Functions", status: "Upcoming" },
-      { number: 5, title: "Plane Geometry & Circles", status: "Upcoming" },
-    ],
-    description: "Covers algebraic foundations, logarithmic principles, trigonometric angles, coordinate geometry, and standard Ethiopian MOE Grade 10 curricula."
-  },
-  {
-    id: "g10-eng",
-    code: "ENG-10",
-    title: "English Language & Communication",
-    grade: 10,
-    track: "General",
-    teacher: "Ms. Williams",
-    teacherEmail: "williams@school.edu",
-    periodsPerWeek: 4,
-    creditHours: 3,
-    progress: 78,
-    color: "emerald",
-    units: [
-      { number: 1, title: "Cultural Heritage & Traditions", status: "Completed" },
-      { number: 2, title: "Environmental Conservation", status: "Completed" },
-      { number: 3, title: "Science & Technology Innovations", status: "Current" },
-      { number: 4, title: "Formal Letter & Report Writing", status: "Upcoming" },
-    ],
-    description: "Focuses on comprehension, argumentative and expository essays, grammar mechanics, and active academic presentations."
-  },
-  {
-    id: "g10-phy",
-    code: "PHY-10",
-    title: "General Physics & Mechanics",
-    grade: 10,
-    track: "General",
-    teacher: "Mr. Davis",
-    teacherEmail: "davis@school.edu",
-    periodsPerWeek: 4,
-    creditHours: 4,
-    progress: 86,
-    color: "blue",
-    units: [
-      { number: 1, title: "Motion in Two Dimensions", status: "Completed" },
-      { number: 2, title: "Newton's Laws & Dynamics", status: "Completed" },
-      { number: 3, title: "Work, Energy & Power", status: "Current" },
-      { number: 4, title: "Simple Machines & Mechanical Advantage", status: "Upcoming" },
-      { number: 5, title: "Introduction to Electromagnetism", status: "Upcoming" },
-    ],
-    description: "Laboratory-based investigation of Newtonian mechanics, energy conservation laws, wave phenomena, and electrical circuits."
-  },
-  {
-    id: "g10-chem",
-    code: "CHEM-10",
-    title: "General Chemistry",
-    grade: 10,
-    track: "General",
-    teacher: "Ms. Brown",
-    teacherEmail: "brown@school.edu",
-    periodsPerWeek: 4,
-    creditHours: 4,
-    progress: 82,
-    color: "amber",
-    units: [
-      { number: 1, title: "Chemical Reactions & Stoichiometry", status: "Completed" },
-      { number: 2, title: "Atomic Structure & Periodic Trends", status: "Completed" },
-      { number: 3, title: "Chemical Bonding & Molecular Shapes", status: "Current" },
-      { number: 4, title: "Acids, Bases & Salts Equilibrium", status: "Upcoming" },
-    ],
-    description: "Principles of chemical stoichiometry, reaction dynamics, aqueous solutions, and foundational laboratory titration protocols."
-  },
-  {
-    id: "g10-bio",
-    code: "BIO-10",
-    title: "General Biology & Ecology",
-    grade: 10,
-    track: "General",
-    teacher: "Mr. Wilson",
-    teacherEmail: "wilson@school.edu",
-    periodsPerWeek: 3,
-    creditHours: 3,
-    progress: 94,
-    color: "emerald",
-    units: [
-      { number: 1, title: "Biotechnology & Food Production", status: "Completed" },
-      { number: 2, title: "Human Heredity & Genetics", status: "Completed" },
-      { number: 3, title: "Human Nervous & Endocrine Systems", status: "Current" },
-      { number: 4, title: "Conservation of Ecosystems", status: "Upcoming" },
-    ],
-    description: "Explores cellular metabolism, Mendelian genetics, human organ physiology, and biodiversity conservation in Ethiopia."
-  },
-  {
-    id: "g10-hist",
-    code: "HIST-10",
-    title: "Ethiopian & African History",
-    grade: 10,
-    track: "General",
-    teacher: "Ms. Taylor",
-    teacherEmail: "taylor@school.edu",
-    periodsPerWeek: 3,
-    creditHours: 3,
-    progress: 84,
-    color: "rose",
-    units: [
-      { number: 1, title: "Peoples & States of Ethiopia (16th–19th c.)", status: "Completed" },
-      { number: 2, title: "The Modern Ethiopian Empire & State Formation", status: "Completed" },
-      { number: 3, title: "Colonialism and Resistance in Africa", status: "Current" },
-      { number: 4, title: "Ethiopia in the Global World Wars", status: "Upcoming" },
-    ],
-    description: "Detailed historical documentation of statecraft, pan-African anti-colonial struggles, and 20th-century geopolitical transformations."
-  },
-  {
-    id: "g10-geo",
-    code: "GEO-10",
-    title: "Geography of Ethiopia & The Horn",
-    grade: 10,
-    track: "General",
-    teacher: "Mr. Anderson",
-    teacherEmail: "anderson@school.edu",
-    periodsPerWeek: 3,
-    creditHours: 3,
-    progress: 87,
-    color: "violet",
-    units: [
-      { number: 1, title: "Map Reading & GIS Fundamentals", status: "Completed" },
-      { number: 2, title: "Geological History & Topography of Ethiopia", status: "Completed" },
-      { number: 3, title: "Climate Zones & Drainage Basins", status: "Current" },
-      { number: 4, title: "Population Dynamics & Urbanization", status: "Upcoming" },
-    ],
-    description: "Physical and human geography of Ethiopia, topography, climatic patterns, natural resources, and agricultural spatial analysis."
-  },
-  {
-    id: "g10-civ",
-    code: "CIV-10",
-    title: "Citizenship & Ethics Education",
-    grade: 10,
-    track: "General",
-    teacher: "Ms. Thomas",
-    teacherEmail: "thomas@school.edu",
-    periodsPerWeek: 2,
-    creditHours: 2,
-    progress: 92,
-    color: "indigo",
-    units: [
-      { number: 1, title: "Democratic Governance & Rule of Law", status: "Completed" },
-      { number: 2, title: "Constitutional Rights & Civic Duties", status: "Completed" },
-      { number: 3, title: "Conflict Resolution & Peace Building", status: "Current" },
-      { number: 4, title: "Global Citizenship & Ethical Living", status: "Upcoming" },
-    ],
-    description: "Constitutional awareness, civic responsibility, ethical leadership, tolerance, and institutional transparency."
-  }
-];
-
 export default function StudentCourses() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const token = localStorage.getItem("token");
+  const [subjects, setSubjects] = useState<SubjectDetail[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedSubject, setSelectedSubject] = useState<SubjectDetail | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeGradeFilter, setActiveGradeFilter] = useState<number>(10);
+  const [activeGradeFilter, setActiveGradeFilter] = useState<number>(Number(user?.gradeLevel || 10));
 
-  const filteredSubjects = subjectsDatabase.filter((sub) => {
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+        const requests: Promise<Response>[] = [fetch("/api/schedule", { headers })];
+        if (user?.id) {
+          requests.push(fetch(`/api/grade-reports/student/${user.id}`, { headers }));
+        }
+        const [schedRes, repRes] = await Promise.all(requests);
+        const schedData = schedRes.ok ? await schedRes.json() : [];
+        const repData = repRes && repRes.ok ? await repRes.json() : [];
+
+        const map = new Map<string, SubjectDetail>();
+        const gradeNum = Number(user?.gradeLevel || 10);
+
+        if (Array.isArray(schedData)) {
+          schedData.forEach((s: any) => {
+            const code = String(s.courseId || "COURSE");
+            const existing = map.get(code);
+            if (existing) {
+              existing.periodsPerWeek += 1;
+            } else {
+              map.set(code, {
+                id: String(s.id || code),
+                code,
+                title: code,
+                grade: gradeNum,
+                track: "General",
+                teacher: s.teacherId ? `Teacher #${s.teacherId}` : "Assigned Faculty",
+                teacherEmail: "",
+                periodsPerWeek: 1,
+                creditHours: 3,
+                progress: 0,
+                color: "indigo",
+                units: [
+                  { number: 1, title: `${s.dayOfWeek || "Weekly"} • ${s.startTime || ""}-${s.endTime || ""} (${s.room || "Campus"})`, status: "Current" },
+                ],
+                description: `Scheduled course in ${s.room || "Campus"}.`,
+              });
+            }
+          });
+        }
+
+        if (Array.isArray(repData)) {
+          repData.forEach((r: any) => {
+            const code = String(r.subjectCode || r.subjectName || "SUBJ");
+            if (!map.has(code)) {
+              map.set(code, {
+                id: String(r.id || code),
+                code,
+                title: r.subjectName || code,
+                grade: gradeNum,
+                track: "General",
+                teacher: r.teacherName || "Assigned Faculty",
+                teacherEmail: "",
+                periodsPerWeek: 4,
+                creditHours: 3,
+                progress: Math.round(Number(r.percentage || 0)),
+                color: "emerald",
+                units: [],
+                description: `${r.semester || "Term"} • ${r.academicYear || ""}`,
+              });
+            }
+          });
+        }
+
+        setSubjects(Array.from(map.values()));
+      } catch (err) {
+        console.error("Failed to fetch student courses:", err);
+        setSubjects([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadCourses();
+  }, [user?.id, user?.gradeLevel, token]);
+
+  const filteredSubjects = subjects.filter((sub) => {
     const matchesSearch = sub.title.toLowerCase().includes(searchQuery.toLowerCase()) || sub.code.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesGrade = sub.grade === activeGradeFilter;
-    return matchesSearch && matchesGrade;
+    return matchesSearch;
   });
 
   const totalPeriods = filteredSubjects.reduce((sum, s) => sum + s.periodsPerWeek, 0);
-  const averageProgress = Math.round(filteredSubjects.reduce((sum, s) => sum + s.progress, 0) / (filteredSubjects.length || 1));
+  const averageProgress = filteredSubjects.length
+    ? Math.round(filteredSubjects.reduce((sum, s) => sum + s.progress, 0) / filteredSubjects.length)
+    : 0;
 
   return (
     <div className="space-y-7 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto font-sans">

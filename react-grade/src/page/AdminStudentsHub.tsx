@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   UserRound,
@@ -23,12 +23,28 @@ export default function AdminStudentsHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
 
-  const [stats] = useState({
-    activeStudents: 842,
-    conductIncidents: 4,
-    activeClubs: 14,
-    healthAlerts: 8,
+  const [stats, setStats] = useState({
+    activeStudents: 0,
+    conductIncidents: 0,
+    activeClubs: 0,
+    healthAlerts: 0,
   });
+
+  useEffect(() => {
+    fetch("/api/analytics/overview")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setStats({
+            activeStudents: data.totalStudents ?? 0,
+            conductIncidents: 0,
+            activeClubs: 0,
+            healthAlerts: data.healthAlerts ?? 0,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const studentModules = [
     {

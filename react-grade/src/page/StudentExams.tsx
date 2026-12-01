@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FileText,
@@ -35,100 +35,63 @@ interface ExamPaper {
   status: "Upcoming" | "Completed" | "In Progress";
 }
 
-const examsDatabase: ExamPaper[] = [
-  {
-    id: "ex-1",
-    courseCode: "PHY-10",
-    courseTitle: "Physics (Mechanics & Energy)",
-    examType: "Midterm",
-    date: "Wednesday, Oct 29, 2026",
-    time: "09:00 AM – 11:00 AM",
-    room: "Science Lab 2",
-    seatNumber: "Desk #18",
-    proctor: "Mr. Davis",
-    materials: ["Scientific Calculator", "Blue Pen", "Ruler"],
-    status: "Upcoming"
-  },
-  {
-    id: "ex-2",
-    courseCode: "MATH-10",
-    courseTitle: "Mathematics (Algebra & Coordinate Geometry)",
-    examType: "Midterm",
-    date: "Friday, Oct 31, 2026",
-    time: "09:00 AM – 11:30 AM",
-    room: "Main Assembly Hall",
-    seatNumber: "Desk #42",
-    proctor: "Mr. Johnson",
-    materials: ["Geometry Math Set", "Calculator (Non-programmable)", "Graph Paper"],
-    status: "Upcoming"
-  },
-  {
-    id: "ex-3",
-    courseCode: "CHEM-10",
-    courseTitle: "Chemistry (Stoichiometry & Bonding)",
-    examType: "Midterm",
-    date: "Monday, Nov 3, 2026",
-    time: "09:00 AM – 11:00 AM",
-    room: "Chemistry Lab 1",
-    seatNumber: "Desk #12",
-    proctor: "Ms. Brown",
-    materials: ["Periodic Table (Provided)", "Blue Pen"],
-    status: "Upcoming"
-  },
-  {
-    id: "ex-4",
-    courseCode: "ENG-10",
-    courseTitle: "English Literature & Reading Comprehension",
-    examType: "Midterm",
-    date: "Wednesday, Nov 5, 2026",
-    time: "02:00 PM – 04:00 PM",
-    room: "Classroom 10A",
-    seatNumber: "Desk #07",
-    proctor: "Ms. Williams",
-    materials: ["Blue / Black Ink Pen"],
-    status: "Upcoming"
-  },
-  {
-    id: "ex-5",
-    courseCode: "BIO-10",
-    courseTitle: "Biology (Genetics & Cell Physiology)",
-    examType: "Midterm",
-    date: "Friday, Nov 7, 2026",
-    time: "09:00 AM – 11:00 AM",
-    room: "Biology Lab 3",
-    seatNumber: "Desk #21",
-    proctor: "Mr. Wilson",
-    materials: ["Pencil & Eraser for Diagrams", "Blue Pen"],
-    status: "Upcoming"
-  },
-  {
-    id: "ex-6",
-    courseCode: "HIST-10",
-    courseTitle: "History (Ethiopian & African Studies)",
-    examType: "Midterm",
-    date: "Monday, Nov 10, 2026",
-    time: "09:00 AM – 11:00 AM",
-    room: "Classroom 10B",
-    seatNumber: "Desk #15",
-    proctor: "Ms. Taylor",
-    materials: ["Pen only"],
-    status: "Upcoming"
-  }
-];
-
 export default function StudentExams() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const [selectedType, setSelectedType] = useState<"Midterm" | "Final">("Midterm");
   const [isHallSlipOpen, setIsHallSlipOpen] = useState(false);
   const [selectedExam, setSelectedExam] = useState<ExamPaper | null>(null);
+  const [exams, setExams] = useState<ExamPaper[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredExams = examsDatabase.filter(e => e.examType === selectedType);
+  useEffect(() => {
+    const loadExams = async () => {
+      try {
+        const res = await fetch("/api/exams");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setExams(
+              data.map((e: any) => {
+                const title = String(e.title || e.courseId || "Examination");
+                const isFinal = title.toLowerCase().includes("final");
+                return {
+                  id: String(e.id),
+                  courseCode: String(e.courseId || "EXAM"),
+                  courseTitle: title,
+                  examType: isFinal ? "Final" : "Midterm",
+                  date: e.date || "TBD",
+                  time: e.durationMinutes ? `${e.durationMinutes} min` : "Scheduled",
+                  room: "Assigned Hall",
+                  seatNumber: "Assigned Seat",
+                  proctor: "Faculty Proctor",
+                  materials: ["Student ID Card", `Total Marks: ${e.totalMarks ?? 100}`],
+                  status: "Upcoming",
+                };
+              })
+            );
+          } else {
+            setExams([]);
+          }
+        } else {
+          setExams([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch exams:", err);
+        setExams([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadExams();
+  }, []);
 
-  const studentName = user?.displayName || profile?.displayName || "Jane Doe";
-  const studentId = profile?.studentId || "STU-2024-001";
-  const gradeLevel = profile?.gradeLevel || 10;
-  const section = profile?.section || "10A";
+  const filteredExams = exams.filter(e => e.examType === selectedType);
+
+  const studentName = user?.displayName || profile?.displayName || "Student";
+  const studentId = profile?.studentId || user?.studentId || user?.id || "—";
+  const gradeLevel = profile?.gradeLevel || user?.gradeLevel || "—";
+  const section = profile?.section || "—";
 
   return (
     <div className="space-y-7 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto font-sans">
@@ -177,7 +140,7 @@ export default function StudentExams() {
                 : "text-slate-600 hover:text-slate-900"
             )}
           >
-            Midterm Examinations ({examsDatabase.filter(e => e.examType === "Midterm").length})
+            Midterm Examinations ({exams.filter(e => e.examType === "Midterm").length})
           </button>
           <button
             onClick={() => setSelectedType("Final")}
@@ -188,7 +151,7 @@ export default function StudentExams() {
                 : "text-slate-600 hover:text-slate-900"
             )}
           >
-            Final Semester Examinations
+            Final Semester Examinations ({exams.filter(e => e.examType === "Final").length})
           </button>
         </div>
 
@@ -199,6 +162,17 @@ export default function StudentExams() {
       </div>
 
       {/* Exam Cards Grid */}
+      {loading ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm font-semibold">
+          Loading scheduled examinations...
+        </div>
+      ) : filteredExams.length === 0 ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-2">
+          <FileText size={28} className="mx-auto text-slate-400" />
+          <h3 className="text-lg font-black text-slate-900">No {selectedType} Examinations Scheduled</h3>
+          <p className="text-sm text-slate-500">There are currently no {selectedType.toLowerCase()} exam records in the database.</p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredExams.map((exam) => (
           <div
@@ -271,15 +245,8 @@ export default function StudentExams() {
             </div>
           </div>
         ))}
-
-        {filteredExams.length === 0 && (
-          <div className="col-span-full py-16 bg-white rounded-3xl border border-slate-200 text-center">
-            <FileText size={44} className="mx-auto text-slate-300 mb-3" />
-            <p className="text-base font-bold text-slate-700">Final examination schedule is not yet published.</p>
-            <p className="text-xs text-slate-400 mt-1">Check back during the 15th academic week for final hall rosters.</p>
-          </div>
-        )}
       </div>
+      )}
 
       {/* Examination Conduct Guidelines */}
       <div className="bg-amber-50/70 p-6 sm:p-7 rounded-3xl border border-amber-200/80 flex flex-col sm:flex-row items-start gap-4">

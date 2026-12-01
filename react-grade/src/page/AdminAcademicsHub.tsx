@@ -27,10 +27,10 @@ export default function AdminAcademicsHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPlace, setSelectedPlace] = useState<string>("all");
   const [stats, setStats] = useState({
-    totalSections: 24,
-    totalSubjects: 18,
-    pendingExams: 3,
-    pendingGrades: 12,
+    totalSections: 0,
+    totalSubjects: 0,
+    pendingExams: 0,
+    pendingGrades: 0,
   });
 
   useEffect(() => {
@@ -39,13 +39,15 @@ export default function AdminAcademicsHub() {
         const response = await fetch("/api/analytics/overview");
         if (response.ok) {
           const data = await response.json();
-          setStats((prev) => ({
-            ...prev,
-            pendingGrades: data.pendingGrades || prev.pendingGrades,
-          }));
+          setStats({
+            totalSections: data.totalSections ?? 0,
+            totalSubjects: data.totalSubjects ?? 0,
+            pendingExams: data.pendingExams ?? 0,
+            pendingGrades: data.pendingGrades ?? 0,
+          });
         }
       } catch (err) {
-        // Fallback to defaults
+        console.warn("Failed to load academics hub stats:", err);
       }
     };
     fetchAcademicStats();
